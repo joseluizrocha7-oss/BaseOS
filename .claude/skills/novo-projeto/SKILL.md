@@ -1,0 +1,79 @@
+---
+name: novo-projeto
+description: >
+  Abre uma frente de trabalho dentro do workspace do cliente — pasta própria, briefing e
+  CLAUDE.md local. Dispare com "/novo-projeto", "vamos começar o projeto X",
+  "estrutura uma frente nova", "cria a pasta dessa campanha".
+---
+
+# /novo-projeto — Nova frente dentro do workspace
+
+Para trabalhos grandes o bastante pra ter contexto próprio: um lançamento, uma campanha
+longa, um site novo. Coisa pequena não precisa disso — vai direto na pasta correspondente.
+
+## Workflow
+
+### 1. Entender o que é
+
+1. "Como esse projeto se chama?"
+2. "O que ele precisa alcançar? (uma frase)"
+3. "O que vai sair dele? (site, campanha paga, série de conteúdo, automação — pode ser mais de um)"
+
+### 2. Escolher o endereço
+
+A natureza da entrega define onde a pasta nasce:
+
+| Entrega | Vai em |
+|---|---|
+| Site ou landing page | `sites/<nome>/` (partindo de `templates/site-base/`) |
+| Campanha paga | `ads/<nome>/` |
+| Série de conteúdo | `conteudo/<nome>/` |
+| Automação | `scripts/<nome>/` |
+| Mistura de várias | perguntar qual é a entrega principal e usar a pasta dela |
+
+### 3. Montar
+
+Dentro da pasta escolhida, criar `briefing.md` com o que saiu da entrevista e um
+`CLAUDE.md` local:
+
+```markdown
+# <nome do projeto>
+
+> Aberto em <data>. Instruções daqui valem sobre as da raiz em caso de conflito.
+
+## Objetivo
+<resposta da pergunta 2>
+
+## Entregas
+- <entrega>
+
+## Herda da raiz
+Negócio, tom de voz e identidade visual vêm de `_memoria/` e `identidade/`.
+Não repetir esse conteúdo aqui.
+
+## Só vale aqui
+<regras específicas desse projeto — deixar vazio se não houver>
+```
+
+Criar subpastas apenas para as entregas efetivamente citadas.
+
+### 4. Fechar
+
+```
+<caminho> criado
+  briefing.md
+  CLAUDE.md
+  <subpastas>
+
+Próximo passo: <a primeira entrega mencionada>
+```
+
+---
+
+## Regras
+
+- Nome da pasta em minúsculas com hífen, sem acento — evita atrito em deploy e URL
+- Não inventar subpasta que ninguém pediu
+- Pasta já existente com esse nome: mostrar o que tem dentro e perguntar se é pra continuar
+  aquilo ou abrir outra frente
+- Registrar o projeto novo em `tarefas.md` antes de encerrar

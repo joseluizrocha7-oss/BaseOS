@@ -1,0 +1,118 @@
+# BaseOS v2.0 (White Label)
+
+**O sistema operacional de IA para qualquer negócio e agência digital.**
+
+BaseOS transforma um repositório Git em um cérebro digital dedicado a um cliente ou projeto. Cada instalação acumula memória, histórico e contexto — quanto mais é usado, mais preciso se torna o diagnóstico, a estratégia e as entregas da IA.
+
+100% **White Label**, compatível com múltiplos agentes (**Claude Code, Gemini CLI, Antigravity, Cursor e Codex**). Setup em menos de 10 minutos.
+
+---
+
+## ⚡ Por que usar o BaseOS?
+
+- **Cérebro Único por Cliente:** Nunca mais re-explique o negócio, tom de voz ou objetivos do cliente a cada novo chat de IA.
+- **Estrutura Pronta para Produção:** Pastas organizadas para sites/LPs, campanhas pagas, SEO, posts, relatórios e reuniões.
+- **Multi-Agente & Agênte-Agnóstico:** Funciona nativamente com [AGENTS.md](AGENTS.md) e [CLAUDE.md](CLAUDE.md).
+- **Práticas do Criador do Claude Code:** Incorpora verificação automática de entregas, planejamento obrigatório (spec-first) e foco na qualidade máxima ("slow is fast").
+- **White Label Total:** Personalizável via [baseos.config.json](baseos.config.json) para a sua agência ou estúdio.
+
+---
+
+## 🚀 Como Funciona
+
+```
+Novo cliente → clone o BaseOS → npm run init:cliente → /instalar → trabalha
+```
+
+Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, conteúdo, sites. A IA lê esse histórico antes de responder.
+
+---
+
+## 💻 Instalação & Setup
+
+### Pré-requisitos
+
+- [VS Code](https://code.visualstudio.com/) ou [Antigravity IDE](https://antigravity.google.com)
+- [Git](https://git-scm.com/downloads)
+- [Node.js LTS](https://nodejs.org)
+
+### Criando um Projeto para Novo Cliente
+
+1. **Clone o template:**
+   ```bash
+   git clone https://github.com/seu-usuario/BaseOS "Nome do Cliente"
+   cd "Nome do Cliente"
+   ```
+
+2. **Execute o inicializador limpo (White Label Kickoff):**
+   ```bash
+   npm run init:cliente
+   ```
+   *(Este script configura o nome do cliente, reseta o histórico Git do template e inicializa um novo repositório limpo)*
+
+3. **No seu assistente de IA (Claude, Gemini ou Antigravity), rode:**
+   ```
+   /instalar
+   ```
+   O setup leva ~10 minutos e mapeia o negócio, público, tom de voz e stack do cliente.
+
+---
+
+## 📊 Inteligência Acumulada por Pasta
+
+| O que você registra | Onde | O que a IA aprende |
+|---|---|---|
+| Configurações da Agência | `baseos.config.json` | Branding da agência e regras White Label |
+| Negócio e público | `_memoria/empresa.md` | Produto, diferenciais, perfil de cliente |
+| Concorrência | `_memoria/mercado.md` | Posicionamento, oportunidades, ameaças |
+| Tom de voz | `_memoria/preferencias.md` | Como comunicar, o que evitar |
+| Foco atual | `_memoria/estrategia.md` | Prioridades, metas, prazos |
+| Decisões tomadas | `_memoria/decisoes.md` | O que já foi decidido ou descartado — evita repetir sugestão |
+| Infraestrutura | `_memoria/stack.md` | Ferramentas, integrações e hospedagem |
+| Identidade Visual | `identidade/design-guide.md` | Cores, tipografia e guia visual |
+| Reuniões | `reunioes/` | Decisões tomadas, direções combinadas |
+| Resultados | `relatorios/` | O que funcionou, ROI e performance |
+| Anúncios | `ads/` | Criativos, públicos, campanhas |
+| SEO | `seo/` | Palavras-chave, auditorias e gaps |
+| Sites e LPs | `sites/` | Sites deployados no Cloudflare Pages |
+
+---
+
+## 🌐 Deploy de Sites (Cloudflare Pages)
+
+Cada site ou landing page é mantida em sua própria subpasta dentro de `sites/`:
+
+```
+sites/
+├── principal/        ← site institucional
+├── lp-produto-a/     ← landing page A
+└── lp-produto-b/     ← landing page B
+```
+
+No Cloudflare Pages, crie um projeto por site apontando para a subpasta correspondente. O restante do repositório nunca é exposto publicamente.
+
+Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>/` como ponto de partida — HTML + CSS vanilla, responsivo, com dark/light mode já pronto — em vez de construir a estrutura do zero.
+
+---
+
+## 🛠️ Skills Disponíveis
+
+### Núcleo & Qualidade
+- `/instalar` — Setup inicial do cliente e parametrização
+- `/abrir` — Carrega o contexto antes de sessões estratégicas
+- `/atualizar` — Varre o workspace e atualiza os arquivos de memória
+- `/salvar` — Commit + push no repositório do cliente
+- `/verificar` — Loop de verificação automática de entregas (builds, layout, scripts)
+- `/planejar` — Elabora plano de implementação e especificação técnica antes da execução
+- `/mapear-rotinas` — Transforma tarefas repetitivas em novas skills
+
+### Conteúdo & Estratégia
+- `/diagnostico` — Leitura completa do histórico e diagnóstico estratégico
+- `/reuniao` — Registro estruturado de reunião, com captura de decisões
+- `/resumo-semanal` — Boletim executivo da semana pronto pra mandar pro cliente
+- `/carrossel` — Criação de carrossel 1080x1350 + legenda
+- `/publicar-tema` — Artigo de blog + carrossel + 3 legendas num comando
+- `/seo` — Auditoria e fluxo completo de SEO em 8 passos
+- `/anuncio-google` — Campanha em CSV para Google Ads Editor
+- `/relatorio-ads` — Leitura de exports do Google/Meta Ads e relatório de ROI
+- `/proposta` — Proposta comercial em HTML responsivo

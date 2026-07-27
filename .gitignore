@@ -1,0 +1,41 @@
+# Dados sensíveis
+.env
+*.env.*
+!.env.example
+
+# Dependências Node
+node_modules/
+
+# Sistemas operacionais
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+
+# Outputs temporários
+*.tmp
+*.log
+
+# Arquivos grandes de mídia que não precisam de versionamento
+*.mp4
+*.mov
+*.zip
+*.rar
+
+# Dados brutos do cliente (CSV/XLSX/PDF) — não versionar por padrão: podem ser
+# grandes, sensíveis ou específicos demais pra viver no histórico do Git.
+dados/*
+!dados/.gitkeep
+
+# Manter pastas vazias no git
+!sites/.gitkeep
+!conteudo/.gitkeep
+!ads/.gitkeep
+!seo/.gitkeep
+!relatorios/.gitkeep
+!reunioes/.gitkeep
+!saidas/.gitkeep
+!scripts/.gitkeep

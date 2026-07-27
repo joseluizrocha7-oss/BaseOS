@@ -1,0 +1,93 @@
+# BaseOS — Regras Operacionais do Claude Code (CLAUDE.md)
+
+> Sistema de inteligência por cliente. Cada pasta é um cliente — com memória, histórico e contexto acumulado. Quanto mais informação registrada aqui, mais preciso o diagnóstico, a estratégia e as entregas da IA.
+
+---
+
+## 🎯 Regras de Ouro (Boris Cherny Best Practices)
+
+1. **Verificação Obrigatória:** NUNCA declare uma entrega concluída sem antes testar e verificar empiricamente o resultado (rodar builds, testar scripts, checar arquivos gerados).
+2. **Planejar Antes de Executar:** Para tarefas complexas ou estruturais, crie uma especificação/plano de implementação antes de alterar código ou gerar mídias volumosas.
+3. **Qualidade Premium ("Slow is Fast"):** Priorize código robusto, estética moderna (CSS elegante, micro-animações) e rigor estratégico em vez de respostas genéricas.
+
+---
+
+## 📁 O que é esse workspace
+
+Uma instância do BaseOS dedicada a um único negócio. Todas as decisões, conteúdos, campanhas, reuniões e resultados ficam registrados aqui e se tornam base de conhecimento para Claude, Gemini, Antigravity e Codex entenderem esse negócio profundamente.
+
+**Estrutura de pastas:**
+- `_memoria/` — quem é o cliente, como fala, em que mercado atua, foco atual, decisões já tomadas
+- `identidade/` — marca do cliente e `design-guide.md`
+- `templates/` — templates reutilizáveis (ex: `site-base/`) — nunca editar direto, sempre copiar antes de customizar
+- `sites/` — sites e landing pages (cada subpasta é um deploy no Cloudflare Pages)
+- `conteudo/` — posts, carrosséis e textos produzidos
+- `ads/` — campanhas pagas e exports de performance
+- `seo/` — pesquisa de palavras-chave, estratégia e resultados
+- `relatorios/` — relatórios mensais de performance
+- `reunioes/` — notas de reuniões e decisões importantes
+- `saidas/` — diagnósticos, análises e documentos pontuais (inclui resumos semanais)
+- `dados/` — arquivos brutos a analisar (CSV, XLSX, PDF) — não versionado por padrão (`.gitignore`)
+- `scripts/` — automações específicas desse cliente
+- `tarefas.md` — entregas em andamento e próximas ações
+- `baseos.config.json` — configuração White Label da agência/desenvolvedor
+
+---
+
+## 🧠 Contexto do cliente
+
+No início de toda conversa relevante, ler os seguintes arquivos (quando existirem e estiverem preenchidos):
+
+1. `baseos.config.json` — parâmetros da agência White Label
+2. `_memoria/empresa.md` — o negócio: o que faz, público, diferenciais
+3. `_memoria/mercado.md` — concorrência, posicionamento, oportunidades
+4. `_memoria/preferencias.md` — tom de voz, estilo, o que evitar
+5. `_memoria/estrategia.md` — foco atual, metas, prazos
+6. `_memoria/decisoes.md` — decisões já tomadas ou descartadas
+7. `_memoria/stack.md` — ferramentas e integrações ativas
+8. `identidade/design-guide.md` — referência visual
+
+Usar essas informações como base para qualquer resposta ou decisão. Usar o contexto naturalmente.
+
+---
+
+## 🔁 Fluxo de Trabalho
+
+Toda demanda começa com uma consulta a `.claude/skills/` — havendo skill que cubra o caso, ela manda, e as instruções dela substituem o comportamento padrão.
+
+Terminou algo que não tinha skill e que provavelmente vai se repetir? Oferecer:
+> *"Isso aqui tende a voltar. Quer que eu transforme numa skill?"*
+
+Entrega relevante fechada pede `/verificar` antes de ser declarada pronta.
+
+---
+
+## 🔒 Regras do Sistema
+
+- Site ou LP nova → copiar `templates/site-base/` para `sites/<nome>/` (ex: `sites/principal/`, `sites/lp-produto/`) e customizar
+- Deploy no Cloudflare Pages → cada projeto aponta para sua subpasta em `sites/`
+- Conteúdo novo → salvar em `conteudo/` com data no nome
+- Campanha nova → criar pasta em `ads/<campanha>/`
+- Reunião → registrar em `reunioes/<YYYY-MM-DD>.md` com decisões e próximos passos
+- Relatório mensal → `relatorios/<YYYY-MM>.md`
+- Análise ou diagnóstico → `saidas/<tema>-<data>.md`
+- Atualizar `tarefas.md` sempre que uma entrega mudar de status
+
+---
+
+## 💡 Aprender com Correções
+
+Correção do usuário raramente vale só para aquela vez. Frases como *"aqui funciona diferente"*, *"pode parar com isso"*, *"gosto mais assim"* ou *"toda vez que acontecer X"* sinalizam regra permanente, não ajuste pontual. Nesses casos, oferecer:
+> *"Registro isso na memória pra não te fazer repetir?"*
+
+Havendo confirmação, gravar no arquivo de `_memoria/` que corresponde ao assunto.
+
+---
+
+## ⚡ Skills Principais
+
+**Núcleo:** `/abrir` · `/salvar` · `/atualizar` · `/instalar` · `/verificar` · `/planejar` · `/mapear-rotinas`  
+**Conteúdo e SEO:** `/carrossel` · `/publicar-tema` · `/seo` · `/responder-avaliacoes` · `/aprovar-post`  
+**Anúncios Pagos:** `/anuncio-google` · `/relatorio-ads`  
+**Estratégia:** `/diagnostico` · `/reuniao` · `/resumo-semanal`  
+**Produção:** `/proposta` · `/analisar-dados` · `/email-profissional`

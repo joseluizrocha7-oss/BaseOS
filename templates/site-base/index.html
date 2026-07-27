@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<!-- SEO — regras completas em templates/referencias/seo-tecnico.md
+     title: 50-60 caracteres, termo principal à esquerda, marca no fim
+     description: 25-160 caracteres (fora disso, auditoria acusa erro)
+     canonical: URL absoluta, apontando para a própria página -->
+<title>{{TITULO_50_A_60_CARACTERES}}</title>
+<meta name="description" content="{{DESCRICAO_ENTRE_25_E_160_CARACTERES}}" />
+<link rel="canonical" href="{{URL_ABSOLUTA_DESTA_PAGINA}}" />
+<meta name="robots" content="index, follow" />
+
+<!-- Preview ao compartilhar link (WhatsApp, LinkedIn, Facebook) -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="{{TITULO_50_A_60_CARACTERES}}" />
+<meta property="og:description" content="{{DESCRICAO_ENTRE_25_E_160_CARACTERES}}" />
+<meta property="og:url" content="{{URL_ABSOLUTA_DESTA_PAGINA}}" />
+<meta property="og:image" content="{{URL_ABSOLUTA_DA_IMAGEM_1200x630}}" />
+<meta property="og:locale" content="pt_BR" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="stylesheet" href="style.css" />
+
+<!-- Dados estruturados: só descrever o que está visível na página.
+     Trocar LocalBusiness por Organization se não houver endereço físico.
+     Validar em search.google.com/test/rich-results antes de publicar. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "{{NOME_DO_NEGOCIO}}",
+  "description": "{{DESCRICAO_ENTRE_25_E_160_CARACTERES}}",
+  "url": "{{URL_ABSOLUTA_DESTA_PAGINA}}",
+  "telephone": "{{TELEFONE_COM_DDI}}",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "{{CIDADE}}",
+    "addressRegion": "{{UF}}",
+    "addressCountry": "BR"
+  },
+  "areaServed": "{{CIDADE_OU_REGIAO}}"
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="#top">{{NOME_DO_NEGOCIO}}</a>
+    <nav class="nav">
+      <a href="#beneficios">Benefícios</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" id="theme-toggle" aria-label="Alternar tema claro/escuro" type="button">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4V2m0 20v-2m8-8h2M2 12h2m14.24 6.24 1.42 1.42M4.34 4.34l1.42 1.42m0 12.48-1.42 1.42M19.66 4.34l-1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+      <a class="btn btn-primary" href="#contato">{{TEXTO_CTA_PRINCIPAL}}</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero" id="top">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">{{CATEGORIA_OU_SELO}}</p>
+        <h1>{{HEADLINE_PRINCIPAL}}</h1>
+        <p class="hero-sub">{{SUBHEADLINE_EXPLICANDO_O_VALOR}}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#contato">{{TEXTO_CTA_PRINCIPAL}}</a>
+          <a class="btn btn-ghost btn-lg" href="#beneficios">Ver benefícios</a>
+        </div>
+        <ul class="hero-trust">
+          <li>{{PROVA_SOCIAL_1}}</li>
+          <li>{{PROVA_SOCIAL_2}}</li>
+        </ul>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-card">
+          <div class="hero-card-glow"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="beneficios" id="beneficios">
+    <div class="container">
+      <h2 class="section-title">Por que escolher {{NOME_DO_NEGOCIO}}</h2>
+      <div class="cards-grid">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">✦</div>
+          <h3>{{BENEFICIO_1_TITULO}}</h3>
+          <p>{{BENEFICIO_1_DESCRICAO}}</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">✦</div>
+          <h3>{{BENEFICIO_2_TITULO}}</h3>
+          <p>{{BENEFICIO_2_DESCRICAO}}</p>
+        </article>
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">✦</div>
+          <h3>{{BENEFICIO_3_TITULO}}</h3>
+          <p>{{BENEFICIO_3_DESCRICAO}}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sobre" id="sobre">
+    <div class="container sobre-inner">
+      <div class="sobre-copy">
+        <h2 class="section-title">{{TITULO_SOBRE}}</h2>
+        <p>{{TEXTO_SOBRE_O_NEGOCIO}}</p>
+      </div>
+      <blockquote class="testemunho">
+        <p>“{{DEPOIMENTO_DE_CLIENTE}}”</p>
+        <cite>{{NOME_DO_CLIENTE_DEPOIMENTO}}</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="cta-final" id="contato">
+    <div class="container cta-inner">
+      <h2>{{CHAMADA_FINAL}}</h2>
+      <p>{{TEXTO_DE_APOIO_DA_CHAMADA_FINAL}}</p>
+      <a class="btn btn-primary btn-lg" href="{{LINK_WHATSAPP_OU_FORMULARIO}}">{{TEXTO_CTA_PRINCIPAL}}</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© <span id="year"></span> {{NOME_DO_NEGOCIO}}</span>
+    <span>{{CIDADE_OU_REGIAO}}</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const toggle = document.getElementById('theme-toggle');
+  const root = document.documentElement;
+  const stored = localStorage.getItem('theme');
+  if (stored) root.setAttribute('data-theme', stored);
+
+  toggle.addEventListener('click', () => {
+    const current = root.getAttribute('data-theme')
+      || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = current === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+</script>
+
+</body>
+</html>

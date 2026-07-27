@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "nomeAgencia": "Sua Agência / Estúdio Digital",
+  "whiteLabel": true,
+  "versaoBaseOS": "2.0.0",
+  "dominioStagingPadrao": "seu-staging.com",
+  "suporteEmail": "contato@suaagencia.com",
+  "repositorioTemplate": "https://github.com/seu-usuario/BaseOS",
+  "designSystem": {
+    "theme": "modern-dark-glass",
+    "primaryColor": "#6366f1",
+    "secondaryColor": "#ec4899",
+    "fontFamily": "Inter, system-ui, sans-serif"
+  },
+  "agentes": {
+    "verificacaoObrigatoria": true,
+    "planejamentoObrigatorio": true,
+    "modoQualidade": "alta_precisao"
+  }
+}
