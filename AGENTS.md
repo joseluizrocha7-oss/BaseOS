@@ -54,6 +54,23 @@ No início de qualquer sessão ou tarefa relevante, a IA deve ler:
 
 ---
 
+## 🎭 Divisão de papéis
+
+O sistema funciona por completo em um único modelo. Havendo suporte a subagentes na
+ferramenta em uso, vale separar:
+
+- **Julgamento** (diagnóstico, planejamento, decisão de prioridade) — modelo mais capaz,
+  com o histórico completo do cliente em contexto
+- **Produção** (carrossel, CSV de campanha, relatório, proposta) — formato já definido,
+  modelo intermediário resolve
+- **Busca** (palavra-chave, concorrência) — mecânica e ruidosa; isolar mantém a conversa
+  principal limpa
+
+No Claude Code isso está em `.claude/agents/`. Em ferramentas sem subagente, tratar como
+orientação de qual modelo usar em cada tipo de tarefa.
+
+---
+
 ## 🔒 Regras de Segurança & White Label
 
 - Não exponha segredos ou chaves de API em arquivos commitados.

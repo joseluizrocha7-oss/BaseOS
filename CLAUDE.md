@@ -62,6 +62,27 @@ Entrega relevante fechada pede `/verificar` antes de ser declarada pronta.
 
 ---
 
+## 🎭 Divisão de papéis (opcional)
+
+O BaseOS funciona inteiro em um modelo só — nada aqui exige configuração extra. Quem tem
+volume e quer reduzir custo pode dividir, já que estratégia e produção pedem coisas diferentes.
+
+**Julgamento fica na thread principal.** Diagnóstico, planejamento, leitura de reunião,
+decisão de prioridade: precisam do histórico completo do cliente e de margem pra concluir
+o que não estava escrito. Rodar no modelo mais capaz disponível.
+
+**Produção e busca podem ser delegadas** aos agentes em `.claude/agents/`:
+
+- `produtor` — a peça já foi decidida, falta executar no formato: carrossel, CSV de campanha,
+  relatório, proposta, artigo
+- `pesquisador` — levantamento na web que gera muito resultado bruto e interessa só pela
+  síntese: palavra-chave, concorrência, presença em IA
+
+Delegar tem custo: o agente começa sem o histórico da conversa. Vale quando o briefing cabe
+no pedido; não vale quando a tarefa depende do que foi conversado antes.
+
+---
+
 ## 🔒 Regras do Sistema
 
 - Site ou LP nova → copiar `templates/site-base/` para `sites/<nome>/` (ex: `sites/principal/`, `sites/lp-produto/`) e customizar
