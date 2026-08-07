@@ -116,3 +116,11 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 - `/anuncio-google` — Campanha em CSV para Google Ads Editor
 - `/relatorio-ads` — Leitura de exports do Google/Meta Ads e relatório de ROI
 - `/proposta` — Proposta comercial em HTML responsivo
+
+---
+
+## 📜 Licença
+
+O BaseOS é um produto comercial da Rocha Digital Studio. O uso é regido pela
+[LICENCA.md](LICENCA.md): white label liberado para os seus clientes, revenda e
+redistribuição do template proibidas. O manual completo está em [manual.html](manual.html).

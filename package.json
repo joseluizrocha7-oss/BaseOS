@@ -1,6 +1,6 @@
 {
   "name": "baseos-template",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Sistema Operacional de IA para negócios e agências digitais (White Label)",
   "main": "scripts/init-cliente.js",
   "scripts": {
@@ -16,6 +16,6 @@
     "antigravity",
     "gemini"
   ],
-  "author": "BaseOS",
-  "license": "MIT"
+  "author": "Rocha Digital Studio",
+  "license": "SEE LICENSE IN LICENCA.md"
 }
