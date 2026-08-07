@@ -23,6 +23,13 @@ Entra CSV cru do painel, sai documento que o cliente lê sem precisar acessar pl
 
 Sem argumento, perguntar onde estão os arquivos. Print de tela também serve — transcrever antes de analisar.
 
+## Delegação
+
+Export grande não entra cru na conversa. O passo 1 pode ir pro agente `produtor`: ele lê
+os arquivos, extrai as métricas que interessam e devolve as tabelas agregadas por campanha
+e grupo — as linhas brutas ficam fora daqui. Comparativo, alertas e decisões (passos 2 a 6)
+são leitura de negócio e ficam na thread principal. Sem o agente, executar inline.
+
 ---
 
 ## Workflow

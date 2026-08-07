@@ -21,6 +21,14 @@ Pesquisa é feita com WebSearch e WebFetch — nada aqui sai de estimativa de ca
 descrição, regras de canonical, tipos de dado estruturado, configuração de Search Console e
 Bing, rastreadores de IA e marcação de campanha. Consultar de lá em vez de repetir aqui.
 
+## Delegação
+
+As etapas 1, 2 e 8 são levantamento puro: dezenas de buscas cujo material bruto não deve
+ocupar a conversa principal. Havendo o agente `pesquisador` disponível, delegar cada uma —
+o briefing é o texto da própria etapa; serviços, região e perfil ele lê da memória sozinho.
+O agente grava o arquivo de destino da etapa e devolve só a síntese, que a thread principal
+valida antes de seguir. Sem o agente (outro modelo, outra ferramenta), executar inline.
+
 ---
 
 ## Etapa 1 · Demanda

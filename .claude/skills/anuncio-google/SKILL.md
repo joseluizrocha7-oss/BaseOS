@@ -20,6 +20,14 @@ pesquisa já feita evita refazer trabalho.
 
 **Destino:** `ads/google-ads-<AAAA-MM-DD>/`
 
+## Delegação
+
+No passo 2, sem pesquisa de demanda pronta, o levantamento de termos vai pro agente
+`pesquisador` — volta o agrupamento por intenção, não as buscas. Aprovada a estrutura do
+passo 3, os passos 4 a 7 (anúncios, extensões, configurações e CSVs) podem ir pro agente
+`produtor` — ele lê memória e esta skill sozinho e grava a pasta inteira em `ads/`.
+Conferência e fechamento são daqui. Sem agentes disponíveis, executar inline.
+
 ---
 
 ## Workflow

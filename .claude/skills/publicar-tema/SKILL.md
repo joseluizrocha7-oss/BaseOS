@@ -18,6 +18,15 @@ o resto existe pra levar tráfego até ele.
 `identidade/design-guide.md` (visual do carrossel) e, quando existir,
 `seo/05-estrategia-conteudo.md` — de onde os temas costumam sair.
 
+## Delegação
+
+No passo 2, sem material de SEO, o levantamento vai pro agente `pesquisador` — volta a
+síntese (termo principal, o que os concorrentes publicaram, onde ficou a lacuna), não as
+buscas. No passo 3, fechados tema, termo e ângulo, a redação do artigo pode ir pro agente
+`produtor` — ele lê memória e esta skill sozinho, grava o rascunho, e a revisão volta pra
+cá. O carrossel do passo 4 segue o fluxo do `/carrossel`, que tem delegação própria.
+Sem agentes disponíveis, executar tudo inline.
+
 ---
 
 ## Workflow

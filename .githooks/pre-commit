@@ -12,6 +12,17 @@ NOME=$(grep -E '^\*\*Nome:\*\*\s*\S' "$EMPRESA" | sed 's/\*\*Nome:\*\*\s*//' | t
 # Sem nome preenchido = ainda é template, libera
 [ -z "$NOME" ] && exit 0
 
+# Origin já é o repositório próprio do cliente? Commit de memória é legítimo, libera.
+# O bloqueio só vale quando o remoto ainda é (ou parece ser) o repo do template.
+ORIGIN=$(git remote get-url origin 2>/dev/null)
+if [ -n "$ORIGIN" ]; then
+  TEMPLATE_URL=$(sed -n 's/.*"repositorioTemplate"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' baseos.config.json 2>/dev/null)
+  case "$ORIGIN" in
+    "$TEMPLATE_URL"|*[Bb]ase[Oo][Ss]*) ;;   # ainda aponta pro template — segue pro bloqueio
+    *) exit 0 ;;
+  esac
+fi
+
 # Tem dados de cliente — verificar se há arquivos de memória no stage
 STAGED=$(git diff --cached --name-only | grep -E '^(_memoria/|identidade/design-guide\.md)')
 

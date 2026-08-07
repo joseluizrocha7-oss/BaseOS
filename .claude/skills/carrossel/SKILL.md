@@ -20,6 +20,13 @@ Renderização depende do Playwright (ver `templates/ferramentas/catalogo.md`).
 
 **Destino:** `conteudo/<formato>-<assunto>-<AAAA-MM-DD>/`
 
+## Delegação
+
+Aprovado o texto (passo 2) e, havendo imagem, a cena (passo 3), a montagem e a renderização
+do passo 4 podem ir pro agente `produtor` — ele lê o design-guide e esta skill sozinho,
+monta o HTML, roda o render e devolve capa e fechamento pra aprovação antes da sequência
+inteira. Texto e aprovações nunca se delegam. Sem o agente, executar inline.
+
 ---
 
 ## Formatos
