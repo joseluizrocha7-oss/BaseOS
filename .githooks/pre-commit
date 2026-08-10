@@ -6,11 +6,27 @@ EMPRESA="_memoria/empresa.md"
 # Sem arquivo de memória = template limpo, libera
 [ ! -f "$EMPRESA" ] && exit 0
 
-# Verifica se o campo Nome está preenchido (não é placeholder vazio)
-NOME=$(grep -E '^\*\*Nome:\*\*\s*\S' "$EMPRESA" | sed 's/\*\*Nome:\*\*\s*//' | tr -d '\r')
+# Verifica se o campo Nome está preenchido (não é placeholder vazio).
+# O template escreve "- **Nome:**" com traço de lista, então o marcador
+# opcional precisa estar no padrão — sem isso o hook nunca detecta nada.
+NOME=$(grep -E '^[[:space:]]*[-*+]?[[:space:]]*\*\*Nome:\*\*[[:space:]]*\S' "$EMPRESA" \
+  | head -1 \
+  | sed -E 's/^[[:space:]]*[-*+]?[[:space:]]*\*\*Nome:\*\*[[:space:]]*//' \
+  | tr -d '\r')
 
 # Sem nome preenchido = ainda é template, libera
 [ -z "$NOME" ] && exit 0
+
+# Origin já é o repositório próprio do cliente? Commit de memória é legítimo, libera.
+# O bloqueio só vale quando o remoto ainda é (ou parece ser) o repo do template.
+ORIGIN=$(git remote get-url origin 2>/dev/null)
+if [ -n "$ORIGIN" ]; then
+  TEMPLATE_URL=$(sed -n 's/.*"repositorioTemplate"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' baseos.config.json 2>/dev/null)
+  case "$ORIGIN" in
+    "$TEMPLATE_URL"|*[Bb]ase[Oo][Ss]*) ;;   # ainda aponta pro template — segue pro bloqueio
+    *) exit 0 ;;
+  esac
+fi
 
 # Tem dados de cliente — verificar se há arquivos de memória no stage
 STAGED=$(git diff --cached --name-only | grep -E '^(_memoria/|identidade/design-guide\.md)')
@@ -34,7 +50,7 @@ echo ""
 echo "  ─── O que fazer ───────────────────────────────────────"
 echo "  1. Crie um repositório PRIVADO para '$NOME' no GitHub"
 echo "  2. git remote set-url origin <URL-do-repo-do-cliente>"
-echo "  3. git push -u origin master"
+echo "  3. git push -u origin main"
 echo "  ────────────────────────────────────────────────────────"
 echo ""
 echo "  Para ignorar esse aviso (use com cuidado):"
