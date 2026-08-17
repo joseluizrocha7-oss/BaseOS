@@ -7,16 +7,35 @@
  *   npm run sincronizar -- "<caminho do workspace>"             relatório — nada é alterado
  *   npm run sincronizar -- "<caminho do workspace>" --aplicar   aplica, com backup de .claude/
  *
- * Sincroniza: .claude/skills/ (as skills padrão do template), .claude/agents/
- *             e baseos.config.json (este só quando ausente no cliente).
- * Preserva:   skills que só existem no cliente e arquivos extras dentro das skills padrão.
+ * Sincroniza: .claude/skills/, .claude/agents/, o núcleo listado em NUCLEO,
+ *             o AGENTS.md (mesclado, nunca sobrescrito) e baseos.config.json.
+ * Preserva:   skills que só existem no cliente, arquivos extras dentro das skills
+ *             padrão e as linhas de skill própria no índice do AGENTS.md.
  * Nunca toca: _memoria/, identidade/, conteudo/, ads/, seo/, sites/, relatorios/,
- *             reunioes/, saidas/, dados/, scripts/, CLAUDE.md, tarefas.md.
+ *             reunioes/, saidas/, dados/, tarefas.md, CLAUDE.md, e os scripts que
+ *             não são do BaseOS.
  */
 
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { mesclarIndiceSkills } = require('./lib/baseos');
+
+// Arquivos do BaseOS que vivem fora de .claude/ e podem ser atualizados por
+// sobrescrita simples. scripts/ é declarado território do cliente no CLAUDE.md
+// e no AGENTS.md, então a pasta nunca é varrida — só os arquivos do produto,
+// por nome. O AGENTS.md fica de fora: ele é mesclado, não sobrescrito.
+// O .claude/settings.json também: o cliente pode ter liberado permissões
+// próprias, e sobrescrever apagaria a decisão dele sem aviso.
+const NUCLEO = [
+  'GEMINI.md',
+  '.claudeignore',
+  '.geminiignore',
+  '.githooks/pre-commit',
+  'scripts/verificar.js',
+  'scripts/lib/baseos.js',
+  'scripts/lib/baseos.test.js',
+];
 
 const template = path.resolve(__dirname, '..');
 const aplicar = process.argv.includes('--aplicar');
@@ -92,6 +111,41 @@ const agents = planoArea('.claude/agents');
 const configAlvo = path.join(alvo, 'baseos.config.json');
 const configExiste = fs.existsSync(configAlvo);
 
+// Núcleo: o que falta e o que está desatualizado no cliente.
+const nucleo = NUCLEO.filter(rel => fs.existsSync(path.join(template, rel)))
+  .map(rel => {
+    const destino = path.join(alvo, rel);
+    if (!fs.existsSync(destino)) return { rel, estado: 'novo' };
+    if (!iguais(path.join(template, rel), destino)) return { rel, estado: 'alterado' };
+    return { rel, estado: 'em-dia' };
+  })
+  .filter(a => a.estado !== 'em-dia');
+
+// AGENTS.md é mesclado: o índice de skills do cliente pode ter linhas que só
+// ele tem, registradas pelo /mapear-rotinas. Sobrescrever apagaria as skills
+// próprias dele e faria o /verificar dele acusar índice divergente.
+function planoAgents() {
+  const origem = path.join(template, 'AGENTS.md');
+  const destino = path.join(alvo, 'AGENTS.md');
+  if (!fs.existsSync(origem)) return { acao: 'nada' };
+  if (!fs.existsSync(destino)) return { acao: 'criar' };
+  if (iguais(origem, destino)) return { acao: 'nada' };
+
+  const merge = mesclarIndiceSkills(
+    fs.readFileSync(origem, 'utf8'),
+    fs.readFileSync(destino, 'utf8'),
+    arquivos(path.join(template, '.claude/skills')).map(f => f.split('/')[0])
+  );
+  if (merge === null) return { acao: 'manual' };
+  // Comparar com o resultado do merge, não com o arquivo do template: um cliente
+  // com skill própria nunca fica byte-idêntico ao template, e sem isso o
+  // relatório proporia a mesma mesclagem para sempre.
+  if (merge.conteudo === fs.readFileSync(destino, 'utf8')) return { acao: 'nada' };
+  return { acao: 'mesclar', conteudo: merge.conteudo, preservadas: [...new Set(merge.preservadas)] };
+}
+
+const planoDoAgents = planoAgents();
+
 let versaoTemplate = '';
 try {
   versaoTemplate = JSON.parse(
@@ -128,13 +182,34 @@ console.log('\nAgentes');
 console.log('  + adicionar   ' + (agents.novos.join(', ') || 'nenhum'));
 console.log('  ~ atualizar   ' + (agents.alterados.join(', ') || 'nenhum'));
 
+console.log('\nNúcleo do BaseOS');
+const nucleoNovos = nucleo.filter(a => a.estado === 'novo').map(a => a.rel);
+const nucleoAlterados = nucleo.filter(a => a.estado === 'alterado').map(a => a.rel);
+console.log('  + adicionar   ' + (nucleoNovos.join(', ') || 'nenhum'));
+console.log('  ~ atualizar   ' + (nucleoAlterados.join(', ') || 'nenhum'));
+
+console.log('\nAGENTS.md');
+if (planoDoAgents.acao === 'nada') {
+  console.log('  = já está em dia');
+} else if (planoDoAgents.acao === 'criar') {
+  console.log('  + criar a partir do template');
+} else if (planoDoAgents.acao === 'manual') {
+  console.log('  ! não dá pra mesclar com segurança: falta o bloco');
+  console.log('    <!-- BASEOS:SKILLS:INICIO/FIM --> em um dos dois arquivos.');
+  console.log('    Este arquivo fica intocado — resolva à mão.');
+} else {
+  console.log('  ~ mesclar (texto do template + skills próprias do cliente)');
+  console.log('    preservadas: ' + (planoDoAgents.preservadas.join(', ') || 'nenhuma skill própria'));
+}
+
 console.log('\nConfig');
 console.log(configExiste
   ? '  = baseos.config.json existe — conteúdo mantido' + (aplicar && versaoTemplate ? ', versaoBaseOS vira ' + versaoTemplate : '')
   : '  + criar baseos.config.json a partir do template');
 
 console.log('\nFora do escopo (nunca tocados): _memoria/, identidade/, conteudo/, ads/, seo/,');
-console.log('sites/, relatorios/, reunioes/, saidas/, dados/, scripts/, CLAUDE.md, tarefas.md');
+console.log('sites/, relatorios/, reunioes/, saidas/, dados/, tarefas.md, CLAUDE.md,');
+console.log('.claude/settings.json e os scripts que não são do BaseOS.');
 
 if (updSkills.length) {
   console.log('\nAtenção: skills marcadas com ~ têm versão local diferente da do template.');
@@ -146,7 +221,8 @@ if (sujo) {
 
 const nadaAFazer =
   !skills.novos.length && !skills.alterados.length &&
-  !agents.novos.length && !agents.alterados.length && configExiste;
+  !agents.novos.length && !agents.alterados.length &&
+  !nucleo.length && ['nada', 'manual'].includes(planoDoAgents.acao) && configExiste;
 
 if (nadaAFazer) {
   console.log('\nWorkspace já está em dia com o template. Nada a fazer.\n');
@@ -164,10 +240,25 @@ const carimbo = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
 const backup = path.join(alvo, '.baseos-backup', 'sync-' + carimbo);
 const claudeAlvo = path.join(alvo, '.claude');
 
+// O backup precisa cobrir tudo que vai ser escrito. Enquanto o sync mexia só em
+// .claude/, copiar essa pasta bastava; agora que ele toca arquivos da raiz, a
+// promessa de "pra reverter, restaure o backup" só é verdadeira se eles entrarem.
 if (fs.existsSync(claudeAlvo)) {
   fs.cpSync(claudeAlvo, path.join(backup, '.claude'), { recursive: true });
-  console.log('\nBackup criado: ' + path.join(backup, '.claude'));
 }
+
+function guardar(rel) {
+  const origem = path.join(alvo, rel);
+  if (!fs.existsSync(origem)) return;
+  const destino = path.join(backup, rel);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.copyFileSync(origem, destino);
+}
+
+nucleo.forEach(a => guardar(a.rel));
+if (['mesclar', 'criar'].includes(planoDoAgents.acao)) guardar('AGENTS.md');
+guardar('baseos.config.json');
+console.log('\nBackup criado: ' + backup);
 
 let copiados = 0;
 for (const [rel, plano] of [['.claude/skills', skills], ['.claude/agents', agents]]) {
@@ -180,20 +271,48 @@ for (const [rel, plano] of [['.claude/skills', skills], ['.claude/agents', agent
   }
 }
 
+for (const { rel } of nucleo) {
+  const destino = path.join(alvo, rel);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.copyFileSync(path.join(template, rel), destino);
+  copiados++;
+}
+
+if (planoDoAgents.acao === 'criar') {
+  fs.copyFileSync(path.join(template, 'AGENTS.md'), path.join(alvo, 'AGENTS.md'));
+  copiados++;
+} else if (planoDoAgents.acao === 'mesclar') {
+  fs.writeFileSync(path.join(alvo, 'AGENTS.md'), planoDoAgents.conteudo, 'utf8');
+  copiados++;
+  if (planoDoAgents.preservadas.length) {
+    console.log('AGENTS.md mesclado — skills próprias mantidas: ' + planoDoAgents.preservadas.join(', '));
+  }
+}
+
 if (!configExiste) {
-  fs.copyFileSync(path.join(template, 'baseos.config.json'), configAlvo);
+  const cfg = JSON.parse(fs.readFileSync(path.join(template, 'baseos.config.json'), 'utf8'));
+  cfg.role = 'client';
+  fs.writeFileSync(configAlvo, JSON.stringify(cfg, null, 2) + '\n');
   console.log('baseos.config.json criado — revisar os campos da agência.');
-} else if (versaoTemplate) {
+} else {
   try {
     const cfg = JSON.parse(fs.readFileSync(configAlvo, 'utf8'));
-    cfg.versaoBaseOS = versaoTemplate;
+    if (versaoTemplate) cfg.versaoBaseOS = versaoTemplate;
+    // Workspace criado antes do manifesto não tem "role", e o pre-commit novo
+    // trata a ausência como template — ou seja, passaria a bloquear os commits
+    // de memória deste cliente. O alvo do sync é sempre um workspace de cliente
+    // (o script recusa rodar sobre o próprio template), então marcar é seguro.
+    if (!cfg.role) {
+      cfg.role = 'client';
+      console.log('baseos.config.json: marcado como workspace de cliente (role=client).');
+    }
     fs.writeFileSync(configAlvo, JSON.stringify(cfg, null, 2) + '\n');
   } catch (e) {
-    console.log('Aviso: baseos.config.json do alvo não é JSON válido — versão não atualizada.');
+    console.log('Aviso: baseos.config.json do alvo não é JSON válido — não foi atualizado.');
   }
 }
 
 console.log('\n' + copiados + ' arquivo(s) sincronizado(s).');
 console.log('Skills customizadas do cliente: intocadas.');
-console.log('Pra reverter: restaurar .claude/ a partir de ' + backup);
+console.log('Pra reverter: copiar de volta o conteúdo de ' + backup);
 console.log('Depois de conferir, o backup pode ser apagado e o resultado commitado no repo do cliente.\n');

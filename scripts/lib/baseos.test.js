@@ -10,7 +10,28 @@ const {
   hasRealContent,
   preencherCampo,
   extrairBloco,
+  skillDaLinha,
+  mesclarIndiceSkills,
 } = require('./baseos');
+
+// Monta um AGENTS.md mínimo com prosa antes e depois do bloco marcado.
+function agents(prosa, skills) {
+  const linhas = skills.map(s => `| \`/${s}\` | gatilho | \`.claude/skills/${s}/SKILL.md\` |`);
+  return [
+    `# ${prosa}`,
+    '',
+    '<!-- BASEOS:SKILLS:INICIO -->',
+    '',
+    '| Skill | Dispara quando | Arquivo |',
+    '|---|---|---|',
+    ...linhas,
+    '',
+    '<!-- BASEOS:SKILLS:FIM -->',
+    '',
+    `Rodapé ${prosa}`,
+    '',
+  ].join('\n');
+}
 
 // ---------- hasRealContent ----------
 // Dois arquivos de memória vazios já passaram como preenchidos por causa de
@@ -138,4 +159,56 @@ test('perfil: valor previsto no roadmap mas ainda sem implementação cai no pad
 
 test('lerConfig: pasta sem config devolve objeto vazio em vez de quebrar', () => {
   assert.deepEqual(lerConfig(__dirname), {});
+});
+
+// ---------- mesclarIndiceSkills ----------
+// Sobrescrever o AGENTS.md do cliente apagaria as skills que ele criou pelo
+// /mapear-rotinas — a skill manda registrar cada uma nessa mesma tabela.
+
+test('skillDaLinha: extrai o nome pelo caminho do SKILL.md', () => {
+  assert.equal(skillDaLinha('| `/carrossel` | x | `.claude/skills/carrossel/SKILL.md` |'), 'carrossel');
+  assert.equal(skillDaLinha('| Skill | Dispara quando | Arquivo |'), null);
+});
+
+test('mesclar: skill customizada do cliente sobrevive à atualização', () => {
+  const template = agents('template', ['abrir', 'salvar']);
+  const cliente = agents('cliente', ['abrir', 'salvar', 'cobranca-mensal']);
+  const r = mesclarIndiceSkills(template, cliente, ['abrir', 'salvar']);
+  assert.deepEqual(r.preservadas, ['cobranca-mensal']);
+  assert.match(r.conteudo, /cobranca-mensal/);
+});
+
+test('mesclar: skill nova do template chega ao cliente', () => {
+  const template = agents('template', ['abrir', 'salvar', 'ingerir']);
+  const cliente = agents('cliente', ['abrir', 'salvar']);
+  const r = mesclarIndiceSkills(template, cliente, ['abrir', 'salvar', 'ingerir']);
+  assert.match(r.conteudo, /ingerir/);
+});
+
+test('mesclar: a prosa fora dos marcadores vem do template', () => {
+  const r = mesclarIndiceSkills(agents('template', ['abrir']), agents('cliente', ['abrir']), ['abrir']);
+  assert.match(r.conteudo, /# template/);
+  assert.match(r.conteudo, /Rodapé template/);
+  assert.doesNotMatch(r.conteudo, /cliente/);
+});
+
+test('mesclar: linha do cliente entra dentro da tabela, não depois dela', () => {
+  const cliente = agents('cliente', ['abrir', 'cobranca-mensal']);
+  const r = mesclarIndiceSkills(agents('template', ['abrir']), cliente, ['abrir']);
+  const linhas = r.conteudo.split('\n');
+  const iCustom = linhas.findIndex(l => l.includes('cobranca-mensal'));
+  const iFim = linhas.findIndex(l => l.includes('BASEOS:SKILLS:FIM'));
+  assert.ok(iCustom < iFim, 'linha customizada tem que ficar antes do marcador de fim');
+  assert.ok(linhas[iCustom - 1].startsWith('|'), 'tem que seguir outra linha de tabela');
+});
+
+test('mesclar: skill que o template removeu some do cliente', () => {
+  const cliente = agents('cliente', ['abrir', 'obsoleta']);
+  const r = mesclarIndiceSkills(agents('template', ['abrir']), cliente, ['abrir', 'obsoleta']);
+  assert.doesNotMatch(r.conteudo, /obsoleta/, 'skill do template que saiu não pode ficar órfã');
+});
+
+test('mesclar: sem marcador em qualquer lado, recusa em vez de sobrescrever', () => {
+  assert.equal(mesclarIndiceSkills(agents('t', ['abrir']), '# cliente sem marcador', ['abrir']), null);
+  assert.equal(mesclarIndiceSkills('# template sem marcador', agents('c', ['abrir']), ['abrir']), null);
 });

@@ -91,9 +91,68 @@ function extrairBloco(texto) {
   return m ? m[1] : null;
 }
 
+// Nome da skill que uma linha da tabela de gatilhos referencia.
+function skillDaLinha(linha) {
+  const m = linha.match(/\.claude\/skills\/([a-z0-9-]+)\/SKILL\.md/);
+  return m ? m[1] : null;
+}
+
+/**
+ * Mescla o AGENTS.md do template com o do cliente.
+ *
+ * Sobrescrever o arquivo inteiro destruiria trabalho: o /mapear-rotinas manda
+ * registrar cada skill criada pelo cliente na tabela de gatilhos, então esse
+ * arquivo diverge por design do sistema. Perder essas linhas apagaria as skills
+ * próprias dele e ainda faria o /verificar acusar "skill fora do índice".
+ *
+ * Fora dos marcadores o template vence — é onde ficam as instruções do BaseOS.
+ * Dentro deles, cada linha tem chave natural (o caminho do SKILL.md): as do
+ * template entram na ordem dele, e as que apontam para skill que só o cliente
+ * tem são preservadas no fim.
+ *
+ * Devolve null quando não dá pra mesclar com segurança (algum lado sem marcador).
+ */
+function mesclarIndiceSkills(templateMd, clienteMd, skillsDoTemplate) {
+  const blocoTemplate = extrairBloco(templateMd);
+  const blocoCliente = extrairBloco(clienteMd);
+  if (blocoTemplate === null || blocoCliente === null) return null;
+
+  const doTemplate = new Set(skillsDoTemplate);
+  const proprias = blocoCliente
+    .split('\n')
+    .filter(linha => {
+      const skill = skillDaLinha(linha);
+      return skill !== null && !doTemplate.has(skill);
+    });
+
+  let blocoFinal = blocoTemplate;
+  if (proprias.length) {
+    const linhas = blocoTemplate.split('\n');
+    // Depois da última linha de tabela, para as linhas do cliente não caírem
+    // fora da tabela e virarem texto solto.
+    let ultima = -1;
+    linhas.forEach((linha, i) => {
+      if (skillDaLinha(linha) !== null) ultima = i;
+    });
+    if (ultima === -1) return null;
+    linhas.splice(ultima + 1, 0, ...proprias);
+    blocoFinal = linhas.join('\n');
+  }
+
+  return {
+    conteudo: templateMd.replace(
+      /(<!--\s*BASEOS:SKILLS:INICIO\s*-->)[\s\S]*?(<!--\s*BASEOS:SKILLS:FIM\s*-->)/,
+      (_m, abre, fecha) => `${abre}${blocoFinal}${fecha}`
+    ),
+    preservadas: proprias.map(skillDaLinha),
+  };
+}
+
 module.exports = {
   PAPEIS,
   PERFIS,
+  skillDaLinha,
+  mesclarIndiceSkills,
   lerConfig,
   papel,
   perfil,
