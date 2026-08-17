@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { hasRealContent, extrairBloco } = require('./lib/baseos');
 
 const rootDir = path.resolve(__dirname, '..');
 const estrito = process.argv.includes('--estrito');
@@ -34,30 +35,6 @@ function ok(msg) {
 function ler(relPath) {
   const full = path.join(rootDir, relPath);
   return fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null;
-}
-
-// Uma linha é "estrutura do template" (não conteúdo real) se, depois de remover
-// título, citação, marcador de lista, rótulo em negrito e exemplo em itálico, não
-// sobra nada. Cobre "**Nome:**" solto e "- **Site:** *(ex: ...)*".
-// Comentário HTML e bloco de código cercado são instrução pra quem preenche —
-// sem descartar os dois, o modelo de entrada do decisoes.md conta como preenchido.
-function hasRealContent(content) {
-  const semComentarios = content
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/^```[\s\S]*?^```/gm, '');
-
-  return semComentarios.split('\n').some(rawLine => {
-    const line = rawLine.trim();
-    if (line === '' || line.startsWith('#') || line.startsWith('>')) return false;
-    if (line.startsWith('|')) return false; // linha de tabela vazia é esqueleto
-    const stripped = line
-      .replace(/^-\s*/, '')
-      .replace(/\*\*[^*]+:\*\*/g, '')
-      .replace(/\*\([^)]*\)\*/g, '')
-      .replace(/[|:\-\s]/g, '')
-      .trim();
-    return stripped !== '';
-  });
 }
 
 // nivelSeVazio permite marcar um arquivo cujo estado vazio é legítimo: o
@@ -113,13 +90,10 @@ function skillsInstaladas() {
     .sort();
 }
 
-// Conteúdo entre <!-- BASEOS:SKILLS:INICIO --> e <!-- BASEOS:SKILLS:FIM -->.
-// Sem o marcador, uma menção solta a /seo na prosa contaria como cobertura.
+// undefined = arquivo não existe; null = existe mas não tem o bloco.
 function blocoMarcado(relPath) {
   const content = ler(relPath);
-  if (content === null) return undefined;
-  const m = content.match(/<!--\s*BASEOS:SKILLS:INICIO\s*-->([\s\S]*?)<!--\s*BASEOS:SKILLS:FIM\s*-->/);
-  return m ? m[1] : null;
+  return content === null ? undefined : extrairBloco(content);
 }
 
 function checarIndice(relPath, padrao, nivel) {

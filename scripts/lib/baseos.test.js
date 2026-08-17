@@ -1,0 +1,137 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert');
+
+const {
+  lerConfig,
+  papel,
+  perfil,
+  hasRealContent,
+  preencherCampo,
+  extrairBloco,
+} = require('./baseos');
+
+// ---------- hasRealContent ----------
+// Dois arquivos de memória vazios já passaram como preenchidos por causa de
+// texto de exemplo em bloco de código. É o caso 4 abaixo.
+
+test('hasRealContent: template só com rótulos vazios não conta como preenchido', () => {
+  const md = '# Empresa\n\n> Instrução no topo.\n\n- **Nome:**\n- **Setor:**\n';
+  assert.equal(hasRealContent(md), false);
+});
+
+test('hasRealContent: rótulo preenchido conta', () => {
+  const md = '# Empresa\n\n- **Nome:** Padaria do João\n- **Setor:**\n';
+  assert.equal(hasRealContent(md), true);
+});
+
+test('hasRealContent: comentário HTML é instrução, não conteúdo', () => {
+  const md = '# Preferências\n\n<!-- Ex: direto, sem formalidade, trata por você -->\n';
+  assert.equal(hasRealContent(md), false);
+});
+
+test('hasRealContent: bloco de código cercado é modelo de entrada, não conteúdo', () => {
+  const md = [
+    '# Decisões',
+    '',
+    '> Uma entrada por decisão, mais recente no topo:',
+    '',
+    '```',
+    '### YYYY-MM-DD — Título curto',
+    '- **Decisão:** o que foi decidido, em uma frase',
+    '```',
+    '',
+  ].join('\n');
+  assert.equal(hasRealContent(md), false);
+});
+
+test('hasRealContent: exemplo em itálico depois do rótulo não conta', () => {
+  const md = '- **Onde entra:** *(último slide de carrossel, rodapé de site)*\n';
+  assert.equal(hasRealContent(md), false);
+});
+
+test('hasRealContent: linha de tabela vazia é esqueleto', () => {
+  const md = '| Uso | Cor |\n|---|---|\n| Fundo | |\n';
+  assert.equal(hasRealContent(md), false);
+});
+
+// ---------- preencherCampo ----------
+// Esta regex já teve dois bugs em produção: descartava o segmento em silêncio
+// (rótulo errado) e duplicava o valor na segunda execução (sem âncora de fim).
+
+test('preencherCampo: casa com o marcador de lista do template', () => {
+  const { conteudo, gravado } = preencherCampo('- **Nome:**\n', 'Nome', 'Acme');
+  assert.equal(gravado, true);
+  assert.equal(conteudo, '- **Nome:** Acme\n');
+});
+
+test('preencherCampo: casa também sem marcador de lista', () => {
+  const { conteudo, gravado } = preencherCampo('**Setor:**\n', 'Setor', 'Metalurgia');
+  assert.equal(gravado, true);
+  assert.equal(conteudo, '**Setor:** Metalurgia\n');
+});
+
+test('preencherCampo: não sobrescreve campo já preenchido', () => {
+  const original = '- **Nome:** Acme\n';
+  const { conteudo, gravado } = preencherCampo(original, 'Nome', 'Outro');
+  assert.equal(gravado, false, 'campo preenchido não pode ser regravado');
+  assert.equal(conteudo, original, 'conteúdo tem que voltar intacto');
+});
+
+test('preencherCampo: rodar duas vezes não duplica o valor', () => {
+  const passo1 = preencherCampo('- **Nome:**\n', 'Nome', 'Acme');
+  const passo2 = preencherCampo(passo1.conteudo, 'Nome', 'Acme');
+  assert.equal(passo2.conteudo, '- **Nome:** Acme\n');
+});
+
+test('preencherCampo: rótulo inexistente devolve gravado=false', () => {
+  const { gravado } = preencherCampo('- **Nome:**\n', 'Negócio', 'x');
+  assert.equal(gravado, false);
+});
+
+test('preencherCampo: funciona com final de linha do Windows', () => {
+  const { conteudo, gravado } = preencherCampo('- **Nome:**\r\n', 'Nome', 'Acme');
+  assert.equal(gravado, true, 'CRLF não pode impedir o casamento');
+  assert.equal(conteudo, '- **Nome:** Acme\r\n');
+});
+
+test('preencherCampo: só o primeiro campo vazio daquele rótulo é preenchido', () => {
+  const { conteudo } = preencherCampo('- **Nome:**\n- **Nome:**\n', 'Nome', 'Acme');
+  assert.equal(conteudo, '- **Nome:** Acme\n- **Nome:**\n');
+});
+
+// ---------- extrairBloco ----------
+
+test('extrairBloco: devolve o conteúdo entre os marcadores', () => {
+  const md = 'antes\n<!-- BASEOS:SKILLS:INICIO -->\nMIOLO\n<!-- BASEOS:SKILLS:FIM -->\ndepois';
+  assert.equal(extrairBloco(md).trim(), 'MIOLO');
+});
+
+test('extrairBloco: sem marcador devolve null', () => {
+  assert.equal(extrairBloco('`/seo` citado solto na prosa'), null);
+});
+
+// ---------- manifesto ----------
+
+test('papel: workspace sem o campo é tratado como template', () => {
+  assert.equal(papel({}), 'template');
+  assert.equal(papel(undefined), 'template');
+});
+
+test('papel: valor desconhecido não passa', () => {
+  assert.equal(papel({ role: 'qualquer' }), 'template');
+});
+
+test('papel e perfil: valores válidos são respeitados', () => {
+  assert.equal(papel({ role: 'client' }), 'client');
+  assert.equal(perfil({ profile: 'software' }), 'software');
+});
+
+test('perfil: workspace sem o campo é marketing', () => {
+  assert.equal(perfil({}), 'marketing');
+});
+
+test('lerConfig: pasta sem config devolve objeto vazio em vez de quebrar', () => {
+  assert.deepEqual(lerConfig(__dirname), {});
+});

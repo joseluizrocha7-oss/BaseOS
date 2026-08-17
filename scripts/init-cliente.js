@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { execSync } = require('child_process');
+const { preencherCampo } = require('./lib/baseos');
 
 const rootDir = path.resolve(__dirname, '..');
 
@@ -53,18 +54,15 @@ function versaoBaseOS() {
   }
 }
 
-// Preenche um rótulo de _memoria/empresa.md só quando ele ainda está vazio.
-// A âncora de fim de linha é o que impede a segunda execução de produzir
-// "- **Nome:** Acme Acme"; o marcador de lista opcional é o formato real do
-// template, que a versão anterior não casava — o segmento era descartado calado.
-function preencherCampo(conteudo, rotulo, valor) {
-  const vazio = new RegExp(`^([ \\t]*(?:[-*][ \\t]+)?\\*\\*${rotulo}:\\*\\*)[ \\t]*$`, 'm');
-  if (!vazio.test(conteudo)) {
+// Envolve o preencherCampo do lib com a mensagem — a função em si é pura pra
+// poder ser testada; avisar é decisão de quem chama.
+function gravarCampo(conteudo, rotulo, valor) {
+  const resultado = preencherCampo(conteudo, rotulo, valor);
+  if (!resultado.gravado) {
     console.log(`⚠️  Campo **${rotulo}:** não encontrado vazio em _memoria/empresa.md.`);
     console.log(`   "${valor}" NÃO foi gravado — preencha à mão ou rode /instalar.`);
-    return conteudo;
   }
-  return conteudo.replace(vazio, `$1 ${valor}`);
+  return resultado.conteudo;
 }
 
 async function main() {
@@ -87,9 +85,9 @@ async function main() {
   // 1. Atualizar _memoria/empresa.md
   const empresaPath = path.join(rootDir, '_memoria', 'empresa.md');
   let empresaContent = fs.readFileSync(empresaPath, 'utf8');
-  empresaContent = preencherCampo(empresaContent, 'Nome', nomeCliente.trim());
+  empresaContent = gravarCampo(empresaContent, 'Nome', nomeCliente.trim());
   if (segmento.trim()) {
-    empresaContent = preencherCampo(empresaContent, 'Setor', segmento.trim());
+    empresaContent = gravarCampo(empresaContent, 'Setor', segmento.trim());
   }
   fs.writeFileSync(empresaPath, empresaContent, 'utf8');
   console.log('✅ MEMÓRIA: dados registrados em _memoria/empresa.md');

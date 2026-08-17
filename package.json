@@ -6,7 +6,8 @@
   "scripts": {
     "init:cliente": "node scripts/init-cliente.js",
     "verificar": "node scripts/verificar.js",
-    "sincronizar": "node scripts/sincronizar.js"
+    "sincronizar": "node scripts/sincronizar.js",
+    "test": "node --test"
   },
   "keywords": [
     "baseos",
