@@ -1,6 +1,10 @@
 ---
 name: planejar
-description: Cria uma especificação técnica e plano de implementação estruturado antes de executar mudanças grandes ou criar novos sistemas (Boris Cherny Hábito #3 - Spec First).
+description: >
+  Cria especificação técnica e plano de implementação antes de executar mudança grande,
+  refatoração ou sistema novo (Boris Cherny Hábito #3 — Spec First). Dispare com "/planejar",
+  "faz um plano antes", "monta a especificação", "como a gente estrutura isso", ou antes de
+  qualquer alteração estrutural no workspace.
 ---
 
 # Skill: `/planejar` — Especificação & Planejamento Prévio

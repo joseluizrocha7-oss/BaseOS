@@ -1,6 +1,10 @@
 ---
 name: verificar
-description: Executa o loop de verificação automática de integridade (Boris Cherny Hábito #1) validando arquivos de memória, builds de sites e qualidade das entregas.
+description: >
+  Executa o loop de verificação de integridade — arquivos de memória, índice de skills,
+  versão, builds de sites e qualidade das entregas (Boris Cherny Hábito #1). Dispare com
+  "/verificar", "confere se está tudo certo", "roda a verificação", "tá tudo no lugar?",
+  ou antes de declarar qualquer entrega pronta.
 ---
 
 # Skill: `/verificar` — Loop de Verificação Automática

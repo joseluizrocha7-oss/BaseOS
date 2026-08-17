@@ -57,6 +57,23 @@ Para cada skill aprovada, criar `.claude/skills/<nome>/SKILL.md` contendo:
 
 Calibrar o texto pelo que está em `_memoria/preferencias.md` e `_memoria/empresa.md`.
 
+### 4.5. Registrar cada skill nos índices
+
+Skill fora do índice do `AGENTS.md` não existe para o Codex, o Gemini nem o Antigravity —
+essas ferramentas não descobrem skill sozinhas, só leem a tabela. Pular esse passo cria
+skill que só o Claude Code enxerga.
+
+Para cada skill criada:
+
+1. Uma linha nova na tabela do `AGENTS.md`, dentro do bloco
+   `<!-- BASEOS:SKILLS:INICIO -->` / `<!-- BASEOS:SKILLS:FIM -->`, com os três campos:
+   `` `/<nome>` ``, as frases-gatilho e o caminho `.claude/skills/<nome>/SKILL.md`
+2. `` `/<nome>` `` na lista do `CLAUDE.md`, dentro do mesmo par de marcadores
+3. `npm run verificar` — ele compara os índices com as pastas instaladas e sai com
+   código 1 quando alguma skill ficou de fora
+
+Não fechar a rodada com o `verificar` acusando skill fora do índice.
+
 ### 5. Fechar
 
 ```
