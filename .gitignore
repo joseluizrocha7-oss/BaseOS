@@ -19,6 +19,10 @@ desktop.ini
 *.tmp
 *.log
 
+# Backups do BaseOS — gerados pelo /atualizar-baseos e pelo init:cliente
+.baseos-backup/
+.git-template-backup-*/
+
 # Arquivos grandes de mídia que não precisam de versionamento
 *.mp4
 *.mov

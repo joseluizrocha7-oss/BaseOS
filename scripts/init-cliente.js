@@ -17,8 +17,30 @@ const rl = readline.createInterface({
   output: process.stdout
 });
 
+// rl.question só captura a linha que chega DEPOIS da pergunta. Com entrada por
+// pipe, o readline despeja tudo de uma vez e as respostas seguintes se perdem —
+// o script morria calado no meio, e era por isso que ninguém conseguia testá-lo.
+// A fila abaixo guarda a linha adiantada e entrega quando a pergunta vier.
+const respostasPendentes = [];
+const linhasAdiantadas = [];
+let entradaFechada = false;
+
+rl.on('line', linha => {
+  const resolver = respostasPendentes.shift();
+  if (resolver) resolver(linha);
+  else linhasAdiantadas.push(linha);
+});
+
+rl.on('close', () => {
+  entradaFechada = true;
+  respostasPendentes.splice(0).forEach(resolver => resolver(''));
+});
+
 function askQuestion(query) {
-  return new Promise(resolve => rl.question(query, resolve));
+  process.stdout.write(query);
+  if (linhasAdiantadas.length) return Promise.resolve(linhasAdiantadas.shift());
+  if (entradaFechada) return Promise.resolve('');
+  return new Promise(resolve => respostasPendentes.push(resolve));
 }
 
 // Versão vem só do baseos.config.json — mesmo padrão do scripts/sincronizar.js.
@@ -29,6 +51,20 @@ function versaoBaseOS() {
   } catch (err) {
     return '';
   }
+}
+
+// Preenche um rótulo de _memoria/empresa.md só quando ele ainda está vazio.
+// A âncora de fim de linha é o que impede a segunda execução de produzir
+// "- **Nome:** Acme Acme"; o marcador de lista opcional é o formato real do
+// template, que a versão anterior não casava — o segmento era descartado calado.
+function preencherCampo(conteudo, rotulo, valor) {
+  const vazio = new RegExp(`^([ \\t]*(?:[-*][ \\t]+)?\\*\\*${rotulo}:\\*\\*)[ \\t]*$`, 'm');
+  if (!vazio.test(conteudo)) {
+    console.log(`⚠️  Campo **${rotulo}:** não encontrado vazio em _memoria/empresa.md.`);
+    console.log(`   "${valor}" NÃO foi gravado — preencha à mão ou rode /instalar.`);
+    return conteudo;
+  }
+  return conteudo.replace(vazio, `$1 ${valor}`);
 }
 
 async function main() {
@@ -51,12 +87,12 @@ async function main() {
   // 1. Atualizar _memoria/empresa.md
   const empresaPath = path.join(rootDir, '_memoria', 'empresa.md');
   let empresaContent = fs.readFileSync(empresaPath, 'utf8');
-  empresaContent = empresaContent.replace(/\*\*Nome:\*\*/g, `**Nome:** ${nomeCliente}`);
+  empresaContent = preencherCampo(empresaContent, 'Nome', nomeCliente.trim());
   if (segmento.trim()) {
-    empresaContent = empresaContent.replace(/\*\*Negócio:\*\*/g, `**Negócio:** ${segmento}`);
+    empresaContent = preencherCampo(empresaContent, 'Setor', segmento.trim());
   }
   fs.writeFileSync(empresaPath, empresaContent, 'utf8');
-  console.log('✅ MEMÓRIA: Nome do cliente registrado em _memoria/empresa.md');
+  console.log('✅ MEMÓRIA: dados registrados em _memoria/empresa.md');
 
   // 2. Atualizar tarefas.md
   const tarefasPath = path.join(rootDir, 'tarefas.md');
@@ -64,19 +100,35 @@ async function main() {
   fs.writeFileSync(tarefasPath, tarefasContent, 'utf8');
   console.log('✅ TAREFAS: tarefas.md inicializado com o nome do cliente');
 
-  // 3. Reset do Repositório Git (Clean Slate)
-  const resetGit = await askQuestion('\n⚠️  Deseja resetar o histórico Git para criar um repositório limpo do cliente? (S/n): ');
-  if (resetGit.toLowerCase() !== 'n') {
+  // 3. Reset do repositório Git — destrutivo, então exige confirmação explícita
+  //    e renomeia em vez de apagar. Antes o default era destruir num prompt (S/n).
+  const resposta = (await askQuestion(
+    '\n⚠️  Resetar o histórico Git do template e começar um repositório limpo?\n' +
+    '    O .git atual será RENOMEADO (não apagado) e dá pra voltar atrás.\n' +
+    '    Digite "s" para confirmar [s/N]: '
+  )).trim().toLowerCase();
+
+  if (['s', 'sim', 'y', 'yes'].includes(resposta)) {
     try {
       const gitDir = path.join(rootDir, '.git');
       if (fs.existsSync(gitDir)) {
-        fs.rmSync(gitDir, { recursive: true, force: true });
+        const carimbo = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
+        const backup = path.join(rootDir, `.git-template-backup-${carimbo}`);
+        fs.renameSync(gitDir, backup);
         execSync('git init', { cwd: rootDir });
-        console.log('✅ GIT: Histórico Git resetado com sucesso. Novo repositório limpo criado!');
+        // git init pode cair em master conforme o init.defaultBranch do usuário,
+        // e core.hooksPath não sobrevive ao init — sem isso o hook nasce inativo.
+        execSync('git branch -M main', { cwd: rootDir });
+        execSync('git config core.hooksPath .githooks', { cwd: rootDir });
+        console.log('✅ GIT: repositório novo criado na branch main, com o hook de proteção ativo.');
+        console.log(`   Histórico antigo em ${path.basename(backup)} — apague quando tiver certeza.`);
+        console.log(`   Pra desfazer: rm -rf .git && mv ${path.basename(backup)} .git`);
       }
     } catch (err) {
       console.log('⚠️  Aviso ao resetar Git:', err.message);
     }
+  } else {
+    console.log('↩️  Histórico Git preservado.');
   }
 
   console.log('\n======================================================');
