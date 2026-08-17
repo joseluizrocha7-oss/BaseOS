@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "nomeAgencia": "Sua Agência / Estúdio Digital",
   "whiteLabel": true,
-  "versaoBaseOS": "2.2.0",
+  "versaoBaseOS": "2.3.0",
   "schemaVersion": 1,
   "role": "template",
   "profile": "marketing",

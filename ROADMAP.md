@@ -8,6 +8,34 @@
 
 ## Decisões tomadas
 
+### 2026-08-17 — GitHub é opcional; o histórico local é o padrão
+- **Decisão:** `npm run init:cliente` cria o repositório local e o primeiro commit sozinho.
+  `/salvar` grava localmente e só oferece a nuvem uma vez; recusada, não reaparece.
+- **Motivo:** o produto é vendido para quem não é desenvolvedor, e GitHub era dependência dura
+  e invisível — `/salvar` é rotina diária, o hook bloqueava commit e a Fase 5 do `/instalar`
+  mandava criar repositório privado, mas a palavra "GitHub" não aparecia uma vez no manual.
+  Push recusado, conflito de merge e falha de autenticação são as três coisas que travam um
+  leigo em definitivo, e nenhuma delas existe no fluxo local.
+- **Status:** ativa
+
+### 2026-08-17 — Distribuição é só ZIP
+- **Decisão:** o `git clone` sai do README; o manual passa a ser a fonte do caminho de instalação.
+- **Motivo:** o README mandava clonar `github.com/seu-usuario/BaseOS`, URL de exemplo que não
+  existe — quem copiava e colava recebia `repository not found`. Os dois documentos descreviam
+  produtos diferentes, e só o do manual é operável por quem não é técnico.
+- **Status:** ativa
+
+### 2026-08-17 — Obsidian não entra
+- **Decisão:** não adotar wikilinks, frontmatter de metadados nem `.obsidian/` no template.
+- **Motivo:** contraria a decisão de tornar o produto operável por leigo — é mais um aplicativo
+  para instalar e mais um modelo mental (vault, grafo, wikilink), logo depois de termos removido
+  o GitHub do caminho crítico pelo mesmo motivo. E grafo de 7 arquivos de memória não informa
+  nada: o valor do Graph View aparece com centenas de notas. A necessidade real por trás da
+  proposta — saber quando a memória foi revisada pela última vez — já é resolvida pelo git, que
+  não exige manutenção e não tem como mentir, ao contrário de carimbo escrito à mão.
+- **Reconsiderar quando:** a memória de um cliente passar de algumas dezenas de notas atômicas.
+- **Status:** ativa
+
 ### 2026-08-17 — Índice de skills mantido à mão, deriva pega pelo verificador
 - **Decisão:** não construir gerador de catálogo. O índice de skills do `AGENTS.md`, `CLAUDE.md`,
   `README.md` e `manual.html` é editado à mão; `scripts/verificar.js` compara os quatro com as pastas
@@ -43,15 +71,22 @@ Vinham do catálogo órfão. Descrevem funções reais que hoje só existem pela
 - **`/pipeline`** — funil comercial (leads → proposta → fechado). Hoje o `/proposta` produz o
   documento mas nada acompanha o estado do lead.
 
+### `/ingerir` — entrada de conhecimento externo
+Único gap real de skill hoje: nenhuma das 22 aceita link. O `/analisar-dados` só recebe arquivo
+(CSV, XLSX, JSON, TXT, PDF), e o `yt-dlp` está catalogado em `templates/ferramentas/catalogo.md`
+sem que nenhuma skill o use.
+
+Escopo: **entrada externa que não é arquivo** — vídeo, página web, transcrição de call — destilada
+numa nota curta. Não pode absorver análise de planilha, ou vira gêmea do `/analisar-dados` e a IA
+escolhe a errada na hora, que é exatamente o que o `/mapear-rotinas` alerta.
+
+Depende de `scripts/` estar visível para o agente (feito) e, para vídeo, do `yt-dlp` instalado.
+
 ### Limitações conhecidas, não corrigidas de propósito
 
-- **`core.hooksPath` não viaja em `git clone`.** Vive no `.git/config` local, então todo clone novo do
-  template nasce com o hook de proteção inativo. O `/instalar` ativa na Fase 0 e o
-  `scripts/init-cliente.js` ativa depois do reset de git — mas quem clona e commita sem passar por
-  nenhum dos dois fica sem rede de proteção.
-- **O hook dá falso-positivo em repo de cliente com "baseos" no nome.** O `case "$ORIGIN" in
-  *[Bb]ase[Oo][Ss]*)` de `.githooks/pre-commit` bloquearia `baseos-acme`, por exemplo. A saída
-  (`git commit --no-verify`) já vem impressa na mensagem de bloqueio.
+- **`core.hooksPath` não viaja em `git clone`.** Vive no `.git/config` local. Hoje isso pesa menos:
+  a distribuição é por ZIP e o `init-cliente.js` configura no `git init`. Ainda vale para quem
+  clonar o template.
 - **`.claudeignore` pode ser no-op.** O Claude Code respeita `.gitignore` e `permissions.deny` do
   `.claude/settings.json`, e não documenta `.claudeignore`. Decidir com um teste: em sessão nova,
   pedir "leia `conteudo/` e me diga quantos arquivos tem" — lendo sem prompt de permissão, o arquivo
@@ -59,11 +94,14 @@ Vinham do catálogo órfão. Descrevem funções reais que hoje só existem pela
 
 ### Próximas frentes acordadas
 
-1. **Tipo de workspace / packs.** Campo de tipo no `baseos.config.json` (`marketing`,
-   `produto-digital`, `consultoria`), com estrutura de pastas, skills e verificações carregadas por
-   tipo. Hoje tudo assume cliente de marketing: `verificar.js` checa `sites/`, e as pastas `ads/`,
-   `seo/` e `conteudo/` nascem em todo workspace mesmo quando não fazem sentido. É o que separa
-   "template de agência" de "sistema operacional de negócios".
+1. **Packs por perfil.** O manifesto (`role` + `profile`) já existe e o `verificar.js` já respeita
+   os dois. Falta a parte estrutural: a instalação criar só as pastas daquele perfil, e as 9 skills
+   exclusivas de marketing (`/anuncio-google`, `/relatorio-ads`, `/seo`, `/carrossel`,
+   `/publicar-tema`, `/aprovar-post`, `/responder-avaliacoes`, `/resumo-semanal`, `/proposta`) serem
+   instaladas por perfil em vez de virem todas sempre. **Atenção ao acoplamento:** o `verificar.js`
+   compara o índice de skills com as pastas instaladas e falha quando divergem — instalação parcial
+   quebra o verificador se o índice continuar sendo uma lista fixa. `consultoria` só entra na lista
+   de perfis válidos quando tiver implementação.
 2. **Pack de desenvolvimento.** Specs, ADRs, critérios de aceite, testes, migrations, releases. Junto
    dele, o conceito de workspace que aponta para um repositório de produto que vive fora dele — com o
    `verificar` acusando quando os dois divergem.
