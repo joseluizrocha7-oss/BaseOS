@@ -1,8 +1,14 @@
 #!/usr/bin/env node
 
 /**
- * BaseOS — Script de Inicialização de Novo Cliente (White Label Kickoff)
- * Reseta o repositório git do template e parametriza os dados iniciais do cliente.
+ * BaseOS — prepara uma cópia do template para um cliente específico.
+ *
+ * O BaseOS é distribuído em ZIP, então o caso normal é uma pasta SEM histórico.
+ * Aqui ela ganha um: repositório local, primeiro commit e proteção ativa — sem
+ * conta em lugar nenhum, sem nada saindo do computador. É o "desfazer" do
+ * produto, e ele precisa existir antes de o usuário começar a trabalhar.
+ *
+ * Regra deste arquivo: nunca anunciar etapa que não aconteceu.
  */
 
 const fs = require('fs');
@@ -59,10 +65,57 @@ function versaoBaseOS() {
 function gravarCampo(conteudo, rotulo, valor) {
   const resultado = preencherCampo(conteudo, rotulo, valor);
   if (!resultado.gravado) {
-    console.log(`⚠️  Campo **${rotulo}:** não encontrado vazio em _memoria/empresa.md.`);
-    console.log(`   "${valor}" NÃO foi gravado — preencha à mão ou rode /instalar.`);
+    console.log(`⚠️  O campo "${rotulo}" de _memoria/empresa.md já estava preenchido.`);
+    console.log(`   "${valor}" não foi gravado — o que já estava lá foi mantido.`);
   }
-  return resultado.conteudo;
+  return resultado;
+}
+
+function git(comando) {
+  return execSync(`git ${comando}`, { cwd: rootDir, stdio: ['pipe', 'pipe', 'pipe'] })
+    .toString().trim();
+}
+
+function gitDisponivel() {
+  try {
+    git('--version');
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+// Cria o histórico local do cliente. Devolve o que de fato aconteceu para a
+// mensagem final poder ser verdadeira.
+function prepararHistorico() {
+  if (!gitDisponivel()) return { estado: 'sem-git' };
+  if (fs.existsSync(path.join(rootDir, '.git'))) return { estado: 'ja-existe' };
+
+  try {
+    git('init -q');
+    // git init pode cair em master conforme o init.defaultBranch do usuário, e
+    // core.hooksPath não sobrevive ao init — sem isso a proteção nasce inativa.
+    git('branch -M main');
+    git('config core.hooksPath .githooks');
+
+    // Sem identidade configurada o commit falha. Numa máquina recém-formatada
+    // isso é o caso comum, e travar a instalação por causa disso seria absurdo:
+    // o histórico é local. Só define quando não há nada, e só nesta pasta.
+    let identidadeGenerica = false;
+    try {
+      git('config user.email');
+    } catch (err) {
+      git('config user.name "BaseOS"');
+      git('config user.email "baseos@local"');
+      identidadeGenerica = true;
+    }
+
+    git('add -A');
+    git('commit -q -m "Ponto de partida do BaseOS"');
+    return { estado: 'criado', identidadeGenerica };
+  } catch (err) {
+    return { estado: 'falhou', erro: err.message.split('\n')[0] };
+  }
 }
 
 async function main() {
@@ -80,59 +133,77 @@ async function main() {
 
   const segmento = await askQuestion('👉 Segmento / Ramo de Atuação: ');
 
-  console.log('\n⏳ Processando inicialização limpa...\n');
+  console.log('\nPreparando a pasta...\n');
 
-  // 1. Atualizar _memoria/empresa.md
+  const cliente = nomeCliente.trim();
+
+  // 1. Nome e setor na memória
   const empresaPath = path.join(rootDir, '_memoria', 'empresa.md');
-  let empresaContent = fs.readFileSync(empresaPath, 'utf8');
-  empresaContent = gravarCampo(empresaContent, 'Nome', nomeCliente.trim());
+  let empresa = fs.readFileSync(empresaPath, 'utf8');
+  const nomeGravado = gravarCampo(empresa, 'Nome', cliente);
+  empresa = nomeGravado.conteudo;
+  let setorGravado = { gravado: false };
   if (segmento.trim()) {
-    empresaContent = gravarCampo(empresaContent, 'Setor', segmento.trim());
+    setorGravado = gravarCampo(empresa, 'Setor', segmento.trim());
+    empresa = setorGravado.conteudo;
   }
-  fs.writeFileSync(empresaPath, empresaContent, 'utf8');
-  console.log('✅ MEMÓRIA: dados registrados em _memoria/empresa.md');
+  fs.writeFileSync(empresaPath, empresa, 'utf8');
+  if (nomeGravado.gravado) {
+    console.log('✅ Nome do cliente registrado na memória.');
+  }
 
-  // 2. Atualizar tarefas.md
+  // 2. Título do tarefas.md — só o título. As quatro tabelas abaixo são a
+  //    estrutura de trabalho que o manual documenta; a versão anterior
+  //    sobrescrevia o arquivo inteiro e destruía todas elas.
   const tarefasPath = path.join(rootDir, 'tarefas.md');
-  const tarefasContent = `# Tarefas — ${nomeCliente}\n\n- [x] Clonar esqueleto BaseOS\n- [x] Executar script init:cliente\n- [ ] Rodar skill /instalar para mapeamento estratégico\n- [ ] Definir identidade visual em identidade/design-guide.md\n- [ ] Criar repositório Git privado para o cliente\n`;
-  fs.writeFileSync(tarefasPath, tarefasContent, 'utf8');
-  console.log('✅ TAREFAS: tarefas.md inicializado com o nome do cliente');
+  const tarefas = fs.readFileSync(tarefasPath, 'utf8');
+  fs.writeFileSync(tarefasPath, tarefas.replace(/^#\s+Tarefas.*$/m, `# Tarefas — ${cliente}`), 'utf8');
+  console.log('✅ Quadro de tarefas com o nome do cliente.');
 
-  // 3. Reset do repositório Git — destrutivo, então exige confirmação explícita
-  //    e renomeia em vez de apagar. Antes o default era destruir num prompt (S/n).
-  const resposta = (await askQuestion(
-    '\n⚠️  Resetar o histórico Git do template e começar um repositório limpo?\n' +
-    '    O .git atual será RENOMEADO (não apagado) e dá pra voltar atrás.\n' +
-    '    Digite "s" para confirmar [s/N]: '
-  )).trim().toLowerCase();
+  // 3. Esta pasta deixa de ser o modelo e passa a ser o cliente
+  const configPath = path.join(rootDir, 'baseos.config.json');
+  const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  config.role = 'client';
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
 
-  if (['s', 'sim', 'y', 'yes'].includes(resposta)) {
-    try {
-      const gitDir = path.join(rootDir, '.git');
-      if (fs.existsSync(gitDir)) {
-        const carimbo = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
-        const backup = path.join(rootDir, `.git-template-backup-${carimbo}`);
-        fs.renameSync(gitDir, backup);
-        execSync('git init', { cwd: rootDir });
-        // git init pode cair em master conforme o init.defaultBranch do usuário,
-        // e core.hooksPath não sobrevive ao init — sem isso o hook nasce inativo.
-        execSync('git branch -M main', { cwd: rootDir });
-        execSync('git config core.hooksPath .githooks', { cwd: rootDir });
-        console.log('✅ GIT: repositório novo criado na branch main, com o hook de proteção ativo.');
-        console.log(`   Histórico antigo em ${path.basename(backup)} — apague quando tiver certeza.`);
-        console.log(`   Pra desfazer: rm -rf .git && mv ${path.basename(backup)} .git`);
-      }
-    } catch (err) {
-      console.log('⚠️  Aviso ao resetar Git:', err.message);
+  // Material de venda e de desenvolvimento do BaseOS não pertence à pasta de um
+  // cliente — o README explica como distribuir o produto e o ROADMAP é backlog
+  // interno. O manual fica: é o guia de quem opera, e é útil ter à mão.
+  const removidos = ['README.md', 'ROADMAP.md'].filter(arq => {
+    const alvo = path.join(rootDir, arq);
+    if (!fs.existsSync(alvo)) return false;
+    fs.rmSync(alvo);
+    return true;
+  });
+  console.log('✅ Pasta marcada como workspace de cliente.');
+  if (removidos.length) {
+    console.log(`   (${removidos.join(' e ')} saíram — são documentos do produto, não deste cliente.)`);
+  }
+
+  // 4. Histórico local
+  const historico = prepararHistorico();
+  if (historico.estado === 'criado') {
+    console.log('✅ Histórico criado. Daqui pra frente dá pra desfazer qualquer coisa,');
+    console.log('   e nada sai do seu computador.');
+    if (historico.identidadeGenerica) {
+      console.log('   (As alterações vão ser assinadas como "BaseOS" — dá pra trocar depois.)');
     }
+  } else if (historico.estado === 'ja-existe') {
+    console.log('ℹ️  Esta pasta já tinha histórico próprio — mantive como estava.');
+  } else if (historico.estado === 'sem-git') {
+    console.log('⚠️  O Git não está instalado, então o "desfazer" não vai funcionar.');
+    console.log('   O resto do BaseOS funciona normalmente. Para ativar depois:');
+    console.log('   instale em git-scm.com e rode este comando de novo.');
   } else {
-    console.log('↩️  Histórico Git preservado.');
+    console.log('⚠️  Não consegui criar o histórico, então o "desfazer" não vai funcionar.');
+    console.log(`   O resto do BaseOS funciona normalmente. Motivo: ${historico.erro}`);
   }
 
   console.log('\n======================================================');
-  console.log(`🎉 BaseOS pronto para ${nomeCliente}!`);
+  console.log(`BaseOS preparado para ${cliente}`);
   console.log('======================================================');
-  console.log('👉 Próximo passo: Abra o assistente de IA e execute /instalar\n');
+  console.log('Próximo passo: abra o assistente de IA e digite  /instalar');
+  console.log('São ~10 minutos de perguntas sobre o negócio.\n');
 
   rl.close();
 }
