@@ -21,7 +21,7 @@ BaseOS transforma um repositório Git em um cérebro digital dedicado a um clien
 ## 🚀 Como Funciona
 
 ```
-Novo cliente → clone o BaseOS → npm run init:cliente → /instalar → trabalha
+Novo cliente → copie a pasta do BaseOS → npm run init:cliente → /instalar → trabalha
 ```
 
 Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, conteúdo, sites. A IA lê esse histórico antes de responder.
@@ -30,31 +30,37 @@ Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, c
 
 ## 💻 Instalação & Setup
 
+> **O passo a passo completo, com telas e solução de problemas, está no
+> [manual.html](manual.html)** — abra no navegador. O resumo abaixo é para quem já conhece.
+
 ### Pré-requisitos
 
+- [Node.js LTS](https://nodejs.org) — roda os scripts do BaseOS
 - [VS Code](https://code.visualstudio.com/) ou [Antigravity IDE](https://antigravity.google.com)
-- [Git](https://git-scm.com/downloads)
-- [Node.js LTS](https://nodejs.org)
+- Um assistente de IA: [Claude Code](https://claude.com/claude-code) (`npm install -g @anthropic-ai/claude-code`), Gemini CLI ou Antigravity
+- [Git](https://git-scm.com/downloads) — opcional, mas sem ele não existe o "desfazer"
 
-### Criando um Projeto para Novo Cliente
+### Criando um workspace para um cliente novo
 
-1. **Clone o template:**
-   ```bash
-   git clone https://github.com/seu-usuario/BaseOS "Nome do Cliente"
-   cd "Nome do Cliente"
-   ```
+1. **Copie a pasta do BaseOS** com o nome do cliente — cada cliente é uma cópia
+   independente. Abra a cópia no VS Code e use o terminal integrado (`Ctrl+'`).
 
-2. **Execute o inicializador limpo (White Label Kickoff):**
+2. **Prepare a pasta:**
    ```bash
    npm run init:cliente
    ```
-   *(Este script configura o nome do cliente, reseta o histórico Git do template e inicializa um novo repositório limpo)*
+   Pergunta o nome e o segmento, marca a pasta como workspace de cliente e cria o
+   histórico local — que é o que permite desfazer qualquer alteração depois. Nada
+   sai do seu computador.
 
-3. **No seu assistente de IA (Claude, Gemini ou Antigravity), rode:**
+3. **No assistente de IA, rode:**
    ```
    /instalar
    ```
-   O setup leva ~10 minutos e mapeia o negócio, público, tom de voz e stack do cliente.
+   ~10 minutos de entrevista sobre o negócio, público, tom de voz e stack.
+
+4. **Confira:** abra uma conversa nova e digite `/abrir`. O sistema deve devolver um
+   resumo do cliente sem você explicar nada.
 
 ---
 

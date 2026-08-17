@@ -174,6 +174,7 @@
     <a href="#skills">Skills</a>
     <a href="#sites">Sites</a>
     <a href="#atualizacoes">Atualizações</a>
+    <a href="#desfazer">Desfazer</a>
     <a href="#problemas">Problemas</a>
   </div>
 </nav>
@@ -234,8 +235,10 @@ Todos os comandos deste manual funcionam nele.</div>
   <li><strong>Abra a pasta no VS Code</strong> (Arquivo → Abrir Pasta) e abra o terminal integrado.</li>
   <li><strong>Rode o inicializador:</strong>
   <pre><code>npm run init:cliente</code></pre>
-  O script pergunta o nome do cliente, limpa o histórico do template e inicia um repositório Git
-  novinho, só dele.</li>
+  Ele pergunta o nome e o segmento do cliente, marca a pasta como workspace desse cliente e cria
+  o <strong>histórico local</strong> — é isso que permite desfazer qualquer alteração depois. Nada sai do
+  seu computador e você não precisa de conta em lugar nenhum. Se o Git não estiver instalado, o
+  script avisa que o desfazer não vai funcionar e segue; o resto do BaseOS funciona igual.</li>
   <li><strong>Chame o assistente e rode o setup:</strong>
   <pre><code>claude</code></pre>
   Dentro do Claude Code, digite:
@@ -382,19 +385,48 @@ nunca fica exposto — só a subpasta do site é publicada.</div>
 <p>Ou simplesmente rode <code>/atualizar-baseos</code> no Claude Code e deixe ele conduzir o fluxo.
 A memória e a produção do cliente <strong>nunca</strong> são tocadas — por construção.</p>
 
-<h2 id="problemas"><span class="num">10</span>Solução de problemas</h2>
+<h2 id="desfazer"><span class="num">10</span>Desfazer: a máquina do tempo</h2>
+<p>Toda vez que você roda <code>/salvar</code>, o BaseOS grava um ponto de retorno no seu computador.
+Isso não depende de internet nem de conta em lugar nenhum — o <code>npm run init:cliente</code> já
+deixou tudo pronto na instalação. É a rede de segurança do sistema: <strong>não existe erro
+irreversível se você salvar com frequência.</strong></p>
+
+<div class="nota"><strong>Você não precisa decorar comando nenhum.</strong> Peça ao assistente em
+português: <em>"desfaz a última alteração"</em>, <em>"volta o arquivo de estratégia como estava ontem"</em>,
+<em>"o que mudou desde ontem?"</em>. Ele conhece o histórico e resolve.</p>
+
+<div class="table-scroll"><table>
+  <tr><th>O que aconteceu</th><th>O que pedir ao assistente</th></tr>
+  <tr><td>A IA reescreveu um arquivo e ficou pior</td><td><em>"volta o arquivo X pro que estava salvo"</em></td></tr>
+  <tr><td>Apagou algo sem querer</td><td><em>"recupera o arquivo X do último ponto salvo"</em></td></tr>
+  <tr><td>Quer ver o que mudou hoje</td><td><em>"me mostra o que mudou desde o último salvamento"</em></td></tr>
+  <tr><td>Quer voltar a pasta inteira a ontem</td><td><em>"volta tudo pro ponto salvo de ontem"</em> — confirme antes, isso descarta o trabalho de hoje</td></tr>
+  <tr><td>Perdeu a confiança no estado da pasta</td><td><em>"lista os pontos salvos"</em> e escolha um para voltar</td></tr>
+</table></div>
+
+<p>Uma proteção a mais que já vem ligada: o assistente <strong>não consegue</strong> executar
+apagamento em massa, forçar reescrita do histórico ou ler arquivos de senha, mesmo que
+algo peça. Está definido em <code>.claude/settings.json</code>, e ele pede sua confirmação antes de
+qualquer envio para a nuvem.</p>
+
+<h2 id="problemas"><span class="num">11</span>Solução de problemas</h2>
 <div class="table-scroll"><table>
   <tr><th>Sintoma</th><th>Causa provável e solução</th></tr>
   <tr><td><code>npm não é reconhecido</code></td><td>Node.js não instalado ou terminal aberto antes da instalação. Instale o Node LTS e reabra o VS Code.</td></tr>
-  <tr><td><code>git não é reconhecido</code></td><td>Git não instalado. Instale e reabra o terminal.</td></tr>
+  <tr><td><code>git não é reconhecido</code></td><td>Git não instalado. O BaseOS funciona sem ele, mas você fica sem o desfazer. Instale, reabra o terminal e rode <code>npm run init:cliente</code> de novo.</td></tr>
   <tr><td>Skill não dispara</td><td>Digite o comando explícito (<code>/carrossel</code>). Se não existir, o workspace pode estar desatualizado — rode <code>/atualizar-baseos</code>.</td></tr>
   <tr><td>Respostas genéricas</td><td>Memória vazia ou rasa. Rode <code>/instalar</code> (se nunca rodou) ou alimente <code>_memoria/</code> com <code>/reuniao</code> e <code>/atualizar</code>.</td></tr>
   <tr><td>IA "esqueceu" uma decisão</td><td>Decisão não registrada. Grave em <code>_memoria/decisoes.md</code> — a partir daí entra em todo contexto.</td></tr>
-  <tr><td>Commit bloqueado (pre-commit)</td><td>Proteção contra vazar memória de cliente para o repositório do template. Rode <code>npm run init:cliente</code> ou configure o remoto próprio do cliente.</td></tr>
+  <tr><td>"Isto aqui é a cópia-modelo do BaseOS"</td><td>Você está trabalhando dentro da pasta-modelo, não na do cliente. Copie a pasta com o nome do cliente e rode <code>npm run init:cliente</code> <strong>na cópia</strong>.</td></tr>
+  <tr><td><code>/verificar</code> mostra ALERTA</td><td>Cada alerta traz uma linha <code>→</code> com o que fazer. Não resolvendo, cole a saída inteira para o assistente e peça para corrigir.</td></tr>
+  <tr><td><code>/verificar</code> mostra PENDENTE</td><td>Não é erro: é campo de memória ainda em branco. Rode <code>/instalar</code> ou preencha conforme for conhecendo o cliente.</td></tr>
+  <tr><td>A IA quebrou um arquivo</td><td>Capítulo 10 — peça para voltar ao último ponto salvo.</td></tr>
+  <tr><td>Envio para a nuvem recusado</td><td>Alguém alterou o repositório por fora. Peça ao assistente para <em>"trazer o que está na nuvem antes de enviar"</em>.</td></tr>
+  <tr><td>Quer recomeçar um cliente do zero</td><td>Apague a pasta e comece de novo a partir do ZIP. Cada cliente é uma cópia independente — não afeta os outros.</td></tr>
   <tr><td>Erro de permissão no Claude Code</td><td>O Claude pede confirmação antes de comandos sensíveis — leia e aprove. Para reduzir prompts, use <code>/permissions</code>.</td></tr>
 </table></div>
 
-<h2 id="suporte"><span class="num">11</span>Suporte e licença</h2>
+<h2 id="suporte"><span class="num">12</span>Suporte e licença</h2>
 <p>Dúvidas, problemas ou sugestões: <strong>contato@rochadigitalstudio.com.br</strong>.</p>
 <p>Sua licença permite usar o BaseOS com quantos clientes quiser (white label total) e proíbe
 revender ou redistribuir o template. Detalhes em <code>LICENCA.md</code> na raiz do sistema.</p>

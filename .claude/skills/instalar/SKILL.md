@@ -16,17 +16,26 @@ de tudo que o sistema vai produzir depois.
 
 ## Fase 0 — Proteções e parâmetros
 
-Ativar o hook que impede dados de cliente irem parar no repositório do template:
+Conferir se o `npm run init:cliente` já rodou: `baseos.config.json` deve ter
+`"role": "client"`. Ainda estando como `template`, avisar e parar:
+
+> "Essa pasta ainda é a cópia-modelo. Rode `npm run init:cliente` antes — ele prepara
+> a pasta e cria o histórico que permite desfazer alterações."
+
+Havendo histórico (`git rev-parse --is-inside-work-tree`), confirmar que a proteção
+está ativa; não havendo, seguir sem ela — o workspace funciona, só fica sem o desfazer.
 
 ```bash
-git config core.hooksPath .githooks
-git config core.hooksPath   # deve responder .githooks
+git config core.hooksPath .githooks 2>/dev/null
 ```
 
 Ler `baseos.config.json`. Se os campos ainda estiverem com valores de exemplo
 (`nomeAgencia`, `suporteEmail`, `repositorioTemplate`), esta é a primeira instalação —
 perguntar os dados da agência e preencher antes de seguir. Esses valores valem para todos
 os clientes futuros.
+
+Perguntar também o `profile`, quando não for evidente: `marketing` (padrão — site,
+conteúdo, campanhas) ou `produto-digital`. Ele decide o que o `/verificar` cobra.
 
 ---
 
@@ -115,24 +124,18 @@ resolver antes de seguir — arquivo que ficou pela metade vira resposta ruim da
 
 ---
 
-## Fase 5 — Repositório do cliente
+## Fase 5 — Guardar o que foi levantado
 
-Os dados deste cliente não podem viver no repositório do template.
+O `init:cliente` já criou o histórico local, então basta gravar a entrevista:
+rodar o `/salvar`.
 
-Orientar a criação de um repositório **privado** no GitHub, sugerindo o nome do cliente em
-kebab-case. Com a URL em mãos:
+Cópia na nuvem é opcional e **não se configura aqui**. Mencionar uma vez, sem insistir:
 
-```bash
-git remote remove origin 2>/dev/null
-git remote add origin <URL>
-git branch -M main
-git push -u origin main
-```
+> "Isso tudo fica no seu computador. Quando quiser uma cópia na nuvem — útil se o
+> notebook morrer, ou se outra pessoa for mexer no cliente — é só pedir."
 
-O `remove` seguido de `add` funciona tanto em repositório clonado quanto em repositório
-recém-criado pelo `scripts/init-cliente.js` — situação em que nenhum `origin` existe ainda.
-
-Confirmar que o push completou antes de encerrar.
+Querendo na hora, o `/salvar` conduz. Não querendo, o assunto morre aqui: a memória
+está gravada e o workspace funciona por completo sem isso.
 
 ---
 
