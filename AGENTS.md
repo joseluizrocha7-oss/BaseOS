@@ -13,6 +13,54 @@
 
 ---
 
+## 🧩 Skills — procedimentos obrigatórios
+
+Cada linha da tabela abaixo é um **procedimento escrito em arquivo**, não a descrição de um
+recurso.
+
+**Antes de começar qualquer trabalho**, comparar o pedido do usuário com a coluna
+*Dispara quando*. Havendo correspondência — mesmo aproximada, mesmo sem o usuário digitar o
+comando com barra — **abrir o arquivo da coluna *Arquivo* com a ferramenta de leitura e
+executar o procedimento que está dentro dele, passo a passo.**
+
+O conteúdo do SKILL.md substitui o comportamento padrão e tem precedência sobre o resumo desta
+tabela. O resumo existe só para localizar o arquivo certo.
+
+Não improvisar uma versão própria do procedimento. Não afirmar que executou uma skill sem ter
+aberto o arquivo dela. Não havendo linha que corresponda ao pedido, seguir normalmente — não
+forçar um encaixe.
+
+<!-- BASEOS:SKILLS:INICIO -->
+
+| Skill | Dispara quando | Arquivo |
+|---|---|---|
+| `/abrir` | primeira mensagem da sessão, "bora trabalhar", "me lembra onde paramos", "quem é esse cliente mesmo" | `.claude/skills/abrir/SKILL.md` |
+| `/analisar-dados` | usuário entrega CSV, XLSX ou PDF, "dá uma olhada nesses números", "me explica essa planilha", "que conclusão sai daqui" | `.claude/skills/analisar-dados/SKILL.md` |
+| `/anuncio-google` | "monta uma campanha no google", "preciso anunciar no google", "gera o csv do google ads" | `.claude/skills/anuncio-google/SKILL.md` |
+| `/aprovar-post` | "pode publicar aquele post", "sobe o conteúdo do tema X", `/aprovar-post <slug>` | `.claude/skills/aprovar-post/SKILL.md` |
+| `/atualizar` | "revisa o contexto", "a memória tá desatualizada", "dá uma varrida no projeto" | `.claude/skills/atualizar/SKILL.md` |
+| `/atualizar-baseos` | "atualiza o cliente X pro baseos novo", "propaga o template pros clientes" | `.claude/skills/atualizar-baseos/SKILL.md` |
+| `/carrossel` | "faz um post disso", "quero um carrossel sobre X", "cria uma arte pro instagram" | `.claude/skills/carrossel/SKILL.md` |
+| `/diagnostico` | "como está o negócio", "me dá uma análise", "o que devo focar" | `.claude/skills/diagnostico/SKILL.md` |
+| `/email-profissional` | "preciso escrever pro cliente", "me ajuda a responder esse email", "como eu falo isso sem soar mal" | `.claude/skills/email-profissional/SKILL.md` |
+| `/instalar` | "vamos configurar esse cliente", "começar do zero aqui", logo após copiar o BaseOS | `.claude/skills/instalar/SKILL.md` |
+| `/mapear-rotinas` | "dá pra automatizar isso", "quero minhas próprias skills", "toda semana eu repito isso aqui" | `.claude/skills/mapear-rotinas/SKILL.md` |
+| `/novo-projeto` | "vamos começar o projeto X", "estrutura uma frente nova", "cria a pasta dessa campanha" | `.claude/skills/novo-projeto/SKILL.md` |
+| `/planejar` | "faz um plano antes", "monta a especificação", "como a gente estrutura isso", antes de mudança estrutural | `.claude/skills/planejar/SKILL.md` |
+| `/proposta` | "cria uma proposta pra", "proposta comercial", "preciso fechar com X" | `.claude/skills/proposta/SKILL.md` |
+| `/publicar-tema` | "cria o conteúdo sobre X", "transforma esse tema em post", "quero o pacote completo desse assunto" | `.claude/skills/publicar-tema/SKILL.md` |
+| `/relatorio-ads` | "como foi a semana de anúncios", "fecha o relatório de mídia", "analisa essas campanhas" | `.claude/skills/relatorio-ads/SKILL.md` |
+| `/responder-avaliacoes` | "caiu review nova", "me ajuda a responder isso do Google", texto ou print de avaliação colado | `.claude/skills/responder-avaliacoes/SKILL.md` |
+| `/resumo-semanal` | "o que fizemos essa semana", "manda um status pro cliente", "resumo da semana" | `.claude/skills/resumo-semanal/SKILL.md` |
+| `/reuniao` | "registra a reunião", "anota o que combinamos", "resumo da call" | `.claude/skills/reuniao/SKILL.md` |
+| `/salvar` | "sobe pro github", "faz um commit", "guarda o que a gente fez", "backup" | `.claude/skills/salvar/SKILL.md` |
+| `/seo` | "quero aparecer no google", "pesquisa de palavra-chave", "análise de concorrência", "google meu negócio", "aparecer no chatgpt" | `.claude/skills/seo/SKILL.md` |
+| `/verificar` | "confere se está tudo certo", "roda a verificação", "tá tudo no lugar?", antes de declarar entrega pronta | `.claude/skills/verificar/SKILL.md` |
+
+<!-- BASEOS:SKILLS:FIM -->
+
+---
+
 ## 📁 Estrutura do Workspace
 
 - `_memoria/` — Quem é o cliente (`empresa.md`), mercado (`mercado.md`), tom de voz (`preferencias.md`), metas (`estrategia.md`), decisões já tomadas (`decisoes.md`) e ferramentas (`stack.md`)
@@ -48,7 +96,7 @@ No início de qualquer sessão ou tarefa relevante, a IA deve ler:
 
 ## 🔁 Fluxo de Trabalho & Aprendizado Contínuo
 
-- **Verificação de Skills:** Antes de realizar uma tarefa, verifique se existe uma skill relevante em `.claude/skills/` ou `.agents/skills/`.
+- **Skills:** o índice obrigatório está na seção "Skills — procedimentos obrigatórios" acima. Consultar antes de qualquer trabalho.
 - **Aprender com Correções:** Sempre que o usuário fornecer uma instrução permanente ou correção ("na verdade é assim", "sempre faça...", "evite..."), pergunte se deve registrar a regra em `_memoria/preferencias.md` ou `_memoria/empresa.md`.
 - **Atualização de Memória:** Ao concluir entregas estratégicas ou mudanças de direcionamento, ofereça para atualizar os arquivos de memória ou execute a skill `/atualizar`.
 

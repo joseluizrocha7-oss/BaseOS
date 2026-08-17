@@ -144,8 +144,13 @@ Havendo confirmação, gravar no arquivo de `_memoria/` que corresponde ao assun
 
 ## ⚡ Skills Principais
 
+<!-- BASEOS:SKILLS:INICIO -->
+
 **Núcleo:** `/abrir` · `/salvar` · `/atualizar` · `/instalar` · `/verificar` · `/planejar` · `/mapear-rotinas` · `/atualizar-baseos`  
+**Clientes e projetos:** `/novo-projeto`  
 **Conteúdo e SEO:** `/carrossel` · `/publicar-tema` · `/seo` · `/responder-avaliacoes` · `/aprovar-post`  
 **Anúncios Pagos:** `/anuncio-google` · `/relatorio-ads`  
 **Estratégia:** `/diagnostico` · `/reuniao` · `/resumo-semanal`  
 **Produção:** `/proposta` · `/analisar-dados` · `/email-profissional`
+
+<!-- BASEOS:SKILLS:FIM -->
