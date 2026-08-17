@@ -1,58 +1,61 @@
 #!/usr/bin/env bash
-# BaseOS — Proteção contra commit de dados de cliente no repositório template
+# BaseOS — impede que dados de um cliente sejam gravados no repositório do template.
+#
+# A decisão sai do manifesto, não da URL do remoto. Adivinhar pelo endereço do
+# origin bloqueava por engano qualquer repositório de cliente com "baseos" no
+# nome, e não funcionava em repositório novo, que ainda não tem origin nenhum.
 
+CONFIG="baseos.config.json"
 EMPRESA="_memoria/empresa.md"
 
-# Sem arquivo de memória = template limpo, libera
+# Sem manifesto não há o que proteger.
+[ ! -f "$CONFIG" ] && exit 0
+
+ROLE=$(sed -n 's/.*"role"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$CONFIG" | head -1)
+
+# role ausente = workspace criado antes do manifesto; trata como template, que é
+# o comportamento conservador. Qualquer outro papel (client, product) é uma pasta
+# de trabalho legítima e não tem nada a bloquear.
+[ -n "$ROLE" ] && [ "$ROLE" != "template" ] && exit 0
+
 [ ! -f "$EMPRESA" ] && exit 0
 
-# Verifica se o campo Nome está preenchido (não é placeholder vazio).
 # O padrão tolera o marcador de lista: o template escreve "- **Nome:**", e a
 # âncora antiga ("^\*\*Nome:") nunca casava — o hook liberava tudo, sempre.
 NOME=$(grep -E '^[[:space:]]*([-*][[:space:]]+)?\*\*Nome:\*\*[[:space:]]*\S' "$EMPRESA" \
        | sed -E 's/^[[:space:]]*([-*][[:space:]]+)?\*\*Nome:\*\*[[:space:]]*//' \
        | tr -d '\r' | head -1)
 
-# Sem nome preenchido = ainda é template, libera
+# Nome em branco = template ainda não usado, libera.
 [ -z "$NOME" ] && exit 0
 
-# Origin já é o repositório próprio do cliente? Commit de memória é legítimo, libera.
-# O bloqueio só vale quando o remoto ainda é (ou parece ser) o repo do template.
-ORIGIN=$(git remote get-url origin 2>/dev/null)
-if [ -n "$ORIGIN" ]; then
-  TEMPLATE_URL=$(sed -n 's/.*"repositorioTemplate"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' baseos.config.json 2>/dev/null)
-  case "$ORIGIN" in
-    "$TEMPLATE_URL"|*[Bb]ase[Oo][Ss]*) ;;   # ainda aponta pro template — segue pro bloqueio
-    *) exit 0 ;;
-  esac
-fi
-
-# Tem dados de cliente — verificar se há arquivos de memória no stage
 STAGED=$(git diff --cached --name-only | grep -E '^(_memoria/|identidade/design-guide\.md)')
-
-# Nenhum arquivo sensível no stage, libera
 [ -z "$STAGED" ] && exit 0
 
-# Bloqueia
 echo ""
-echo "╔══════════════════════════════════════════════════════════╗"
-echo "║         BLOQUEADO — DADOS DE CLIENTE DETECTADOS         ║"
-echo "╚══════════════════════════════════════════════════════════╝"
+echo "  ┌──────────────────────────────────────────────────────┐"
+echo "  │  Espera — isto aqui é a cópia-modelo do BaseOS       │"
+echo "  └──────────────────────────────────────────────────────┘"
 echo ""
-echo "  Cliente : $NOME"
-echo "  Arquivos: $STAGED"
+echo "  Encontrei dados de um cliente real nesta pasta:"
 echo ""
-echo "  Este workspace tem dados reais de cliente e você está"
-echo "  tentando commitar no repositório do BaseOS template."
-echo "  Isso misturaria dados privados com o template público."
+echo "    Cliente : $NOME"
+echo "    Arquivos: $STAGED"
 echo ""
-echo "  ─── O que fazer ───────────────────────────────────────"
-echo "  1. Crie um repositório PRIVADO para '$NOME' no GitHub"
-echo "  2. git remote set-url origin <URL-do-repo-do-cliente>"
-echo "  3. git push -u origin main"
-echo "  ────────────────────────────────────────────────────────"
+echo "  Esta pasta é o modelo usado para criar clientes novos, e não"
+echo "  o lugar de trabalhar um cliente. Guardar os dados dele aqui"
+echo "  faria todo cliente futuro nascer com as informações desse."
 echo ""
-echo "  Para ignorar esse aviso (use com cuidado):"
-echo "  git commit --no-verify"
+echo "  O que fazer:"
+echo ""
+echo "    Faça uma cópia desta pasta com o nome do cliente e"
+echo "    trabalhe lá dentro. Na cópia, rode:"
+echo ""
+echo "        npm run init:cliente"
+echo ""
+echo "    Ele prepara a pasta para o cliente e libera o histórico."
+echo ""
+echo "  Se você tem certeza de que quer gravar mesmo assim, peça"
+echo "  ao assistente para commitar ignorando esta checagem."
 echo ""
 exit 1
