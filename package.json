@@ -7,7 +7,8 @@
     "init:cliente": "node scripts/init-cliente.js",
     "verificar": "node scripts/verificar.js",
     "sincronizar": "node scripts/sincronizar.js",
-    "test": "node --test"
+    "test": "node --test",
+    "empacotar": "node scripts/empacotar.js"
   },
   "keywords": [
     "baseos",

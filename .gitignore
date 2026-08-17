@@ -47,3 +47,6 @@ dados/*
 !reunioes/.gitkeep
 !saidas/.gitkeep
 !scripts/.gitkeep
+
+# ZIP de distribuição gerado pelo npm run empacotar
+dist/
