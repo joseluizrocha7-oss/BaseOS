@@ -42,8 +42,8 @@ Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, c
 
 ### Criando um workspace para um cliente novo
 
-1. **Copie a pasta do BaseOS** com o nome do cliente — cada cliente é uma cópia
-   independente. Abra a cópia no VS Code e use o terminal integrado (`Ctrl+'`).
+1. **Descompacte o ZIP e renomeie a pasta** (`BaseOS`) com o nome do cliente — cada cliente é
+   uma cópia independente. Abra a pasta no VS Code e use o terminal integrado (`Ctrl+'`).
 
 2. **Prepare a pasta:**
    ```bash
