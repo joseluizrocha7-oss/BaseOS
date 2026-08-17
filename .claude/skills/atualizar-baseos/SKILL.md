@@ -30,18 +30,28 @@ npm run sincronizar -- "<caminho do workspace>"
 Nada é alterado nesse passo. Apresentar ao usuário o que o relatório diz: quais skills
 entram, quais atualizam, quais são customizadas e ficam intocadas.
 
-### 2. Ler o relatório com atenção a um caso
+### 2. Ler o bloco de arquivos com versão local diferente
 
-Skill marcada com `~` existe nas duas pontas com conteúdo diferente. Quase sempre é o
-template que evoluiu — mas pode ser ajuste local que o cliente fez de propósito. Havendo
-dúvida sobre uma skill específica, comparar antes de aplicar:
+O relatório separa o que é seguro do que precisa de decisão. Arquivo que existe nas duas
+pontas com conteúdo diferente **não é tocado**: não há como o script saber se a diferença
+é edição do cliente ou avanço do template, e ele não decide sozinho.
+
+Nada se perde nesse caso — a versão do template é gravada ao lado, com final
+`.baseos-novo`. Comparar e resolver é trabalho humano:
 
 ```bash
-diff "<template>/.claude/skills/<nome>/SKILL.md" "<cliente>/.claude/skills/<nome>/SKILL.md"
+diff "<cliente>/<arquivo>" "<cliente>/<arquivo>.baseos-novo"
 ```
 
-Ajuste local que vale a pena não se perde: ou volta pro template (melhoria geral), ou é
-registrado pra reaplicar depois da sincronização.
+Três desfechos possíveis, e vale dizer qual foi:
+
+- a diferença era só o template evoluindo → substituir pelo `.baseos-novo`
+- era ajuste local que ainda importa → apagar o `.baseos-novo` e manter o do cliente
+- os dois importam → juntar à mão, e avaliar se o ajuste local não deveria voltar pro
+  template como melhoria geral
+
+Resolvido, apagar os `.baseos-novo` que sobraram — arquivo de conflito esquecido confunde
+na próxima rodada.
 
 ### 3. Aplicar só com confirmação humana
 
@@ -49,12 +59,18 @@ registrado pra reaplicar depois da sincronização.
 npm run sincronizar -- "<caminho do workspace>" --aplicar
 ```
 
-O script faz backup de `.claude/` inteiro em `.baseos-backup/sync-<data>/` antes de copiar
-qualquer coisa. Reverter é restaurar essa pasta.
+Backup de tudo que vai ser escrito vai para `.baseos-backup/sync-<data>/` antes de
+qualquer alteração. Reverter é copiar de volta o conteúdo dessa pasta.
+
+Existe `--sobrescrever-editados`, que substitui também os arquivos com versão local
+diferente. **Não usar por conta própria**: só quando o usuário disser explicitamente que
+as alterações locais daquele cliente podem ser descartadas.
 
 ### 4. Conferir e fechar
 
 - Listar `.claude/skills/` e `.claude/agents/` do alvo — o que o relatório prometeu está lá?
+- Rodar `npm run verificar` dentro do alvo: tem que sair com código 0
+- Sobrou algum `.baseos-novo` sem resolver? Apontar antes de encerrar
 - Alvo com repositório git: sugerir commit da sincronização no repo **do cliente**
 - Conferido e commitado, o backup pode ser apagado
 

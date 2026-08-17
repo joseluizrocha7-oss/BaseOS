@@ -4,8 +4,14 @@
  * BaseOS — Sincronização de workspace de cliente com o template.
  *
  * Uso (a partir da pasta do template):
- *   npm run sincronizar -- "<caminho do workspace>"             relatório — nada é alterado
- *   npm run sincronizar -- "<caminho do workspace>" --aplicar   aplica, com backup de .claude/
+ *   npm run sincronizar -- "<caminho>"                            relatório — nada é alterado
+ *   npm run sincronizar -- "<caminho>" --aplicar                  aplica, com backup
+ *   npm run sincronizar -- "<caminho>" --aplicar --sobrescrever-editados
+ *                                        substitui também o que o cliente alterou
+ *
+ * Por padrão o sync NUNCA sobrescreve arquivo com versão local diferente nem
+ * apaga nada: o que existe só no cliente fica, e o que difere recebe a versão
+ * do template ao lado, como .baseos-novo, para um humano comparar.
  *
  * Sincroniza: .claude/skills/, .claude/agents/, o núcleo listado em NUCLEO,
  *             o AGENTS.md (mesclado, nunca sobrescrito) e baseos.config.json.
@@ -39,7 +45,12 @@ const NUCLEO = [
 
 const template = path.resolve(__dirname, '..');
 const aplicar = process.argv.includes('--aplicar');
-const args = process.argv.slice(2).filter((a) => a !== '--aplicar');
+// Arquivo que o cliente alterou não é sobrescrito por padrão. Não há como
+// distinguir "o cliente editou" de "o template avançou" — os dois aparecem como
+// diferença — então o lado seguro é não decidir sozinho: a versão nova é gravada
+// ao lado como .baseos-novo e um humano compara.
+const sobrescrever = process.argv.includes('--sobrescrever-editados');
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const alvo = args[0] ? path.resolve(args[0]) : null;
 
 function erro(msg) {
@@ -140,8 +151,22 @@ function planoAgents() {
   // Comparar com o resultado do merge, não com o arquivo do template: um cliente
   // com skill própria nunca fica byte-idêntico ao template, e sem isso o
   // relatório proporia a mesma mesclagem para sempre.
-  if (merge.conteudo === fs.readFileSync(destino, 'utf8')) return { acao: 'nada' };
-  return { acao: 'mesclar', conteudo: merge.conteudo, preservadas: [...new Set(merge.preservadas)] };
+  const atual = fs.readFileSync(destino, 'utf8');
+  if (merge.conteudo === atual) return { acao: 'nada' };
+
+  // O merge protege as linhas do índice, mas o texto fora dos marcadores vem
+  // inteiro do template. Se o cliente escreveu algo ali, sobrescrever apaga.
+  const semIndice = (txt) => txt.replace(
+    /<!--\s*BASEOS:SKILLS:INICIO\s*-->[\s\S]*?<!--\s*BASEOS:SKILLS:FIM\s*-->/, '@@'
+  );
+  const prosaDivergente = semIndice(atual) !== semIndice(fs.readFileSync(origem, 'utf8'));
+
+  return {
+    acao: 'mesclar',
+    conteudo: merge.conteudo,
+    preservadas: [...new Set(merge.preservadas)],
+    prosaDivergente,
+  };
 }
 
 const planoDoAgents = planoAgents();
@@ -211,9 +236,28 @@ console.log('\nFora do escopo (nunca tocados): _memoria/, identidade/, conteudo/
 console.log('sites/, relatorios/, reunioes/, saidas/, dados/, tarefas.md, CLAUDE.md,');
 console.log('.claude/settings.json e os scripts que não são do BaseOS.');
 
-if (updSkills.length) {
-  console.log('\nAtenção: skills marcadas com ~ têm versão local diferente da do template.');
-  console.log('A versão do cliente vai pro backup antes de ser sobrescrita.');
+const editados = [
+  ...updSkills.map((s) => 'skill ' + s),
+  ...nucleoAlterados,
+  ...(planoDoAgents.prosaDivergente ? ['AGENTS.md (texto fora do índice)'] : []),
+];
+
+if (editados.length) {
+  console.log('\n' + '-'.repeat(54));
+  if (sobrescrever) {
+    console.log('SOBRESCREVER EDITADOS ligado. Estes têm versão local diferente e');
+    console.log('vão ser substituídos pela do template (a atual vai pro backup):');
+  } else {
+    console.log('Estes têm versão local diferente da do template e NÃO vão ser tocados:');
+  }
+  editados.forEach((e) => console.log('  · ' + e));
+  if (!sobrescrever) {
+    console.log('\nNão dá pra saber se a diferença é edição do cliente ou avanço do');
+    console.log('template, então o script não decide sozinho. A versão nova é gravada');
+    console.log('ao lado como <arquivo>.baseos-novo — compare e resolva à mão.');
+    console.log('Para substituir mesmo assim: acrescente --sobrescrever-editados');
+  }
+  console.log('-'.repeat(54));
 }
 if (sujo) {
   console.log('\nAtenção: o alvo tem alterações não commitadas. Recomendado commitar antes de aplicar.');
@@ -261,30 +305,40 @@ guardar('baseos.config.json');
 console.log('\nBackup criado: ' + backup);
 
 let copiados = 0;
+let adiados = 0;
+
+// Arquivo novo no cliente entra direto: não há nada para perder. Arquivo que já
+// existe e difere só é substituído com --sobrescrever-editados; senão a versão
+// do template fica ao lado, como .baseos-novo.
+function escrever(destino, conteudo, jaExistiaDiferente) {
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  if (jaExistiaDiferente && !sobrescrever) {
+    fs.writeFileSync(destino + '.baseos-novo', conteudo);
+    adiados++;
+    return;
+  }
+  fs.writeFileSync(destino, conteudo);
+  copiados++;
+}
+
 for (const [rel, plano] of [['.claude/skills', skills], ['.claude/agents', agents]]) {
-  for (const f of [...plano.novos, ...plano.alterados]) {
-    const origem = path.join(template, rel, f);
-    const destino = path.join(alvo, rel, f);
-    fs.mkdirSync(path.dirname(destino), { recursive: true });
-    fs.copyFileSync(origem, destino);
-    copiados++;
+  for (const f of plano.novos) {
+    escrever(path.join(alvo, rel, f), fs.readFileSync(path.join(template, rel, f)), false);
+  }
+  for (const f of plano.alterados) {
+    escrever(path.join(alvo, rel, f), fs.readFileSync(path.join(template, rel, f)), true);
   }
 }
 
-for (const { rel } of nucleo) {
-  const destino = path.join(alvo, rel);
-  fs.mkdirSync(path.dirname(destino), { recursive: true });
-  fs.copyFileSync(path.join(template, rel), destino);
-  copiados++;
+for (const { rel, estado } of nucleo) {
+  escrever(path.join(alvo, rel), fs.readFileSync(path.join(template, rel)), estado === 'alterado');
 }
 
 if (planoDoAgents.acao === 'criar') {
-  fs.copyFileSync(path.join(template, 'AGENTS.md'), path.join(alvo, 'AGENTS.md'));
-  copiados++;
+  escrever(path.join(alvo, 'AGENTS.md'), fs.readFileSync(path.join(template, 'AGENTS.md')), false);
 } else if (planoDoAgents.acao === 'mesclar') {
-  fs.writeFileSync(path.join(alvo, 'AGENTS.md'), planoDoAgents.conteudo, 'utf8');
-  copiados++;
-  if (planoDoAgents.preservadas.length) {
+  escrever(path.join(alvo, 'AGENTS.md'), planoDoAgents.conteudo, planoDoAgents.prosaDivergente);
+  if (planoDoAgents.preservadas.length && !(planoDoAgents.prosaDivergente && !sobrescrever)) {
     console.log('AGENTS.md mesclado — skills próprias mantidas: ' + planoDoAgents.preservadas.join(', '));
   }
 }
@@ -313,6 +367,11 @@ if (!configExiste) {
 }
 
 console.log('\n' + copiados + ' arquivo(s) sincronizado(s).');
+if (adiados) {
+  console.log(adiados + ' com versão local diferente: NÃO foram tocados. A versão do');
+  console.log('template está ao lado, com final .baseos-novo — compare e resolva.');
+  console.log('Achando que a sua não importa: rode de novo com --sobrescrever-editados.');
+}
 console.log('Skills customizadas do cliente: intocadas.');
 console.log('Pra reverter: copiar de volta o conteúdo de ' + backup);
 console.log('Depois de conferir, o backup pode ser apagado e o resultado commitado no repo do cliente.\n');
