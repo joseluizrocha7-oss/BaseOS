@@ -1,9 +1,6 @@
 # Dados brutos — analisados sob demanda pela skill /analisar-dados
 dados/
 
-# Saídas geradas — relatórios, diagnósticos, documentos pontuais
-saidas/
-
 # Conteúdo produzido — posts e carrosséis (pesados, sem valor como contexto base)
 conteudo/
 
@@ -29,5 +26,6 @@ relatorios/
 *.xls
 *.pdf
 
-# Scripts internos
-scripts/
+# saidas/ e scripts/ ficam VISÍVEIS de propósito: o /planejar e o /diagnostico
+# gravam em saidas/, e ignorá-la fazia o agente não reler o próprio trabalho na
+# sessão seguinte. scripts/ guarda as automações que ele precisa entender e usar.

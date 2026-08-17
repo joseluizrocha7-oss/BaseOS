@@ -59,7 +59,7 @@ página cheia de script.
 
 **Gemini** · conta (Google AI Studio, faixa gratuita) — `GEMINI_API_KEY`
 
-**DALL·E** · conta (OpenAI, pago) — `OPENAI_API_KEY`, via `scripts/gerar-imagem.js`
+**DALL·E** · conta (OpenAI, pago) — `OPENAI_API_KEY`, chamada direta à API de imagens
 
 > Imagem gerada por IA raramente combina com identidade de marca definida.
 > Conferir `identidade/design-guide.md` antes de usar em peça de cliente.

@@ -15,6 +15,10 @@ desktop.ini
 .vscode/
 .idea/
 
+# Permissões locais da máquina — afrouxam o deny do .claude/settings.json e não
+# devem viajar para outro computador nem para dentro do ZIP de distribuição.
+.claude/settings.local.json
+
 # Outputs temporários
 *.tmp
 *.log

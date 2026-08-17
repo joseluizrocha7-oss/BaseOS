@@ -2,7 +2,7 @@
 name: novo-projeto
 description: >
   Abre uma frente de trabalho dentro do workspace do cliente — pasta própria, briefing e
-  CLAUDE.md local. Dispare com "/novo-projeto", "vamos começar o projeto X",
+  AGENTS.md local. Dispare com "/novo-projeto", "vamos começar o projeto X",
   "estrutura uma frente nova", "cria a pasta dessa campanha".
 ---
 
@@ -34,7 +34,12 @@ A natureza da entrega define onde a pasta nasce:
 ### 3. Montar
 
 Dentro da pasta escolhida, criar `briefing.md` com o que saiu da entrevista e um
-`CLAUDE.md` local:
+`AGENTS.md` local com o conteúdo abaixo.
+
+O arquivo local é `AGENTS.md`, não `CLAUDE.md`: Codex e Antigravity leem o primeiro, e
+um projeto cujo contexto só o Claude enxerga contradiz o índice de gatilhos da raiz.
+Havendo necessidade de regra específica de uma ferramenta, ela entra num arquivo próprio
+ao lado — nunca como única fonte de contexto do projeto.
 
 ```markdown
 # <nome do projeto>
@@ -62,7 +67,7 @@ Criar subpastas apenas para as entregas efetivamente citadas.
 ```
 <caminho> criado
   briefing.md
-  CLAUDE.md
+  AGENTS.md
   <subpastas>
 
 Próximo passo: <a primeira entrega mencionada>
