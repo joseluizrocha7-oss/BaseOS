@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "nomeAgencia": "Sua Agência / Estúdio Digital",
   "whiteLabel": true,
-  "versaoBaseOS": "2.1.0",
+  "versaoBaseOS": "2.2.0",
   "dominioStagingPadrao": "seu-staging.com",
   "suporteEmail": "contato@suaagencia.com",
   "repositorioTemplate": "https://github.com/seu-usuario/BaseOS",

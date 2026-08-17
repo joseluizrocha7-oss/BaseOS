@@ -97,14 +97,20 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 
 ## 🛠️ Skills Disponíveis
 
+<!-- BASEOS:SKILLS:INICIO -->
+
 ### Núcleo & Qualidade
 - `/instalar` — Setup inicial do cliente e parametrização
 - `/abrir` — Carrega o contexto antes de sessões estratégicas
 - `/atualizar` — Varre o workspace e atualiza os arquivos de memória
 - `/salvar` — Commit + push no repositório do cliente
-- `/verificar` — Loop de verificação automática de entregas (builds, layout, scripts)
+- `/verificar` — Verificação de integridade: memória, índice de skills, versão e entregas
 - `/planejar` — Elabora plano de implementação e especificação técnica antes da execução
 - `/mapear-rotinas` — Transforma tarefas repetitivas em novas skills
+- `/atualizar-baseos` — Sincroniza um workspace de cliente com a versão atual do template
+
+### Clientes & Projetos
+- `/novo-projeto` — Abre uma frente de trabalho com pasta, briefing e contexto próprio
 
 ### Conteúdo & Estratégia
 - `/diagnostico` — Leitura completa do histórico e diagnóstico estratégico
@@ -112,10 +118,18 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 - `/resumo-semanal` — Boletim executivo da semana pronto pra mandar pro cliente
 - `/carrossel` — Criação de carrossel 1080x1350 + legenda
 - `/publicar-tema` — Artigo de blog + carrossel + 3 legendas num comando
+- `/aprovar-post` — Publica o artigo no site e posta o carrossel no Instagram e Facebook
+- `/responder-avaliacoes` — Redige resposta individual para cada review do Google
 - `/seo` — Auditoria e fluxo completo de SEO em 8 passos
 - `/anuncio-google` — Campanha em CSV para Google Ads Editor
 - `/relatorio-ads` — Leitura de exports do Google/Meta Ads e relatório de ROI
+
+### Produção & Comunicação
 - `/proposta` — Proposta comercial em HTML responsivo
+- `/analisar-dados` — Interpreta CSV, XLSX ou PDF e devolve leitura executiva
+- `/email-profissional` — Email pronto pra enviar, calibrado ao destinatário
+
+<!-- BASEOS:SKILLS:FIM -->
 
 ---
 

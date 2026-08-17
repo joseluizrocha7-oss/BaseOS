@@ -1,6 +1,6 @@
 {
   "name": "baseos-template",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Sistema Operacional de IA para negócios e agências digitais (White Label)",
   "main": "scripts/init-cliente.js",
   "scripts": {

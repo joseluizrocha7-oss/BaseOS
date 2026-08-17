@@ -1,16 +1,16 @@
-# Dados brutos — analisados sob demanda
+# Dados brutos — analisados sob demanda pela skill /analisar-dados
 dados/
 
-# Saídas geradas
+# Saídas geradas — relatórios, diagnósticos, documentos pontuais
 saidas/
 
-# Conteúdo produzido
+# Conteúdo produzido — posts e carrosséis (pesados, sem valor como contexto base)
 conteudo/
 
-# Exports de ads
+# Exports de ads — lidos apenas pela skill /relatorio-ads
 ads/
 
-# Relatórios mensais
+# Relatórios mensais — lidos sob demanda
 relatorios/
 
 # Binários e mídia
@@ -23,7 +23,7 @@ relatorios/
 *.mp4
 *.mov
 
-# Planilhas e PDFs
+# Planilhas e PDFs — lidos sob demanda
 *.csv
 *.xlsx
 *.xls
