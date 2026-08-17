@@ -167,6 +167,7 @@
 <nav>
   <div class="brand">&lt;BASE<span class="grad-text">OS</span>/&gt;<small>MANUAL DO USUÁRIO</small></div>
   <div class="links">
+    <a href="#travou">Travou?</a>
     <a href="#instalacao">Instalação</a>
     <a href="#primeiro-cliente">Primeiro cliente</a>
     <a href="#memoria">Memória</a>
@@ -188,6 +189,34 @@
   para cada cliente que você atende. Aqui você aprende a instalar, alimentar a memória e usar as
   22 skills — do diagnóstico ao carrossel pronto.</p>
 </header>
+
+<div class="card destaque" id="travou">
+  <h3 style="margin-top:0">Antes de tudo: você não precisa decorar nada</h3>
+  <p>Travou em qualquer ponto deste manual — apareceu um erro, não entendeu um passo, não sabe o
+  que é uma palavra — <strong>pergunte ao próprio assistente</strong>. Ele está dentro da pasta do
+  cliente, enxerga os arquivos e o que acabou de acontecer. É o seu suporte, e ele explica no seu
+  ritmo, quantas vezes precisar.</p>
+
+  <p>Fale como falaria com uma pessoa. Não existe pergunta boba e você não precisa saber o nome
+  técnico de nada:</p>
+  <ul>
+    <li><em>"apareceu esse erro aqui, o que eu faço?"</em> — e cole a mensagem inteira</li>
+    <li><em>"não entendi o que é esse tal de repositório, me explica de um jeito simples"</em></li>
+    <li><em>"eu queria fazer X, por onde eu começo?"</em></li>
+    <li><em>"você faz isso pra mim?"</em></li>
+  </ul>
+
+  <p><strong>Colar a mensagem de erro inteira é o melhor atalho que existe.</strong> Não resuma,
+  não tente traduzir: copie e cole como está. É assim que ele descobre o que aconteceu.</p>
+
+  <p>E há três jeitos de falar com ele:</p>
+  <div class="table-scroll"><table>
+    <tr><th>Jeito</th><th>Como</th></tr>
+    <tr><td><strong>Escrevendo</strong></td><td>O normal. Em português, sem formalidade.</td></tr>
+    <tr><td><strong>Mandando um print</strong></td><td>Tire o print e cole com <code>Ctrl+V</code>. Se a colagem não funcionar no seu computador, salve a imagem numa pasta e escreva o caminho dela na conversa — isso sempre funciona.</td></tr>
+    <tr><td><strong>Falando</strong></td><td>Digite <code>/voice</code> no Claude Code e fale. Ele transcreve enquanto você fala. Precisa de conta Claude.ai.</td></tr>
+  </table></div>
+</div>
 
 <h2 id="conceito"><span class="num">01</span>O que é o BaseOS</h2>
 <p>Toda ferramenta de IA começa a conversa do zero. Você re-explica quem é o cliente, como ele fala,
@@ -410,6 +439,10 @@ algo peça. Está definido em <code>.claude/settings.json</code>, e ele pede sua
 qualquer envio para a nuvem.</p>
 
 <h2 id="problemas"><span class="num">11</span>Solução de problemas</h2>
+<div class="nota"><strong>Não ache o seu caso na tabela?</strong> Cole a mensagem de erro inteira
+para o assistente e pergunte o que fazer. Ele vê a pasta, sabe o que você acabou de rodar e
+resolve — na maioria das vezes é mais rápido que procurar aqui. Ver
+<a href="#travou">Antes de tudo</a>.</div>
 <div class="table-scroll"><table>
   <tr><th>Sintoma</th><th>Causa provável e solução</th></tr>
   <tr><td><code>npm não é reconhecido</code></td><td>Node.js não instalado ou terminal aberto antes da instalação. Instale o Node LTS e reabra o VS Code.</td></tr>
