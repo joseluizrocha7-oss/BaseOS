@@ -181,14 +181,20 @@ function checarSkills() {
 
 // ---------- versão ----------
 
-// Compara só as fontes que existem neste workspace. package.json e manual.html
-// são material do produto: num workspace de cliente eles não estão lá, e exigi-los
-// transformaria uma instalação correta em alerta.
+// package.json e manual.html são material do produto e só o template responde por
+// eles. Num workspace de cliente o sync atualiza a versão do config sem tocar no
+// manual — de propósito — e comparar os dois acusaria divergência em todo cliente
+// atualizado. Ausência não basta como critério: o arquivo costuma estar lá, velho.
 function checarVersao() {
   const versao = config.versaoBaseOS;
   if (!versao) {
     registrar('ALERTA', 'o baseos.config.json não diz qual versão do BaseOS é esta.',
       'acrescente o campo "versaoBaseOS" ao arquivo, ou rode /atualizar-baseos.');
+    return;
+  }
+
+  if (!ehTemplate) {
+    ok(`versão ${versao}.`);
     return;
   }
 
