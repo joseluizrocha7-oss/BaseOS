@@ -12,8 +12,12 @@
 const fs = require('fs');
 const path = require('path');
 
+// role = o que esta cópia é. profile = que tipo de trabalho ela organiza.
+// São eixos independentes: um workspace de cliente pode ser de marketing ou de
+// produto digital. Os nomes de perfil vêm do ROADMAP, que já os fixou — só
+// entram aqui conforme ganham implementação ("consultoria" ainda não tem).
 const PAPEIS = ['template', 'client', 'product'];
-const PERFIS = ['marketing', 'software'];
+const PERFIS = ['marketing', 'produto-digital'];
 
 // ---------- manifesto ----------
 

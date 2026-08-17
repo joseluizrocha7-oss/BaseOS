@@ -14,18 +14,29 @@
 
 const fs = require('fs');
 const path = require('path');
-const { hasRealContent, extrairBloco } = require('./lib/baseos');
+const { hasRealContent, extrairBloco, lerConfig, papel, perfil } = require('./lib/baseos');
 
 const rootDir = path.resolve(__dirname, '..');
 const estrito = process.argv.includes('--estrito');
 
+const config = lerConfig(rootDir);
+const ROLE = papel(config);
+const PROFILE = perfil(config);
+
+// Só o template precisa dos arquivos do produto (README, manual, package.json).
+// Num workspace de cliente esses arquivos são removidos de propósito.
+const ehTemplate = ROLE === 'template';
+
 let alertas = 0;
 let pendencias = 0;
 
-function registrar(nivel, msg) {
+// A segunda linha é obrigatória por decisão: quem lê o relatório não é
+// desenvolvedor. Alerta sem "o que fazer" trava o usuário na mesma tela.
+function registrar(nivel, msg, comoResolver) {
   if (nivel === 'ALERTA') alertas++;
   else pendencias++;
   console.log(`  [${nivel}] ${msg}`);
+  if (comoResolver) console.log(`          → ${comoResolver}`);
 }
 
 function ok(msg) {
@@ -53,7 +64,8 @@ function checkFile(relPath, label, nivelSeVazio = 'PENDENTE') {
     try {
       parsed = JSON.parse(content);
     } catch (err) {
-      registrar('ALERTA', `${label} (${relPath}) tem JSON inválido: ${err.message}`);
+      registrar('ALERTA', `${label} (${relPath}) está com a formatação quebrada.`,
+        `abra o arquivo e procure vírgula sobrando ou aspas faltando. Detalhe técnico: ${err.message}`);
       return;
     }
     if (relPath === 'baseos.config.json') {
@@ -64,7 +76,8 @@ function checkFile(relPath, label, nivelSeVazio = 'PENDENTE') {
       ];
       const naoConfigurado = placeholders.filter(([campo, valor]) => parsed[campo] === valor);
       if (naoConfigurado.length > 0) {
-        registrar('PENDENTE', `${label} (${relPath}) ainda com valor(es) padrão: ${naoConfigurado.map(([campo]) => campo).join(', ')}.`);
+        registrar('PENDENTE', `${label} (${relPath}) ainda com valor(es) de exemplo: ${naoConfigurado.map(([campo]) => campo).join(', ')}.`,
+          'são os dados da sua agência. Rode /instalar, que ele pergunta e preenche.');
         return;
       }
     }
@@ -76,7 +89,8 @@ function checkFile(relPath, label, nivelSeVazio = 'PENDENTE') {
   } else if (nivelSeVazio === 'INFO') {
     console.log(`  [INFO] ${label} (${relPath}) ainda sem registros — estado válido.`);
   } else {
-    registrar(nivelSeVazio, `${label} (${relPath}) ainda é só o template — nenhum campo preenchido.`);
+    registrar(nivelSeVazio, `${label} (${relPath}) ainda está em branco.`,
+      'rode /instalar para preencher numa entrevista, ou edite o arquivo à mão.');
   }
 }
 
@@ -99,19 +113,29 @@ function blocoMarcado(relPath) {
 function checarIndice(relPath, padrao, nivel) {
   const bloco = blocoMarcado(relPath);
   if (bloco === undefined) {
-    registrar('ALERTA', `${relPath} não encontrado.`);
+    // Arquivo ausente respeita o nível pedido: README e manual somem de
+    // propósito num workspace de cliente, e cobrá-los ali seria falso alerta.
+    registrar(nivel, `${relPath} não encontrado.`,
+      'se esse arquivo deveria existir, recupere-o do template pelo /atualizar-baseos.');
     return;
   }
   if (bloco === null) {
-    registrar(nivel, `${relPath} sem o bloco <!-- BASEOS:SKILLS:INICIO/FIM -->.`);
+    registrar(nivel, `${relPath} está sem a marcação que delimita a lista de skills.`,
+      'a lista precisa ficar entre <!-- BASEOS:SKILLS:INICIO --> e <!-- BASEOS:SKILLS:FIM -->.');
     return;
   }
   const citadas = new Set([...bloco.matchAll(padrao)].map(m => m[1]));
   const reais = skillsInstaladas();
   const faltando = reais.filter(s => !citadas.has(s));
   const fantasmas = [...citadas].filter(s => !reais.includes(s));
-  if (faltando.length) registrar(nivel, `${relPath}: skill(s) fora do índice: ${faltando.join(', ')}`);
-  if (fantasmas.length) registrar(nivel, `${relPath}: skill(s) citada(s) que não existem: ${fantasmas.join(', ')}`);
+  if (faltando.length) {
+    registrar(nivel, `${relPath}: skill(s) instalada(s) que não aparecem na lista: ${faltando.join(', ')}`,
+      'skill fora da lista não é encontrada por Codex, Gemini nem Antigravity. Peça pra IA registrar cada uma.');
+  }
+  if (fantasmas.length) {
+    registrar(nivel, `${relPath}: skill(s) citada(s) na lista que não estão instaladas: ${fantasmas.join(', ')}`,
+      'ou a skill foi removida e a linha ficou, ou o nome está escrito errado.');
+  }
   if (!faltando.length && !fantasmas.length) ok(`${relPath} — índice cobre as ${reais.length} skills.`);
 }
 
@@ -132,20 +156,23 @@ function checarSkills() {
     }
     const fm = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     if (!fm) {
-      registrar('ALERTA', `${rel} sem frontmatter delimitado por ---.`);
+      registrar('ALERTA', `a skill "${nome}" está sem o cabeçalho de identificação.`,
+        `o arquivo ${rel} precisa começar com um bloco entre duas linhas "---", contendo name e description.`);
       quebradas++;
       continue;
     }
     const nomeDeclarado = (fm[1].match(/^name:\s*(\S+)/m) || [])[1];
     if (nomeDeclarado !== nome) {
-      registrar('ALERTA', `${rel}: name "${nomeDeclarado || '(ausente)'}" difere do nome da pasta "${nome}".`);
+      registrar('ALERTA', `a skill "${nome}" se identifica como "${nomeDeclarado || '(nada)'}".`,
+        `no cabeçalho de ${rel}, o campo name tem que ser igual ao nome da pasta.`);
       quebradas++;
     }
     // description aceita valor na mesma linha ou bloco dobrado (>) nas linhas seguintes
     const desc = fm[1].match(/^description:\s*(>[-+]?)?[ \t]*(.*)$([\s\S]*)/m);
     const temTexto = desc && (desc[2].trim() !== '' || /^\s+\S/m.test(desc[3] || ''));
     if (!temTexto) {
-      registrar('ALERTA', `${rel}: description vazia — a skill fica invisível pros agentes.`);
+      registrar('ALERTA', `a skill "${nome}" não diz quando deve ser usada.`,
+        `preencha o campo description em ${rel} com as frases que devem acioná-la — sem isso ela nunca dispara.`);
       quebradas++;
     }
   }
@@ -154,42 +181,55 @@ function checarSkills() {
 
 // ---------- versão ----------
 
+// Compara só as fontes que existem neste workspace. package.json e manual.html
+// são material do produto: num workspace de cliente eles não estão lá, e exigi-los
+// transformaria uma instalação correta em alerta.
 function checarVersao() {
-  let config, pkg;
-  try {
-    config = JSON.parse(ler('baseos.config.json'));
-    pkg = JSON.parse(ler('package.json'));
-  } catch (err) {
-    registrar('ALERTA', `não foi possível comparar versões: ${err.message}`);
-    return;
-  }
   const versao = config.versaoBaseOS;
   if (!versao) {
-    registrar('ALERTA', 'baseos.config.json sem versaoBaseOS.');
+    registrar('ALERTA', 'o baseos.config.json não diz qual versão do BaseOS é esta.',
+      'acrescente o campo "versaoBaseOS" ao arquivo, ou rode /atualizar-baseos.');
     return;
   }
-  if (pkg.version !== versao) {
-    registrar('ALERTA', `versão divergente: baseos.config.json=${versao}, package.json=${pkg.version}.`);
-    return;
+
+  const fontes = [];
+  let divergente = null;
+
+  const pkgBruto = ler('package.json');
+  if (pkgBruto !== null) {
+    try {
+      const pkg = JSON.parse(pkgBruto);
+      fontes.push('package.json');
+      if (pkg.version !== versao) divergente = `package.json diz ${pkg.version}`;
+    } catch (err) {
+      registrar('ALERTA', 'o package.json está com a formatação quebrada.',
+        `abra o arquivo e procure vírgula sobrando ou aspas faltando. Detalhe técnico: ${err.message}`);
+      return;
+    }
   }
+
   const manual = ler('manual.html');
-  if (manual === null) {
-    registrar('ALERTA', 'manual.html não encontrado.');
+  if (manual !== null) {
+    fontes.push('manual.html');
+    if (!manual.includes(`v${versao}`)) divergente = 'o manual cita outra';
+  }
+
+  if (divergente) {
+    registrar('ALERTA', `a versão não bate entre os arquivos: config diz ${versao}, ${divergente}.`,
+      'deixe todos com o mesmo número — a fonte é o campo "versaoBaseOS" do baseos.config.json.');
     return;
   }
-  if (!manual.includes(`v${versao}`)) {
-    registrar('ALERTA', `manual.html não cita a versão atual (v${versao}).`);
-    return;
-  }
-  ok(`versão ${versao} consistente em config, package.json e manual.html.`);
+  ok(`versão ${versao}${fontes.length ? ' — consistente com ' + fontes.join(' e ') : ''}.`);
 }
 
 // ---------- contexto por agente e higiene ----------
 
 function checarContextoDeAgentes() {
   for (const arq of ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md']) {
-    if (ler(arq) === null) registrar('ALERTA', `${arq} não encontrado — agente sem instruções nesse arquivo trabalha no escuro.`);
-    else ok(arq);
+    if (ler(arq) === null) {
+      registrar('ALERTA', `${arq} não está aqui — o agente que lê esse arquivo trabalha sem as instruções do BaseOS.`,
+        'recupere o arquivo do template com /atualizar-baseos.');
+    } else ok(arq);
   }
 }
 
@@ -197,16 +237,19 @@ function checarHigiene() {
   const claudeIgnore = ler('.claudeignore');
   const geminiIgnore = ler('.geminiignore');
   if (claudeIgnore === null || geminiIgnore === null) {
-    registrar('PENDENTE', 'falta .claudeignore ou .geminiignore.');
+    registrar('PENDENTE', 'falta o .claudeignore ou o .geminiignore.',
+      'os dois listam as pastas que a IA não precisa ler. Recupere pelo /atualizar-baseos.');
   } else if (claudeIgnore !== geminiIgnore) {
-    registrar('PENDENTE', '.claudeignore e .geminiignore divergem — um agente vai ler o que o outro ignora.');
+    registrar('PENDENTE', 'o .claudeignore e o .geminiignore estão diferentes.',
+      'um agente vai ler o que o outro ignora. Deixe os dois com o mesmo conteúdo.');
   } else {
     ok('.claudeignore e .geminiignore idênticos.');
   }
 
   const gitignore = ler('.gitignore') || '';
   if (!gitignore.includes('.baseos-backup/')) {
-    registrar('PENDENTE', '.gitignore não cobre .baseos-backup/ — o backup do /atualizar-baseos entra no commit.');
+    registrar('PENDENTE', 'as pastas de backup do BaseOS estão entrando no histórico.',
+      'acrescente a linha ".baseos-backup/" ao arquivo .gitignore.');
   } else {
     ok('.gitignore cobre os backups do BaseOS.');
   }
@@ -216,6 +259,7 @@ function checarHigiene() {
 
 console.log('\n======================================================');
 console.log('BaseOS — Verificação de integridade' + (estrito ? ' (modo estrito)' : ''));
+console.log(`Workspace: ${ROLE} · perfil: ${PROFILE}`);
 console.log('======================================================\n');
 
 console.log('1. Memória do cliente (_memoria/) e identidade:');
@@ -237,8 +281,12 @@ checarSkills();
 console.log('\n4. Índice de skills por arquivo de contexto:');
 checarIndice('AGENTS.md', /\.claude\/skills\/([a-z0-9-]+)\/SKILL\.md/g, 'ALERTA');
 checarIndice('CLAUDE.md', /`\/([a-z0-9-]+)`/g, 'ALERTA');
-checarIndice('README.md', /`\/([a-z0-9-]+)`/g, 'PENDENTE');
-checarIndice('manual.html', /<code>\/([a-z0-9-]+)<\/code>/g, 'PENDENTE');
+// README e manual são material do produto — o /instalar os remove do workspace
+// do cliente. Conferir a lista deles só faz sentido no template.
+if (ehTemplate) {
+  checarIndice('README.md', /`\/([a-z0-9-]+)`/g, 'PENDENTE');
+  checarIndice('manual.html', /<code>\/([a-z0-9-]+)<\/code>/g, 'PENDENTE');
+}
 
 console.log('\n5. Versão:');
 checarVersao();
@@ -246,22 +294,29 @@ checarVersao();
 console.log('\n6. Higiene do repositório:');
 checarHigiene();
 
-console.log('\n7. Projetos web em sites/:');
-const sitesDir = path.join(rootDir, 'sites');
-if (fs.existsSync(sitesDir)) {
-  const sites = fs.readdirSync(sitesDir).filter(f => fs.statSync(path.join(sitesDir, f)).isDirectory());
-  if (sites.length === 0) {
-    console.log('  [INFO] Nenhum site/LP criado ainda.');
+// sites/ é entrega de marketing. Num workspace de produto digital a pasta não
+// existe, e cobrar index.html nela seria alerta sobre algo que não se aplica.
+if (PROFILE === 'marketing') {
+  console.log('\n7. Projetos web em sites/:');
+  const sitesDir = path.join(rootDir, 'sites');
+  if (fs.existsSync(sitesDir)) {
+    const sites = fs.readdirSync(sitesDir).filter(f => fs.statSync(path.join(sitesDir, f)).isDirectory());
+    if (sites.length === 0) {
+      console.log('  [INFO] Nenhum site/LP criado ainda.');
+    } else {
+      sites.forEach(siteName => {
+        const sitePath = path.join(sitesDir, siteName);
+        const hasIndex = fs.existsSync(path.join(sitePath, 'index.html')) || fs.existsSync(path.join(sitePath, 'src/index.html'));
+        if (hasIndex) ok(`site '${siteName}' possui index.html.`);
+        else {
+          registrar('ALERTA', `o site '${siteName}' não tem página inicial.`,
+            `todo site precisa de um index.html em sites/${siteName}/ para o Cloudflare Pages publicar.`);
+        }
+      });
+    }
   } else {
-    sites.forEach(siteName => {
-      const sitePath = path.join(sitesDir, siteName);
-      const hasIndex = fs.existsSync(path.join(sitePath, 'index.html')) || fs.existsSync(path.join(sitePath, 'src/index.html'));
-      if (hasIndex) ok(`site '${siteName}' possui index.html.`);
-      else registrar('ALERTA', `site '${siteName}' não possui index.html.`);
-    });
+    console.log('  [INFO] Pasta sites/ não existe.');
   }
-} else {
-  console.log('  [INFO] Pasta sites/ não existe.');
 }
 
 console.log('\n======================================================');

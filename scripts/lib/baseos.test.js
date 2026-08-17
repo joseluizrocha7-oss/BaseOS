@@ -125,11 +125,15 @@ test('papel: valor desconhecido não passa', () => {
 
 test('papel e perfil: valores válidos são respeitados', () => {
   assert.equal(papel({ role: 'client' }), 'client');
-  assert.equal(perfil({ profile: 'software' }), 'software');
+  assert.equal(perfil({ profile: 'produto-digital' }), 'produto-digital');
 });
 
 test('perfil: workspace sem o campo é marketing', () => {
   assert.equal(perfil({}), 'marketing');
+});
+
+test('perfil: valor previsto no roadmap mas ainda sem implementação cai no padrão', () => {
+  assert.equal(perfil({ profile: 'consultoria' }), 'marketing');
 });
 
 test('lerConfig: pasta sem config devolve objeto vazio em vez de quebrar', () => {
