@@ -60,7 +60,11 @@ function hasRealContent(content) {
   });
 }
 
-function checkFile(relPath, label) {
+// nivelSeVazio permite marcar um arquivo cujo estado vazio é legítimo: o
+// _memoria/decisoes.md nasce em branco por decisão do /instalar e só cresce
+// quando o /reuniao registra a primeira decisão. Cobrá-lo faria uma instalação
+// correta falhar no --estrito.
+function checkFile(relPath, label, nivelSeVazio = 'PENDENTE') {
   const fullPath = path.join(rootDir, relPath);
   if (!fs.existsSync(fullPath)) {
     registrar('ALERTA', `${label} (${relPath}) não encontrado.`);
@@ -92,8 +96,10 @@ function checkFile(relPath, label) {
   }
   if (hasRealContent(content)) {
     ok(`${label} (${relPath})`);
+  } else if (nivelSeVazio === 'INFO') {
+    console.log(`  [INFO] ${label} (${relPath}) ainda sem registros — estado válido.`);
   } else {
-    registrar('PENDENTE', `${label} (${relPath}) ainda é só o template — nenhum campo preenchido.`);
+    registrar(nivelSeVazio, `${label} (${relPath}) ainda é só o template — nenhum campo preenchido.`);
   }
 }
 
@@ -243,7 +249,7 @@ checkFile('_memoria/empresa.md', 'Empresa & Negócio');
 checkFile('_memoria/mercado.md', 'Mercado & Concorrência');
 checkFile('_memoria/preferencias.md', 'Preferências & Tom de Voz');
 checkFile('_memoria/estrategia.md', 'Estratégia & Foco Atual');
-checkFile('_memoria/decisoes.md', 'Decisões Registradas');
+checkFile('_memoria/decisoes.md', 'Decisões Registradas', 'INFO');
 checkFile('_memoria/stack.md', 'Stack & Ferramentas');
 checkFile('identidade/design-guide.md', 'Guia Visual');
 
