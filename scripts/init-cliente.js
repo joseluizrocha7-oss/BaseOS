@@ -21,9 +21,20 @@ function askQuestion(query) {
   return new Promise(resolve => rl.question(query, resolve));
 }
 
+// Versão vem só do baseos.config.json — mesmo padrão do scripts/sincronizar.js.
+// Hardcodar aqui foi como o script passou duas versões inteiras anunciando v2.0.
+function versaoBaseOS() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(rootDir, 'baseos.config.json'), 'utf8')).versaoBaseOS || '';
+  } catch (err) {
+    return '';
+  }
+}
+
 async function main() {
+  const versao = versaoBaseOS();
   console.log('\n======================================================');
-  console.log('🚀  BaseOS v2.0 — Inicialização de Novo Cliente');
+  console.log(`🚀  BaseOS${versao ? ' v' + versao : ''} — Inicialização de Novo Cliente`);
   console.log('======================================================\n');
 
   const nomeCliente = await askQuestion('👉 Nome do Cliente / Projeto: ');

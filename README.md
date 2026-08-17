@@ -1,4 +1,4 @@
-# BaseOS v2.0 (White Label)
+# BaseOS — Sistema Operacional de IA (White Label)
 
 **O sistema operacional de IA para qualquer negócio e agência digital.**
 
