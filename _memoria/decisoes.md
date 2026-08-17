@@ -13,7 +13,7 @@
 
 ## Como registrar
 
-Uma entrada por decisão, mais recente no topo:
+> Uma entrada por decisão, mais recente no topo:
 
 ```
 ### YYYY-MM-DD — Título curto da decisão

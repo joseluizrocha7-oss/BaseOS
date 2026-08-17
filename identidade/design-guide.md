@@ -50,8 +50,8 @@
 
 - **Arquivo principal:**
 - **Versão para fundo escuro:**
-- **Onde entra:** último slide de carrossel, cabeçalho de proposta, rodapé de site
-- **Largura sugerida:** 120-200px
+- **Onde entra:** *(último slide de carrossel, cabeçalho de proposta, rodapé de site)*
+- **Largura sugerida:** *(120-200px)*
 
 ---
 

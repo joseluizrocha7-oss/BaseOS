@@ -12,10 +12,21 @@ Esta skill implementa a **regra de ouro de verificação pré-entrega**: a IA é
 ## 📋 Passos de Execução
 
 1. **Varredura de Integridade Automática:**
-   Executar o script de verificação no terminal:
+
+   Em workspace de cliente já instalado — memória vazia conta como falha:
+   ```bash
+   npm run verificar -- --estrito
+   ```
+
+   No template ainda não instalado, ou quando só interessa a integridade:
    ```bash
    npm run verificar
    ```
+
+   O script separa dois níveis: **ALERTA** é integridade quebrada (arquivo ausente, JSON
+   inválido, skill fora do índice, versão divergente) e sempre faz o comando sair com
+   código 1. **PENDENTE** é campo de memória ainda em branco — normal num template recém-copiado,
+   só vira falha com `--estrito`. Alerta não se contorna: corrigir antes de seguir.
 
 2. **Checagem de Entregas Recentes:**
    - **Sites / LPs (`sites/`):** Verificar se o HTML/CSS renderiza corretamente, não possui erros de sintaxe ou links quebrados, e atende ao padrão estético do `identidade/design-guide.md`.
