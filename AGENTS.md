@@ -10,6 +10,7 @@
 2. **Planejar Antes de Executar:** Em tarefas complexas, formule o plano de implementação e a especificação técnica antes de alterar código ou produzir mídias volumosas.
 3. **Memória Persistente:** Consulte sempre os arquivos de `_memoria/` e `identidade/` antes de gerar estratégias, conteúdos, códigos ou análises.
 4. **Foco em Qualidade ("Slow is Fast"):** Priorize precisão, estética premium (vanilla CSS, micro-animações, design limpo) e código robusto sobre entregas apressadas ou superficiais.
+5. **Edição Cirúrgica:** Altere o que foi pedido e nada mais. Encontrando de caminho um arquivo que ficaria melhor de outro jeito, aponte em vez de corrigir por conta própria — mudança adjacente que ninguém pediu é a que quebra o que já funcionava.
 
 ---
 

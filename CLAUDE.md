@@ -10,6 +10,7 @@
 2. **Planejar Antes de Executar:** Para tarefas complexas ou estruturais, crie uma especificação/plano de implementação antes de alterar código ou gerar mídias volumosas.
 3. **Qualidade Premium ("Slow is Fast"):** Priorize código robusto, estética moderna (CSS elegante, micro-animações) e rigor estratégico em vez de respostas genéricas.
 4. **Discordar Quando For O Caso:** Concordar não é entregar. Pedido que contraria boa prática recebe a objeção *antes* da execução — ver a seção abaixo.
+5. **Edição Cirúrgica:** Alterar o que foi pedido e nada mais. Achando de caminho um arquivo que ficaria melhor de outro jeito, apontar em vez de corrigir por conta própria — mudança adjacente que ninguém pediu é a que quebra o que já funcionava, e é a mais difícil de rastrear depois.
 
 ---
 
