@@ -14,18 +14,26 @@
  * do template ao lado, como .baseos-novo, para um humano comparar.
  *
  * Sincroniza: .claude/skills/, .claude/agents/, o núcleo listado em NUCLEO,
- *             o AGENTS.md (mesclado, nunca sobrescrito) e baseos.config.json.
+ *             o AGENTS.md (mesclado, nunca sobrescrito), a lista de skills dentro
+ *             dos marcadores do CLAUDE.md e baseos.config.json.
  * Preserva:   skills que só existem no cliente, arquivos extras dentro das skills
- *             padrão e as linhas de skill própria no índice do AGENTS.md.
+ *             padrão e as linhas de skill própria nos índices.
  * Nunca toca: _memoria/, identidade/, conteudo/, ads/, seo/, sites/, relatorios/,
- *             reunioes/, saidas/, dados/, tarefas.md, CLAUDE.md, e os scripts que
- *             não são do BaseOS.
+ *             reunioes/, saidas/, dados/, tarefas.md, o CLAUDE.md fora do bloco
+ *             marcado, e os scripts que não são do BaseOS.
  */
 
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { mesclarIndiceSkills, lerConfig, checarDirecaoSync, normalizarEOL, mesmoConteudo } = require('./lib/baseos');
+const {
+  mesclarIndiceSkills,
+  skillDaLinhaBarra,
+  lerConfig,
+  checarDirecaoSync,
+  normalizarEOL,
+  mesmoConteudo,
+} = require('./lib/baseos');
 
 // Arquivos do BaseOS que vivem fora de .claude/ e podem ser atualizados por
 // sobrescrita simples. scripts/ é declarado território do cliente no CLAUDE.md
@@ -184,7 +192,38 @@ function planoAgents() {
   };
 }
 
+// O CLAUDE.md é do cliente e continua fora do escopo — com uma exceção: o bloco
+// marcado, que é a lista de skills e existe exatamente para ser mantido por
+// máquina. Sem essa exceção, toda skill nova entregue pelo sync deixava o
+// /verificar do cliente acusando "skill instalada que não aparece na lista" e
+// saindo com código 1 — ou seja, entregar melhoria quebrava o cliente.
+// Fora dos marcadores nada é tocado, então regra própria que ele tenha escrito
+// no arquivo continua onde está.
+function planoClaude() {
+  const origem = path.join(template, 'CLAUDE.md');
+  const destino = path.join(alvo, 'CLAUDE.md');
+  if (!fs.existsSync(origem) || !fs.existsSync(destino)) return { acao: 'nada' };
+
+  const merge = mesclarIndiceSkills(
+    fs.readFileSync(origem, 'utf8'),
+    fs.readFileSync(destino, 'utf8'),
+    arquivos(path.join(template, '.claude/skills')).map(f => f.split('/')[0]),
+    { chave: skillDaLinhaBarra, prosa: 'cliente' }
+  );
+  if (merge === null) return { acao: 'manual' };
+
+  const atual = fs.readFileSync(destino, 'utf8');
+  if (normalizarEOL(merge.conteudo) === normalizarEOL(atual)) return { acao: 'nada' };
+
+  return {
+    acao: 'mesclar',
+    conteudo: merge.conteudo,
+    preservadas: [...new Set(merge.preservadas)],
+  };
+}
+
 const planoDoAgents = planoAgents();
+const planoDoClaude = planoClaude();
 
 let versaoTemplate = '';
 try {
@@ -242,14 +281,23 @@ if (planoDoAgents.acao === 'nada') {
   console.log('    preservadas: ' + (planoDoAgents.preservadas.join(', ') || 'nenhuma skill própria'));
 }
 
+console.log('\nCLAUDE.md');
+if (planoDoClaude.acao === 'nada') {
+  console.log('  = lista de skills já está em dia');
+} else if (planoDoClaude.acao === 'manual') {
+  console.log('  ! sem o bloco <!-- BASEOS:SKILLS:INICIO/FIM --> — intocado');
+} else {
+  console.log('  ~ atualizar só a lista de skills (o resto do arquivo é do cliente)');
+}
+
 console.log('\nConfig');
 console.log(configExiste
   ? '  = baseos.config.json existe — conteúdo mantido' + (aplicar && versaoTemplate ? ', versaoBaseOS vira ' + versaoTemplate : '')
   : '  + criar baseos.config.json a partir do template');
 
 console.log('\nFora do escopo (nunca tocados): _memoria/, identidade/, conteudo/, ads/, seo/,');
-console.log('sites/, relatorios/, reunioes/, saidas/, dados/, tarefas.md, CLAUDE.md,');
-console.log('.claude/settings.json e os scripts que não são do BaseOS.');
+console.log('sites/, relatorios/, reunioes/, saidas/, dados/, tarefas.md, o CLAUDE.md fora');
+console.log('da lista de skills, .claude/settings.json e os scripts que não são do BaseOS.');
 
 const editados = [
   ...updSkills.map((s) => 'skill ' + s),
@@ -316,6 +364,7 @@ function guardar(rel) {
 
 nucleo.forEach(a => guardar(a.rel));
 if (['mesclar', 'criar'].includes(planoDoAgents.acao)) guardar('AGENTS.md');
+if (planoDoClaude.acao === 'mesclar') guardar('CLAUDE.md');
 guardar('baseos.config.json');
 console.log('\nBackup criado: ' + backup);
 
@@ -356,6 +405,13 @@ if (planoDoAgents.acao === 'criar') {
   if (planoDoAgents.preservadas.length && !(planoDoAgents.prosaDivergente && !sobrescrever)) {
     console.log('AGENTS.md mesclado — skills próprias mantidas: ' + planoDoAgents.preservadas.join(', '));
   }
+}
+
+if (planoDoClaude.acao === 'mesclar') {
+  // Sem terceiro argumento "editado": aqui só o miolo marcado muda, e o texto
+  // do cliente sai intacto por construção — não há edição dele a preservar.
+  escrever(path.join(alvo, 'CLAUDE.md'), planoDoClaude.conteudo, false);
+  console.log('CLAUDE.md: lista de skills atualizada — o resto do arquivo ficou como estava.');
 }
 
 if (!configExiste) {

@@ -11,6 +11,7 @@ const {
   preencherCampo,
   extrairBloco,
   skillDaLinha,
+  skillDaLinhaBarra,
   mesclarIndiceSkills,
   checarDirecaoSync,
   normalizarEOL,
@@ -275,4 +276,74 @@ test('eol: normalizarEOL não mexe em \r solto nem em texto já em LF', () => {
   assert.equal(normalizarEOL('a\r\nb'), 'a\nb');
   assert.equal(normalizarEOL('a\nb'), 'a\nb');
   assert.equal(normalizarEOL('a\rb'), 'a\rb');
+});
+
+// --- índice do CLAUDE.md (chave por comando, prosa do cliente) ----------------
+
+// No CLAUDE.md a linha não cita o SKILL.md, e a prosa é do cliente: ele pode ter
+// escrito regras próprias no arquivo e não pode perdê-las num sync.
+function claudeMd(prosa, skills) {
+  return [
+    '# ' + prosa,
+    '<!-- BASEOS:SKILLS:INICIO -->',
+    ...skills.map(s => '- `/' + s + '` — descricao de ' + s),
+    '<!-- BASEOS:SKILLS:FIM -->',
+    'rodape ' + prosa,
+  ].join('\n');
+}
+
+const OPC = { chave: skillDaLinhaBarra, prosa: 'cliente' };
+
+test('claude: skill nova do template entra na lista do cliente', () => {
+  const r = mesclarIndiceSkills(
+    claudeMd('template', ['abrir', 'promocao']),
+    claudeMd('cliente', ['abrir']),
+    ['abrir', 'promocao'],
+    OPC
+  );
+  assert.match(r.conteudo, /- `\/promocao`/);
+});
+
+test('claude: skill própria do cliente sobrevive', () => {
+  const r = mesclarIndiceSkills(
+    claudeMd('template', ['abrir']),
+    claudeMd('cliente', ['abrir', 'fiado']),
+    ['abrir'],
+    OPC
+  );
+  assert.match(r.conteudo, /- `\/fiado`/);
+  assert.deepEqual(r.preservadas, ['fiado']);
+});
+
+test('claude: a prosa do cliente fora do bloco não é substituída pela do template', () => {
+  const r = mesclarIndiceSkills(
+    claudeMd('template', ['abrir']),
+    claudeMd('cliente', ['abrir', 'fiado']),
+    ['abrir'],
+    OPC
+  );
+  assert.match(r.conteudo, /^# cliente/);
+  assert.match(r.conteudo, /rodape cliente$/);
+  assert.doesNotMatch(r.conteudo, /template/);
+});
+
+// O AGENTS.md é documento do produto e continua com a prosa do template — se o
+// padrão mudasse junto, o sync passaria a congelar o texto do produto no cliente.
+test('claude: o padrão (AGENTS.md) não mudou — prosa continua vindo do template', () => {
+  const r = mesclarIndiceSkills(
+    agents('template', ['abrir']),
+    agents('cliente', ['abrir']),
+    ['abrir']
+  );
+  assert.match(r.conteudo, /template/);
+});
+
+test('claude: bloco inserido acompanha o fim de linha do arquivo do cliente', () => {
+  const r = mesclarIndiceSkills(
+    claudeMd('template', ['abrir', 'promocao']),
+    claudeMd('cliente', ['abrir']).replace(/\n/g, '\r\n'),
+    ['abrir', 'promocao'],
+    OPC
+  );
+  assert.doesNotMatch(r.conteudo, /[^\r]\n/);
 });

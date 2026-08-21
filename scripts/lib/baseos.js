@@ -112,7 +112,28 @@ function skillDaLinha(linha) {
  *
  * Devolve null quando não dá pra mesclar com segurança (algum lado sem marcador).
  */
-function mesclarIndiceSkills(templateMd, clienteMd, skillsDoTemplate) {
+/**
+ * Mescla o índice de skills de um documento de contexto.
+ *
+ * `opcoes.chave` diz como reconhecer a skill numa linha: no AGENTS.md a chave é
+ * o caminho do SKILL.md; no CLAUDE.md e no README a linha não cita arquivo
+ * nenhum, e a chave é o próprio comando entre crases.
+ *
+ * `opcoes.prosa` diz de quem é o texto fora do bloco. No AGENTS.md vem do
+ * template, que é documento do produto. No CLAUDE.md vem do cliente, que pode
+ * ter escrito regras próprias ali e não pode perdê-las — nesse caso só o miolo
+ * marcado muda, que é exatamente para isso que os marcadores existem.
+ */
+// No CLAUDE.md e no README a linha do índice não cita o caminho do arquivo —
+// ela é do tipo "- `/carrossel` — Criação de carrossel". A chave ali é o
+// próprio comando, não o SKILL.md.
+function skillDaLinhaBarra(linha) {
+  const m = linha.match(/`\/([a-z0-9-]+)`/);
+  return m ? m[1] : null;
+}
+
+function mesclarIndiceSkills(templateMd, clienteMd, skillsDoTemplate, opcoes = {}) {
+  const chave = opcoes.chave || skillDaLinha;
   const blocoTemplate = extrairBloco(templateMd);
   const blocoCliente = extrairBloco(clienteMd);
   if (blocoTemplate === null || blocoCliente === null) return null;
@@ -121,7 +142,7 @@ function mesclarIndiceSkills(templateMd, clienteMd, skillsDoTemplate) {
   const proprias = blocoCliente
     .split('\n')
     .filter(linha => {
-      const skill = skillDaLinha(linha);
+      const skill = chave(linha);
       return skill !== null && !doTemplate.has(skill);
     });
 
@@ -132,19 +153,27 @@ function mesclarIndiceSkills(templateMd, clienteMd, skillsDoTemplate) {
     // fora da tabela e virarem texto solto.
     let ultima = -1;
     linhas.forEach((linha, i) => {
-      if (skillDaLinha(linha) !== null) ultima = i;
+      if (chave(linha) !== null) ultima = i;
     });
     if (ultima === -1) return null;
     linhas.splice(ultima + 1, 0, ...proprias);
     blocoFinal = linhas.join('\n');
   }
 
+  const base = opcoes.prosa === 'cliente' ? clienteMd : templateMd;
+  // O bloco vem de um arquivo e a base pode ser outro, com fim de linha
+  // diferente — o ZIP entrega CRLF e a cópia de trabalho costuma estar em LF.
+  // Enfiar um no outro sem ajustar deixa o arquivo do cliente misturado.
+  const blocoNaBase = base.includes('\r\n')
+    ? blocoFinal.replace(/\r?\n/g, '\r\n')
+    : normalizarEOL(blocoFinal);
+
   return {
-    conteudo: templateMd.replace(
+    conteudo: base.replace(
       /(<!--\s*BASEOS:SKILLS:INICIO\s*-->)[\s\S]*?(<!--\s*BASEOS:SKILLS:FIM\s*-->)/,
-      (_m, abre, fecha) => `${abre}${blocoFinal}${fecha}`
+      (_m, abre, fecha) => `${abre}${blocoNaBase}${fecha}`
     ),
-    preservadas: proprias.map(skillDaLinha),
+    preservadas: proprias.map(chave),
   };
 }
 
@@ -217,6 +246,7 @@ module.exports = {
   PAPEIS,
   PERFIS,
   skillDaLinha,
+  skillDaLinhaBarra,
   mesclarIndiceSkills,
   lerConfig,
   papel,
