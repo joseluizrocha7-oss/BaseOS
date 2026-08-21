@@ -169,7 +169,87 @@ se a marca aparece e em que contexto. Anotar em `seo/08-geo-otimizacao-ia.md`.
 
 ---
 
-## 7. Rastreamento para tráfego pago
+## 7. Negócio local (perfil no Google e pacote local)
+
+Vale para quem atende por endereço físico ou por área de cobertura. Os pesos abaixo são a
+distribuição observada por estudos de 2026 — servem para priorizar esforço, não como promessa.
+
+> **O que não dá para otimizar:** proximidade entre quem busca e o negócio responde por
+> ~55% da variação de ranking no pacote local (Search Atlas). Nenhum ajuste compensa
+> distância — por isso a disputa real está nos ~45% restantes.
+
+### Perfil no Google (~25% do que dá para influenciar)
+
+- **Categoria primária é o fator isolado mais forte** — e categoria errada é o pior fator
+  negativo do pacote local (Whitespark 2026). Conferir antes de qualquer outra coisa
+- 4 categorias secundárias é o número que rende mais (BrightLocal)
+- Descrição usando os 750 caracteres; horário sempre atualizado (negócio aberto na hora da
+  busca ranqueia melhor)
+- Fotos aumentam pedidos de rota em ~45% (Agency Jet)
+- **Não apontar o link do perfil para a página mais forte do site** — suprime o ranking
+  orgânico dela (Sterling Sky)
+- Publicações não ranqueiam direto, mas alimentam justificativas que aparecem no resultado
+
+### Avaliações (~20%)
+
+Velocidade pesa mais que total acumulado.
+
+- **Regra dos 18 dias:** três semanas sem avaliação nova e o ranking cai (Sterling Sky)
+- 10 avaliações é o limiar onde o efeito começa a aparecer
+- 31% dos consumidores só consideram 4,5+; 68% só consideram 4+ (BrightLocal 2026)
+- 74% só dão peso ao que foi escrito nos últimos 3 meses
+- 88% usariam um negócio que responde às avaliações → ver `/responder-avaliacoes`
+- **Nunca pré-triar satisfação** antes de mandar para o Google ("só peça avaliação a quem
+  gostou"). É proibido pela política de engajamento falso do Google e multado pela FTC
+
+### Site (~20%)
+
+- **Página dedicada por serviço é o fator nº 1 do orgânico local** (Whitespark 2026)
+- Cidade e serviço no `<title>` e no `<h1>`
+- NAP — nome, endereço, telefone — visível no HTML, não só em imagem
+- Botão de ligar (`tel:`) e formulário acima da dobra
+- **Teste da troca:** se dá para trocar o nome da cidade e o texto continuar fazendo sentido,
+  é página-fantasma e o Google penaliza. Página de cidade precisa de foto local, depoimento
+  da região e dúvidas específicas dali — mínimo de 60-70% de conteúdo único
+- Multi-unidade: uma URL rastreável por unidade, em subpasta (`/unidades/<cidade>/`)
+
+### NAP e citações (~15%)
+
+- Nome, endereço e telefone precisam bater **exatamente** entre o HTML, o JSON-LD e o perfil
+  do Google. Divergência entre as três fontes é o erro mais comum
+- Diretórios de primeira linha: Google, Yelp, Facebook, e os do nicho
+- **Bing Places alimenta ChatGPT, Copilot e Alexa** — reivindicar mesmo sem tráfego do Bing
+- Apple Maps também merece cadastro próprio
+
+### Dados estruturados locais (~10%)
+
+Não é fator de ranking (confirmado pelo Google), mas gera resultado rico e é como a IA lê o
+negócio.
+
+- Usar o **subtipo certo**, não `LocalBusiness` genérico: `Restaurant`, `LegalService`,
+  `MedicalClinic`, `Dentist`, `AutoDealer`, `HomeAndConstructionBusiness`
+- `geo` com no mínimo 5 casas decimais
+- `openingHoursSpecification`, `telephone`, `url`, `priceRange`, `image`, `aggregateRating`
+- Quem atende por região usa `areaServed` com as cidades nomeadas, sem `streetAddress`
+- Multi-unidade: cada página com `@id` próprio, ligada à matriz por `branchOf`
+
+### Autoridade local (~10%)
+
+- Aparecer em lista de "melhores de" é o **fator nº 1 de citação em IA** (Whitespark 2026)
+- **Menção de marca correlaciona 3x mais com visibilidade em IA do que backlink**
+  (Ahrefs: 0,664 contra 0,218) — vale mais ser citado que ser linkado
+- Associação comercial, imprensa local, patrocínio de evento e parceria de bairro
+- Referência de volume: 5 a 10 links locais de qualidade por mês para negócio pequeno
+
+### Por que isso mudou de importância
+
+45% das pessoas já usam IA para recomendação local, contra 6% pouco tempo atrás
+(BrightLocal 2026). E a conversão de quem chega por indicação do ChatGPT é de 15,9%, contra
+1,76% do orgânico do Google (Seer Interactive) — volume muito menor, intenção muito maior.
+
+---
+
+## 8. Rastreamento para tráfego pago
 
 Campanha sem conversão configurada não otimiza — o algoritmo precisa do sinal de retorno.
 
@@ -206,7 +286,7 @@ Campanha sem conversão configurada não otimiza — o algoritmo precisa do sina
 
 ---
 
-## 8. Checklist rápido de publicação
+## 9. Checklist rápido de publicação
 
 Antes de qualquer página ir ao ar:
 

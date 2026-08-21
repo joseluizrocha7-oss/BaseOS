@@ -58,14 +58,33 @@ padrão do setor.
 
 ## Etapa 3 · Perfil no Google
 
-Buscar o nome do negócio e verificar como o perfil se apresenta hoje. Documentar o que precisa
-ser preenchido ou corrigido: dados cadastrais, descrição aproveitando os 750 caracteres,
-atributos, fotos, publicações e a rotina de avaliações.
+Buscar o nome do negócio e verificar como o perfil se apresenta hoje. Auditar contra a seção
+"7. Negócio local" de `templates/referencias/seo-tecnico.md`, que traz os fatores com peso e os
+limiares — aqui fica a ordem de trabalho, lá ficam os números.
+
+Começar sempre pela **categoria primária**: é o fator isolado mais forte do pacote local, e
+categoria errada é o pior fator negativo que existe. Erro de categoria invalida qualquer outro
+ajuste feito depois.
+
+Na sequência, por ordem de impacto:
+
+1. **Categorias e cadastro** — primária correta, até 4 secundárias, descrição usando os 750
+   caracteres, horário atualizado, atributos do nicho
+2. **Avaliações** — volume, nota e principalmente *velocidade*: três semanas sem avaliação nova
+   já derruba posição. Definir a rotina de pedido, não só o número-alvo
+3. **NAP** — conferir se nome, endereço e telefone batem exatamente entre o perfil, o HTML do
+   site e o JSON-LD. Divergência entre as três fontes é o achado mais comum da auditoria
+4. **Fotos e publicações** — o que existe, o que falta, com que frequência
+5. **Diretórios** — os do nicho, mais o Bing Places, que alimenta ChatGPT, Copilot e Alexa
+
+Dois achados entram como alerta sempre que aparecerem, porque custam caro e passam despercebidos:
+
+- **Link do perfil apontando para a página mais forte do site** — suprime o ranking orgânico dela
+- **Pré-triagem de avaliação** ("pedir só pra quem gostou") — proibido pela política do Google e
+  passível de multa
 
 Resposta a avaliação é assunto da skill `/responder-avaliacoes` — apontar para ela em vez de
 duplicar orientação aqui.
-
-Incluir também os diretórios que fazem sentido no nicho.
 
 → `seo/03-google-meu-negocio.md`
 

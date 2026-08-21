@@ -8,6 +8,27 @@
 
 ## Decisões tomadas
 
+### 2026-08-21 — Ecossistema de skills (skills.sh / npx skills): consultar, não instalar
+- **Decisão:** não adotar o `npx skills` como dependência do BaseOS. Usar o `skills find` /
+  `skills use` como **pesquisa**, para comparar com as skills próprias e absorver o que for
+  melhor, escrito em português e ligado ao `_memoria/`.
+- **Motivo:** três coisas. (1) Skill não é biblioteca — é instrução que o agente segue com acesso
+  à pasta inteira do cliente, então instalar de terceiro sem ler é diferente de `npm install`.
+  (2) Nos domínios de marketing quem publica são pessoas físicas, validadas por número de
+  instalação; nos de desenvolvimento quem publica são os donos da tecnologia (Firebase, Google,
+  Sentry). (3) Instalar skill por fora quebra a checagem de índice do `verificar` — testado:
+  dois ALERTAs e código 1, porque a skill nova não está no `AGENTS.md` nem no `CLAUDE.md`.
+- **O que já rendeu:** a seção "7. Negócio local" de `templates/referencias/seo-tecnico.md` saiu
+  da comparação com `agricidaniel/claude-seo@seo-local` (MIT). A skill `copywriting` foi
+  descartada — a nossa ganha porque lê `preferencias.md` em vez de entrevistar a cada uso.
+- **Reconsiderar quando:** o pack de desenvolvimento existir. Aí o catálogo passa a bater
+  (arquitetura, segurança, backend, deploy) e quem publica são os donos das tecnologias. Nesse
+  momento, resolver antes o registro automático no índice.
+- **Também vale saber:** se existe skill de SEO local decente e gratuita num diretório público,
+  as 22 skills não são o diferencial do BaseOS — o `_memoria/` é. Isso enfraquece "compre pelas
+  skills" como argumento de venda e fortalece "compre pela memória", que é o verdadeiro.
+- **Status:** ativa
+
 ### 2026-08-17 — GitHub é opcional; o histórico local é o padrão
 - **Decisão:** `npm run init:cliente` cria o repositório local e o primeiro commit sozinho.
   `/salvar` grava localmente e só oferece a nuvem uma vez; recusada, não reaparece.
