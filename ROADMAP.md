@@ -130,10 +130,14 @@ Depende de `scripts/` estar visível para o agente (feito) e, para vídeo, do `y
 - **`core.hooksPath` não viaja em `git clone`.** Vive no `.git/config` local. Hoje isso pesa menos:
   a distribuição é por ZIP e o `init-cliente.js` configura no `git init`. Ainda vale para quem
   clonar o template.
-- **`.claudeignore` pode ser no-op.** O Claude Code respeita `.gitignore` e `permissions.deny` do
-  `.claude/settings.json`, e não documenta `.claudeignore`. Decidir com um teste: em sessão nova,
-  pedir "leia `conteudo/` e me diga quantos arquivos tem" — lendo sem prompt de permissão, o arquivo
-  é decorativo e pode sair. Enquanto isso ele fica sincronizado com o `.geminiignore`.
+- **`.claudeignore` é decorativo — confirmado por teste (2026-08-21).** O teste previsto aqui foi
+  executado: criado um arquivo dentro de `conteudo/` (pasta listada no `.claudeignore`) e lido pelo
+  agente **sem bloqueio e sem prompt de permissão**. Ou seja, o Claude Code não honra esse arquivo
+  nesta versão — quem confia nele para manter dado de cliente fora do contexto está confiando em
+  nada. O `.geminiignore` continua real: o Gemini CLI documenta e respeita o dele.
+  **Ainda não removido, e a remoção não é de uma linha:** a checagem 6 do `verificar.js` exige que os
+  dois arquivos sejam idênticos, então apagar um quebra o verificador. O que de fato protege leitura
+  hoje é o `deny` do `.claude/settings.json` (`.env`, `*secret*`, `*credentials*`).
 
 ### Próximas frentes acordadas
 
