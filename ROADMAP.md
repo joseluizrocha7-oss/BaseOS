@@ -8,6 +8,28 @@
 
 ## Decisões tomadas
 
+### 2026-08-21 — Dois furos do sync que só apareceram entregando o pack novo
+- **O que aconteceu:** testando um cliente criado *antes* de hoje recebendo o pack de
+  produto digital, o sync entregou as 3 skills e os 2 agentes novos — e mesmo assim deixou
+  o cliente com `verificar` em código 1.
+- **Furo 1 — prosa divergente segurava o índice junto.** O `AGENTS.md` é mesclado com a
+  prosa do template. Prosa diferente da do cliente segurava o arquivo inteiro no
+  `.baseos-novo`, e o índice ia junto: skill instalada e fora da lista, que é exatamente o
+  que faz o `/verificar` do cliente falhar. É o mesmo defeito que o `CLAUDE.md` tinha hoje
+  de manhã, do outro lado. Agora a prosa continua segura para conferência humana, mas o
+  índice é aplicado assim mesmo — só o miolo entre os marcadores, prosa do cliente intacta.
+- **Furo 2 — o sync copia arquivo, não estrutura.** Pasta vazia viaja no git como
+  `.gitkeep`, mas o sync percorre lista de arquivos; cliente instalado antes de `specs/`
+  existir nunca a receberia, e as skills novas gravariam em pasta inexistente. Agora as
+  pastas padrão que faltam são criadas — e pasta com conteúdo nunca é tocada.
+- **Verificado ponta a ponta:** cliente de antes (22 skills, 2 agentes, 0 pastas) com skill
+  própria e regra própria escrita na prosa → recebe 25 skills, 4 agentes e 3 pastas, mantém
+  a `/fiado` nos dois índices, mantém a regra dele, e sai com `verificar` em 0.
+- **Lição que vale registrar:** os dois só apareceram porque o teste foi feito a partir de
+  um commit **antigo**, não do HEAD. Sync testado contra o próprio HEAD não testa nada —
+  os dois lados já estão iguais.
+- **Status:** ativa
+
 ### 2026-08-21 — vibe-coding-toolkit: absorvido o que era relevante, o resto tem motivo
 - **Decisão:** absorver o padrão de execução paralela e o painel de revisão, escritos em
   português e ligados ao `_memoria/`. Não instalar nada do toolkit — ele é repositório de

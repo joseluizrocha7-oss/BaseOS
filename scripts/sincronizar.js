@@ -41,6 +41,12 @@ const {
 // por nome. O AGENTS.md fica de fora: ele é mesclado, não sobrescrito.
 // O .claude/settings.json também: o cliente pode ter liberado permissões
 // próprias, e sobrescrever apagaria a decisão dele sem aviso.
+// Pastas padrão do workspace. No git elas viajam como .gitkeep, mas o sync copia
+// arquivo e não estrutura — e cliente instalado antes de uma pasta existir nunca
+// a receberia. Sem specs/ e adrs/, as skills novas gravariam em pasta inexistente.
+// Só cria o que falta; pasta com conteúdo nunca é tocada.
+const PASTAS = ['specs', 'adrs', 'releases'];
+
 const NUCLEO = [
   'GEMINI.md',
   '.claudeignore',
@@ -184,11 +190,30 @@ function planoAgents() {
   const prosaDivergente =
     normalizarEOL(semIndice(atual)) !== normalizarEOL(semIndice(fs.readFileSync(origem, 'utf8')));
 
+  // Prosa divergente segurava o arquivo inteiro — e junto ia o índice, deixando o
+  // cliente com skill instalada e fora da lista, que é exatamente o que faz o
+  // /verificar dele sair com código 1. Entregar melhoria não pode quebrar o cliente.
+  // Então a prosa continua segura para conferência humana, mas o índice vai assim
+  // mesmo: só o miolo entre os marcadores, com a prosa do cliente intacta.
+  const soIndice = prosaDivergente
+    ? mesclarIndiceSkills(
+        fs.readFileSync(origem, 'utf8'),
+        atual,
+        arquivos(path.join(template, '.claude/skills')).map(f => f.split('/')[0]),
+        { prosa: 'cliente' }
+      )
+    : null;
+
   return {
     acao: 'mesclar',
     conteudo: merge.conteudo,
     preservadas: [...new Set(merge.preservadas)],
     prosaDivergente,
+    // Aplicado no lugar do merge completo quando a prosa diverge e não há
+    // --sobrescrever-editados. null quando não é o caso.
+    conteudoSoIndice: soIndice && normalizarEOL(soIndice.conteudo) !== normalizarEOL(atual)
+      ? soIndice.conteudo
+      : null,
   };
 }
 
@@ -398,12 +423,28 @@ for (const { rel, estado } of nucleo) {
   escrever(path.join(alvo, rel), fs.readFileSync(path.join(template, rel)), estado === 'alterado');
 }
 
+const pastasCriadas = PASTAS.filter(p => !fs.existsSync(path.join(alvo, p)));
+for (const p of pastasCriadas) {
+  fs.mkdirSync(path.join(alvo, p), { recursive: true });
+  fs.writeFileSync(path.join(alvo, p, '.gitkeep'), '');
+}
+if (pastasCriadas.length) {
+  console.log('Pastas criadas: ' + pastasCriadas.join(', ') + '.');
+}
+
 if (planoDoAgents.acao === 'criar') {
   escrever(path.join(alvo, 'AGENTS.md'), fs.readFileSync(path.join(template, 'AGENTS.md')), false);
 } else if (planoDoAgents.acao === 'mesclar') {
   escrever(path.join(alvo, 'AGENTS.md'), planoDoAgents.conteudo, planoDoAgents.prosaDivergente);
   if (planoDoAgents.preservadas.length && !(planoDoAgents.prosaDivergente && !sobrescrever)) {
     console.log('AGENTS.md mesclado — skills próprias mantidas: ' + planoDoAgents.preservadas.join(', '));
+  }
+  // A prosa ficou no .baseos-novo para conferência, mas o índice não pode ficar
+  // velho: skill instalada fora da lista faz o /verificar do cliente sair com 1.
+  if (planoDoAgents.prosaDivergente && !sobrescrever && planoDoAgents.conteudoSoIndice) {
+    fs.writeFileSync(path.join(alvo, 'AGENTS.md'), planoDoAgents.conteudoSoIndice);
+    console.log('AGENTS.md: lista de skills atualizada mesmo assim — o texto novo do');
+    console.log('  template ficou ao lado, em AGENTS.md.baseos-novo, para você comparar.');
   }
 }
 
