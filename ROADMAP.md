@@ -8,6 +8,50 @@
 
 ## Decisões tomadas
 
+### 2026-08-21 — RTK e Graphify: instalados na máquina, barrados no produto
+- **Decisão:** instalar os dois no ambiente de desenvolvimento, com as instruções em
+  `~/.claude/CLAUDE.md` (nível de máquina) em vez dos arquivos de contexto do repositório.
+  Nenhum dos dois entra no ZIP. `caveman` e `ponytail` ficaram de fora.
+- **Por que o cuidado com onde as instruções moram:** os instaladores dos dois escrevem por
+  padrão **dentro dos arquivos do produto**. O `rtk init` acrescentou 143 linhas ao `CLAUDE.md`;
+  o `graphify install --platform gemini` acrescentou um bloco ao `GEMINI.md` e criou `.gemini/`
+  na raiz. Os dois arquivos viajam no ZIP — o cliente receberia instrução para prefixar comandos
+  com um binário que ele não tem. Revertido nos dois casos; `.rtk/`, `graphify-out/` e `.gemini/`
+  foram para o `.gitignore`.
+- **RTK — o que foi medido aqui, não o que o fabricante anuncia:** o ganho depende inteiramente
+  de usar o subcomando certo. Prefixar tudo com `rtk`, que é a "regra de ouro" da documentação,
+  dá **0%** nos comandos que mais pesam nesta stack.
+
+  | caso | economia medida |
+  |---|---|
+  | `rtk err <cmd>` | 99% |
+  | `rtk test <cmd>` (suíte `node --test`) | 97% |
+  | `rtk git status` | 88% |
+  | `rtk diff` | 83% |
+  | `rtk ls` | 78% |
+  | `rtk read` de `.js`, `rtk grep`, `cat`, `git log --oneline` | 0% |
+  | `rtk tree` | quebrado no Windows: devolve vazio |
+
+- **Graphify — entrou contra a recomendação, e o motivo fica registrado:** medido na mesma
+  pergunta real ("quem usa `mesmoConteudo`"), `graphify explain` gastou 606 bytes contra 787 do
+  `grep -rn` — 23% melhor que o que já se fazia, não as 49x anunciadas. O número grande do
+  fabricante compara com **ler os arquivos inteiros** (29.218 bytes), que não é o caminho que se
+  usa aqui. O grafo custa 1,2 MB em disco, é construído offline (`graphify update .`, 537 nós,
+  sem LLM e sem API key) e a skill só carrega quando disparada — então o custo corrente é
+  próximo de zero. Foi decisão do dono do produto depois da medição apresentada; reavaliar
+  quando houver cliente com aplicação grande, que é onde o grafo passa a ganhar do grep.
+- **Custo fixo por sessão:** as instruções globais custavam ~1.580 tokens em toda conversa.
+  O catálogo original do rtk trazia cargo, dotnet, prisma, tsc, next, docker e kubectl — stacks
+  que não existem aqui. Enxugado para o que foi medido: **~730 tokens**. Numa sessão pesada de
+  Bash o rtk paga isso muitas vezes; numa sessão só de conteúdo, é prejuízo de ~730.
+- **Telemetria:** rtk desligada e conferida (`consent: never asked, enabled: no`); graphify não
+  tem. Atenção viva: o graphify manda **docs, PDFs e imagens** para extração semântica quando se
+  usa o caminho com LLM. Usar sempre `graphify update .`, que é AST puro e offline.
+- **Pendente:** `rtk init -g`, que instala o hook de reescrita automática de comandos, foi
+  bloqueado por alterar configuração global do Claude Code. Sem ele o rtk funciona, mas por
+  disciplina de uso e não automaticamente.
+- **Status:** ativa
+
 ### 2026-08-21 — O sync passa a manter a lista de skills do CLAUDE.md
 - **Decisão:** o `CLAUDE.md` sai de "nunca tocado" para "tocado só entre os marcadores
   `<!-- BASEOS:SKILLS:INICIO/FIM -->`". Fora do bloco, nada muda.

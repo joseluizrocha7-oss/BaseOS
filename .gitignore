@@ -50,3 +50,14 @@ dados/*
 
 # ZIP de distribuição gerado pelo npm run empacotar
 dist/
+
+# RTK — ferramenta da maquina de desenvolvimento, nao do produto.
+# O cliente nao tem o binario instalado.
+.rtk/
+
+# Graphify — grafo local do codigo, ferramenta de desenvolvimento.
+graphify-out/
+
+# Configs de agente geradas por ferramenta de desenvolvimento (graphify/rtk).
+# Nao sao do produto e nao podem viajar no ZIP.
+.gemini/
