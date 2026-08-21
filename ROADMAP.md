@@ -8,6 +8,28 @@
 
 ## Decisões tomadas
 
+### 2026-08-21 — Semgrep: instalado na máquina de desenvolvimento, fora do produto
+- **Decisão:** não adicionar a skill `semgrep/skills` ao BaseOS. O Semgrep fica instalado na
+  máquina de quem desenvolve o produto, com telemetria desligada, e não entra nos pré-requisitos
+  nem no workspace de cliente.
+- **Motivo:** rodado no template antes de decidir — **104 regras, 66 arquivos, zero achados**.
+  Os ~1.400 linhas de JS não fazem chamada de rede, não recebem entrada além do stdin, não montam
+  SQL e não usam `eval`. Num workspace de cliente de marketing o código é esse mais landing page
+  estática, ou seja, superfície quase nula. Em troca, adicionaria Python e `pip` aos
+  pré-requisitos de um produto que acabou de tirar o GitHub do caminho crítico do leigo.
+- **Telemetria — importante:** o padrão do Semgrep é `auto`, que **envia métricas de uso sempre
+  que o `--config` puxa regras do registro deles**. O comando `semgrep --config auto`, que é o
+  divulgado por aí, se recusa a rodar com métricas desligadas. Está configurado
+  `SEMGREP_SEND_METRICS=off` como variável de ambiente do usuário, então o modo que exigiria
+  envio falha com erro em vez de mandar em silêncio. Para escanear, usar conjunto específico:
+  `semgrep --config p/javascript .`
+- **Alternativa em uso:** o `/security-review` do Claude Code cobre o mesmo terreno para este
+  tamanho de código sem instalar nada, sem Python e sem telemetria.
+- **Reconsiderar quando:** o pack de desenvolvimento existir e houver cliente com aplicação real
+  em Node ou Python — aí a superfície justifica, e o publicador é a própria Semgrep, que é a
+  categoria confiável do ecossistema.
+- **Status:** ativa
+
 ### 2026-08-21 — Ecossistema de skills (skills.sh / npx skills): consultar, não instalar
 - **Decisão:** não adotar o `npx skills` como dependência do BaseOS. Usar o `skills find` /
   `skills use` como **pesquisa**, para comparar com as skills próprias e absorver o que for
