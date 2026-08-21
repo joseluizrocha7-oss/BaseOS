@@ -8,6 +8,48 @@
 
 ## Decisões tomadas
 
+### 2026-08-21 — Superpowers: absorvido, não instalado no produto
+- **Decisão:** absorver as duas skills que cobrem buraco real do BaseOS — depuração
+  sistemática e TDD — reescritas em português e ligadas às Regras de Ouro. O plugin não
+  entra no produto. `obra/superpowers`, MIT, 275k ★, v6.3.0, 14 skills.
+- **Por que não instalar no produto:** as skills dele **disparam sozinhas**. Dentro de um
+  workspace de cliente isso são dois arnês competindo pelo mesmo fluxo — o dele e as 27
+  skills do BaseOS. Some-se a isso o que já foi provado hoje: skill instalada por fora
+  quebra a checagem de índice do `verificar`. E seria mais um plugin em inglês pra instalar,
+  num produto que acabou de tirar o GitHub do caminho crítico do leigo.
+- **O mapeamento, skill por skill:**
+  | superpowers | no BaseOS |
+  |---|---|
+  | systematic-debugging | **buraco → `/depurar`** |
+  | test-driven-development | **buraco → `/tdd`** |
+  | receiving-code-review | **absorvido** na seção "Recebendo revisão" do agente `implementador` |
+  | executing-plans | **absorvido** no passo 4 do `/planejar` |
+  | dispatching-parallel-agents, subagent-driven-development | já absorvidos hoje no `/paralelizar` |
+  | requesting-code-review | agente `revisor` + painel do `/paralelizar` |
+  | verification-before-completion | Regra de Ouro #1 e `/verificar` — o BaseOS já é mais forte aqui |
+  | writing-plans | `/planejar` |
+  | writing-skills | `/mapear-rotinas` |
+  | using-git-worktrees | saída de emergência já descrita no `/paralelizar` |
+  | finishing-a-development-branch | `/release` cobre o essencial |
+  | brainstorming | **não absorvido** — arriscaria virar gêmea do `/diagnostico`, e metade dele é um "companheiro visual" com servidor HTML que não transfere |
+  | using-superpowers | meta do próprio plugin |
+- **As duas ideias que sozinhas pagam a leitura do repositório:**
+  1. **A regra das três tentativas.** Três correções que falharam não são três hipóteses
+     erradas — são arquitetura errada. Parar, questionar o fundamento, e o que sair vira
+     `/adr`. Isso não estava em lugar nenhum do BaseOS.
+  2. **"Teste que você não viu falhar não prova nada."** É o argumento que sustenta TDD sem
+     precisar de dogma: teste escrito depois passa de primeira, e passar de primeira não
+     prova que ele pegaria o bug.
+- **Adaptação ao BaseOS:** o `/depurar` vale também fora de código — campanha que despencou,
+  relatório cujo número não fecha, post que não publicou. O método é o mesmo; muda a
+  instrumentação. E `receiving-code-review` casou com a Postura que já existia: "elogio só
+  quando tem função" vira, na revisão, a proibição de "você tem toda razão" antes de conferir.
+- **Em aberto:** instalar o plugin **na máquina de desenvolvimento** (não no produto) segue
+  valendo a pena para construir o BaseOS — mesmo padrão do rtk e do graphify. Não feito:
+  o disparo automático das skills dele valeria também dentro das pastas de cliente, e essa
+  decisão é do dono do produto.
+- **Status:** ativa
+
 ### 2026-08-21 — Dois furos do sync que só apareceram entregando o pack novo
 - **O que aconteceu:** testando um cliente criado *antes* de hoje recebendo o pack de
   produto digital, o sync entregou as 3 skills e os 2 agentes novos — e mesmo assim deixou

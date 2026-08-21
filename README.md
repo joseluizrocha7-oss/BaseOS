@@ -137,6 +137,8 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 - `/adr` — Registro de decisão de arquitetura: o que foi decidido, o que foi descartado e o que custa
 - `/release` — Fechamento de versão: nota pra quem usa, checklist de deploy e caminho de volta
 - `/paralelizar` — Quebra um lote de tarefas em ondas seguras e dispara os agentes juntos
+- `/depurar` — Causa raiz antes de correção: nada de remendo em sintoma
+- `/tdd` — Teste antes do código, e visto falhando — teste que você não viu falhar não prova nada
 
 ### Produção & Comunicação
 - `/proposta` — Proposta comercial em HTML responsivo

@@ -51,6 +51,16 @@ Esta skill implementa o hábito de **"Planejar Antes de Executar"**. Evita despe
 3. **Submeter para Revisão:**
    Apresentar o plano ao usuário ou revisar internamente antes de iniciar a modificação dos arquivos.
 
-4. **Fechar o ciclo:**
+4. **Executar o plano:**
+   Plano escrito em outra sessão se lê com olho crítico **antes** de começar, não durante.
+   Havendo dúvida ou discordância, levantar agora — plano é barato de mudar antes da
+   primeira linha de código e caro depois.
+
+   Durante a execução, **parar e perguntar** diante de: dependência que falta, instrução que
+   não se entende, verificação que falha repetidas vezes, buraco no plano que impede começar.
+   Não forçar passagem por bloqueio e não adivinhar — adivinhação vira retrabalho com
+   convicção. Tarefas independentes: o `/paralelizar` monta as ondas.
+
+5. **Fechar o ciclo:**
    Terminada a implementação, voltar ao plano e conferir critério por critério. Critério
    que não foi verificado empiricamente não conta como cumprido — é a Regra de Ouro #1.

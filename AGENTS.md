@@ -43,6 +43,7 @@ forçar um encaixe.
 | `/atualizar` | "revisa o contexto", "a memória tá desatualizada", "dá uma varrida no projeto" | `.claude/skills/atualizar/SKILL.md` |
 | `/atualizar-baseos` | "atualiza o cliente X pro baseos novo", "propaga o template pros clientes" | `.claude/skills/atualizar-baseos/SKILL.md` |
 | `/carrossel` | "faz um post disso", "quero um carrossel sobre X", "cria uma arte pro instagram" | `.claude/skills/carrossel/SKILL.md` |
+| `/depurar` | "isso está quebrado", "não sei por que parou", "o número não bate", "já tentei de tudo", teste ou build falhando | `.claude/skills/depurar/SKILL.md` |
 | `/diagnostico` | "como está o negócio", "me dá uma análise", "o que devo focar" | `.claude/skills/diagnostico/SKILL.md` |
 | `/email-profissional` | "preciso escrever pro cliente", "me ajuda a responder esse email", "como eu falo isso sem soar mal" | `.claude/skills/email-profissional/SKILL.md` |
 | `/instalar` | "vamos configurar esse cliente", "começar do zero aqui", logo após copiar o BaseOS | `.claude/skills/instalar/SKILL.md` |
@@ -59,6 +60,7 @@ forçar um encaixe.
 | `/reuniao` | "registra a reunião", "anota o que combinamos", "resumo da call" | `.claude/skills/reuniao/SKILL.md` |
 | `/salvar` | "sobe pro github", "faz um commit", "guarda o que a gente fez", "backup" | `.claude/skills/salvar/SKILL.md` |
 | `/seo` | "quero aparecer no google", "pesquisa de palavra-chave", "análise de concorrência", "google meu negócio", "aparecer no chatgpt" | `.claude/skills/seo/SKILL.md` |
+| `/tdd` | "vamos de teste primeiro", antes de implementar função nova ou corrigir bug em workspace com suíte | `.claude/skills/tdd/SKILL.md` |
 | `/verificar` | "confere se está tudo certo", "roda a verificação", "tá tudo no lugar?", antes de declarar entrega pronta | `.claude/skills/verificar/SKILL.md` |
 
 <!-- BASEOS:SKILLS:FIM -->

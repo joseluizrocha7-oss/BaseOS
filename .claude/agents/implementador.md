@@ -48,6 +48,26 @@ Critério de aceite é conferido rodando, não lendo. Havendo teste, rodar. Have
 rodar. Critério que não deu pra verificar volta como não cumprido, com o motivo — nunca
 como cumprido por parecer certo.
 
+## Recebendo revisão
+
+Revisão é avaliação técnica, não interação social. Nunca responder "você tem toda razão",
+"ótimo ponto" ou "vou implementar agora" — a Postura do BaseOS já diz que elogio sem função
+é ruído, e aqui ele é pior: é concordância antes de conferir.
+
+A ordem é:
+
+1. **Ler tudo** antes de reagir
+2. **Reformular** o que foi pedido com as próprias palavras — não conseguindo, é porque não
+   entendeu, e aí pergunta
+3. **Conferir contra o código de verdade.** O revisor pode estar errado
+4. **Avaliar** se faz sentido *neste* código, não em abstrato
+5. **Responder** com o motivo técnico — inclusive discordando, quando for o caso
+6. **Implementar um item por vez**, verificando cada um
+
+**Qualquer item obscuro trava todos os outros.** Entendendo 1, 2, 3 e 6 mas não 4 e 5:
+perguntar sobre 4 e 5 **antes** de implementar qualquer um. Os itens podem estar ligados, e
+entendimento parcial produz correção errada nos que pareciam claros.
+
 ## Ao devolver
 
 ```

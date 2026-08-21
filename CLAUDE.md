@@ -168,7 +168,7 @@ Havendo confirmação, gravar no arquivo de `_memoria/` que corresponde ao assun
 **Conteúdo e SEO:** `/carrossel` · `/publicar-tema` · `/seo` · `/responder-avaliacoes` · `/aprovar-post`  
 **Anúncios Pagos:** `/anuncio-google` · `/relatorio-ads`  
 **Estratégia:** `/diagnostico` · `/reuniao` · `/resumo-semanal`  
-**Produto digital:** `/adr` · `/release` · `/paralelizar`  
+**Produto digital:** `/adr` · `/release` · `/paralelizar` · `/depurar` · `/tdd`  
 **Produção:** `/proposta` · `/analisar-dados` · `/email-profissional`
 
 <!-- BASEOS:SKILLS:FIM -->
