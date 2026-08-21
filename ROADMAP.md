@@ -8,6 +8,48 @@
 
 ## Decisões tomadas
 
+### 2026-08-21 — O sync passa a manter a lista de skills do CLAUDE.md
+- **Decisão:** o `CLAUDE.md` sai de "nunca tocado" para "tocado só entre os marcadores
+  `<!-- BASEOS:SKILLS:INICIO/FIM -->`". Fora do bloco, nada muda.
+- **Motivo:** medido na jornada completa, não deduzido. Cliente com skill própria recebe uma
+  skill nova do template; o sync registrava no `AGENTS.md` e não no `CLAUDE.md`, e o
+  `/verificar` do cliente passava a acusar "skill instalada que não aparece na lista" com
+  código 1. Entregar melhoria quebrava o cliente, toda vez. O bloco marcado existe justamente
+  para ser mantido por máquina — é o mesmo mecanismo que o `verificar` usa para conferir.
+- **Por que não é risco de sobrescrita:** a mescla preserva as linhas de skill que só o cliente
+  tem, e a prosa dele fora dos marcadores nem entra na conta. O `CLAUDE.md` entrou no backup do
+  sync junto com o resto.
+- **Status:** ativa
+
+### 2026-08-21 — Fim de linha não é conteúdo, na comparação do sync
+- **Decisão:** o sync compara arquivo de texto normalizando CRLF/LF. Binário continua byte a
+  byte — normalizar um PNG trocaria conteúdo legítimo.
+- **Motivo:** o ZIP sai do `git archive`, que no Windows entrega CRLF; a cópia de trabalho de
+  quem desenvolve está em LF. Byte a byte, **todos** os arquivos apareciam como "editados pelo
+  cliente": medido no caminho real de distribuição, **27 falsos positivos**. O efeito prático era
+  o pior possível em silêncio — o sync não entregava atualização nenhuma e ainda despejava 27
+  arquivos `.baseos-novo` para o cliente conferir à mão. Depois da correção: 0.
+- **Alternativa não adotada:** `.gitattributes` com `* text=auto eol=lf` deixaria o ZIP
+  determinístico e atacaria a origem da diferença. Ficou de fora porque renormalizaria o
+  repositório inteiro num commit gigante e não resolveria o caso do cliente cujo editor regrava
+  o arquivo em CRLF sozinho — a normalização na comparação cobre os dois.
+- **Status:** ativa
+
+### 2026-08-21 — O sync só anda numa direção
+- **Decisão:** a origem precisa ser `role=template` e o destino não pode ser. Opção inválida
+  para o script com erro em vez de ser ignorada.
+- **Motivo:** a única guarda era "o alvo é o próprio template", que não pega o caminho invertido.
+  O `sincronizar.js` viaja dentro do ZIP, então toda pasta de cliente tem uma cópia dele —
+  rodar de lá apontando para o modelo escreve o cliente por cima do material de onde todos os
+  próximos clientes nascem. Aconteceu de verdade nesta sessão, por uma flag escrita errada que
+  o script engolia em silêncio, deixando o valor dela cair como se fosse o caminho do cliente.
+  Nada foi perdido, e o motivo importa: o padrão conservador de não sobrescrever o que difere
+  segurou tudo. A guarda existe para o dia em que alguém rodar com `--sobrescrever-editados`.
+- **Detalhe que não é óbvio:** o destino olha o campo cru do `role`, não o `papel()`. Workspace
+  criado antes do manifesto não tem o campo e o padrão o leria como `template` — e é justamente
+  esse o workspace que mais precisa receber sync.
+- **Status:** ativa
+
 ### 2026-08-21 — Semgrep: instalado na máquina de desenvolvimento, fora do produto
 - **Decisão:** não adicionar a skill `semgrep/skills` ao BaseOS. O Semgrep fica instalado na
   máquina de quem desenvolve o produto, com telemetria desligada, e não entra nos pré-requisitos

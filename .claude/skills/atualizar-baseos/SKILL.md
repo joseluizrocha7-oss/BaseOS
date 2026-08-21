@@ -12,10 +12,19 @@ description: >
 Cada cliente é uma cópia do BaseOS congelada na data da instalação. Esta skill leva as
 melhorias do template até ele — só a parte de sistema, nunca os dados.
 
-**Escopo fechado:** `.claude/skills/` (as padrão), `.claude/agents/` e `baseos.config.json`
-(este só quando ausente). Skills que só existem no cliente são preservadas. `_memoria/`,
-`conteudo/`, `ads/`, `seo/`, `sites/`, `CLAUDE.md` e `tarefas.md` ficam fora do alcance
-do script por construção.
+**Escopo fechado:** `.claude/skills/` (as padrão), `.claude/agents/`, o núcleo do produto
+(`GEMINI.md`, `.claudeignore`, `.geminiignore`, `.githooks/pre-commit`, `scripts/verificar.js`
+e `scripts/lib/`), o `AGENTS.md` (mesclado, nunca sobrescrito), a lista de skills do
+`CLAUDE.md` e `baseos.config.json` (este só quando ausente).
+
+Skills que só existem no cliente são preservadas, e as linhas delas nos índices também.
+`_memoria/`, `conteudo/`, `ads/`, `seo/`, `sites/`, `relatorios/`, `reunioes/`, `saidas/`,
+`dados/`, `identidade/`, `tarefas.md`, `.claude/settings.json` e o `CLAUDE.md` fora do bloco
+de skills ficam fora do alcance do script por construção.
+
+Arquivo que já existe e está diferente **não é sobrescrito**: a versão do template é gravada
+ao lado como `<arquivo>.baseos-novo` para comparação. Substituir mesmo assim exige
+`--sobrescrever-editados`, e nunca por conta própria.
 
 ---
 
@@ -82,7 +91,9 @@ as alterações locais daquele cliente podem ser descartadas.
 - Um workspace por vez; sincronização em lote só com pedido explícito, e ainda assim um
   relatório por alvo
 - Alvo com alterações não commitadas: avisar antes de aplicar (o relatório acusa)
-- O script não toca CLAUDE.md do cliente de propósito — versões antigas têm seções
-  personalizadas. Atualização de CLAUDE.md é decisão caso a caso, manual
+- No CLAUDE.md do cliente o script mexe só na lista de skills, entre os marcadores
+  `<!-- BASEOS:SKILLS:INICIO/FIM -->`. Sem isso, toda skill nova entregue deixava o
+  `/verificar` dele acusando "skill instalada que não aparece na lista". O texto fora dos
+  marcadores é dele e continua sendo decisão caso a caso, manual
 - Ajuste local bom encontrado no passo 2 volta pro template — o fluxo também serve pra
   colher melhoria feita na ponta
