@@ -8,6 +8,44 @@
 
 ## Decisões tomadas
 
+### 2026-08-21 — vibe-coding-toolkit: absorvido o que era relevante, o resto tem motivo
+- **Decisão:** absorver o padrão de execução paralela e o painel de revisão, escritos em
+  português e ligados ao `_memoria/`. Não instalar nada do toolkit — ele é repositório de
+  documentação (21 arquivos, 514 KB), não código. MIT, atribuição registrada nas skills.
+- **O que entrou:**
+  - `templates/rules/parallel-subagent-driven-development.md` + `docs/prompts/05-parallel-wave-dispatch.md`
+    → skill **`/paralelizar`**. O núcleo é sólido e é engenharia, não hype: as duas causas
+    de quebra (dois agentes no mesmo arquivo; corrida de commit) são removidas **por
+    estrutura** — onda só com conjuntos de arquivo disjuntos, e executor que nunca commita.
+  - `docs/prompts/03-multi-agent-code-review.md` → o painel de lentes dentro do
+    `/paralelizar` e o agente **`revisor`**. A regra que vale o preço: *achado sem cenário
+    de falha não é achado, é palpite*.
+  - Marcação `Arquivos:` / `Depende de:` por tarefa → entrou no **`/planejar`**, que é onde
+    ela nasce. Sem esses campos o plano só executa em série.
+  - Agentes **`implementador`** e **`revisor`**, que a frente #3 já tinha especificado.
+- **A adaptação que faz isso ser do BaseOS e não cópia:** a regra olha dependência e
+  arquivo, não olha se o trabalho é software. O caso mais comum aqui é **volume de
+  produção** — 5 carrosséis, 10 auditorias de concorrente, 8 grupos de anúncio — e o
+  contraexemplo que precisa virar série é justamento o `tarefas.md`, que todos escreveriam.
+- **O que ficou de fora, e por quê:**
+  | Arquivo | Motivo |
+  |---|---|
+  | `04-ponytail`, `05-caveman` | descartados hoje, com medição |
+  | `08-obsidian-memory` | descartado em 17/08 |
+  | `03-rtk`, `07-graphify` | instalados hoje |
+  | `09-claude-memory-system` | o BaseOS **é** isso — `_memoria/` |
+  | `06-memory-bootstrap` | `/instalar` e `/abrir` já cobrem |
+  | `10-hooks-best-practices` | conferido: o `.githooks/pre-commit` já é fail-open por construção — todo caminho de falha sai com 0, só a detecção deliberada sai com 1. Nada a corrigir |
+  | `settings.json.example` | o `.claude/settings.json` do BaseOS é mais forte: tem lista de `deny`; o deles só exemplifica hook |
+  | `01-project-sanitation` | orientado a lint/typecheck/build, que o workspace não tem |
+  | `02`, `06`, `07` (ESLint) | pertencem ao repositório da aplicação, não ao workspace |
+  | `11`, `12`, `14` (agent-browser, context7, chrome-devtools) | avaliados à parte |
+- **Reconsiderar quando:** houver cliente com aplicação real em produção — aí
+  `01-project-sanitation` e os de ESLint passam a ter onde rodar. A ideia aproveitável do
+  sanitation é a classificação do que fazer com o achado: *seguro por padrão* / *precisa do
+  meu aval* / *fora de escopo, só registrar*.
+- **Status:** ativa
+
 ### 2026-08-21 — Pack de produto digital: o BaseOS não é só de marketing
 - **Correção de premissa, e ela é grande:** o BaseOS é guia para desenvolver **qualquer
   aplicação**, não workspace de cliente de marketing. Boa parte das decisões desta semana

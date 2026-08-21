@@ -112,6 +112,17 @@ o que não estava escrito. Rodar no modelo mais capaz disponível.
   relatório, proposta, artigo
 - `pesquisador` — levantamento na web que gera muito resultado bruto e interessa só pela
   síntese: palavra-chave, concorrência, presença em IA
+- `implementador` — tarefa de código com escopo fechado, arquivos declarados e critério de
+  aceite escrito. **Não commita** — quem orquestra commita depois
+- `revisor` — revisa o que não escreveu, por uma lente declarada, e devolve achado com
+  cenário de falha. Não corrige o que encontra: corrigir a própria descoberta destrói a
+  independência que é o valor dele
+
+Os papéis são por **formato de saída e por independência**, não por cargo. "PM" e "dev
+sênior" como persona não acrescentam capacidade nenhuma — o que acrescenta é um revisor
+que não escreveu o código.
+
+Havendo várias tarefas independentes, o `/paralelizar` monta as ondas e dispara em lote.
 
 Delegar tem custo: o agente começa sem o histórico da conversa. Vale quando o briefing cabe
 no pedido; não vale quando a tarefa depende do que foi conversado antes. O que torna a
@@ -157,7 +168,7 @@ Havendo confirmação, gravar no arquivo de `_memoria/` que corresponde ao assun
 **Conteúdo e SEO:** `/carrossel` · `/publicar-tema` · `/seo` · `/responder-avaliacoes` · `/aprovar-post`  
 **Anúncios Pagos:** `/anuncio-google` · `/relatorio-ads`  
 **Estratégia:** `/diagnostico` · `/reuniao` · `/resumo-semanal`  
-**Produto digital:** `/adr` · `/release`  
+**Produto digital:** `/adr` · `/release` · `/paralelizar`  
 **Produção:** `/proposta` · `/analisar-dados` · `/email-profissional`
 
 <!-- BASEOS:SKILLS:FIM -->

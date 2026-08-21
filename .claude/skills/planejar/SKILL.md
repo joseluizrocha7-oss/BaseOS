@@ -39,6 +39,13 @@ Esta skill implementa o hábito de **"Planejar Antes de Executar"**. Evita despe
    - **Critérios de Aceite:** o que precisa ser verdade para a entrega estar pronta,
      escrito de forma que dê para conferir sem opinião. "Rápido" não é critério;
      "carrega em menos de 2s no 4G" é.
+   - **Tarefas, com `Arquivos:` e `Depende de:`** — cada tarefa numerada (T01, T02…)
+     declara todo caminho que vai criar ou modificar e de quais tarefas ela consome
+     resultado. Havendo incerteza em qualquer um dos dois campos, escrever
+     `Depende de: tudo que já foi listado`, que é a opção segura.
+
+     Isso não é burocracia: é o que permite o `/paralelizar` formar ondas depois sem dois
+     agentes se sobrescreverem. Plano sem esses campos só executa em série.
    - **Plano de Verificação:** Como cada critério será testado, e com qual comando.
 
 3. **Submeter para Revisão:**

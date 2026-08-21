@@ -48,6 +48,7 @@ forçar um encaixe.
 | `/instalar` | "vamos configurar esse cliente", "começar do zero aqui", logo após copiar o BaseOS | `.claude/skills/instalar/SKILL.md` |
 | `/mapear-rotinas` | "dá pra automatizar isso", "quero minhas próprias skills", "toda semana eu repito isso aqui" | `.claude/skills/mapear-rotinas/SKILL.md` |
 | `/novo-projeto` | "vamos começar o projeto X", "estrutura uma frente nova", "cria a pasta dessa campanha" | `.claude/skills/novo-projeto/SKILL.md` |
+| `/paralelizar` | "roda isso em paralelo", "divide em ondas", "dispara os agentes juntos", lote de entregas independentes | `.claude/skills/paralelizar/SKILL.md` |
 | `/planejar` | "faz um plano antes", "monta a especificação", "como a gente estrutura isso", antes de mudança estrutural | `.claude/skills/planejar/SKILL.md` |
 | `/proposta` | "cria uma proposta pra", "proposta comercial", "preciso fechar com X" | `.claude/skills/proposta/SKILL.md` |
 | `/publicar-tema` | "cria o conteúdo sobre X", "transforma esse tema em post", "quero o pacote completo desse assunto" | `.claude/skills/publicar-tema/SKILL.md` |
@@ -119,9 +120,19 @@ ferramenta em uso, vale separar:
   modelo intermediário resolve
 - **Busca** (palavra-chave, concorrência) — mecânica e ruidosa; isolar mantém a conversa
   principal limpa
+- **Implementação** (tarefa de código com escopo fechado) — arquivos declarados, critério
+  de aceite escrito, e **sem commitar**: quem orquestra commita depois, um por vez
+- **Revisão** (por lente: qualidade, segurança, correção, entrega) — o valor está em não
+  ter escrito o que revisa, então revisor não vê o achado dos outros nem corrige o que
+  encontra
+
+Os papéis são por formato de saída e por independência, não por cargo.
 
 No Claude Code isso está em `.claude/agents/`. Em ferramentas sem subagente, tratar como
 orientação de qual modelo usar em cada tipo de tarefa.
+
+Várias tarefas independentes na fila: o `/paralelizar` forma as ondas — mesma onda só para
+tarefas sem dependência entre si **e** com conjuntos de arquivo que não se cruzam.
 
 ---
 
