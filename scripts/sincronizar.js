@@ -25,7 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { mesclarIndiceSkills } = require('./lib/baseos');
+const { mesclarIndiceSkills, lerConfig, checarDirecaoSync, normalizarEOL, mesmoConteudo } = require('./lib/baseos');
 
 // Arquivos do BaseOS que vivem fora de .claude/ e podem ser atualizados por
 // sobrescrita simples. scripts/ é declarado território do cliente no CLAUDE.md
@@ -58,6 +58,17 @@ function erro(msg) {
   process.exit(1);
 }
 
+// Opção escrita errada era engolida em silêncio e o valor dela caía como se
+// fosse o caminho do cliente — que é como se troca a direção do sync sem notar.
+const FLAGS = ['--aplicar', '--sobrescrever-editados'];
+const invalidas = process.argv.slice(2).filter((a) => a.startsWith('--') && !FLAGS.includes(a));
+if (invalidas.length) {
+  erro(
+    'Opção que não existe: ' + invalidas.join(', ') + '\n' +
+      'Uso: npm run sincronizar -- "<caminho do cliente>" [--aplicar] [--sobrescrever-editados]'
+  );
+}
+
 if (!alvo) {
   erro('Informe o caminho do workspace do cliente.\nUso: npm run sincronizar -- "<caminho>" [--aplicar]');
 }
@@ -69,6 +80,9 @@ if (
 ) {
   erro('O alvo não parece um workspace BaseOS (sem _memoria/ nem .claude/skills/): ' + alvo);
 }
+
+const direcao = checarDirecaoSync(lerConfig(template), lerConfig(alvo));
+if (!direcao.ok) erro(direcao.motivo);
 
 // ---------- helpers ----------
 
@@ -86,7 +100,7 @@ function arquivos(dir) {
 }
 
 function iguais(a, b) {
-  return fs.readFileSync(a).equals(fs.readFileSync(b));
+  return mesmoConteudo(fs.readFileSync(a), fs.readFileSync(b));
 }
 
 // Compara uma área (skills ou agents) do template contra o cliente.
@@ -152,14 +166,15 @@ function planoAgents() {
   // com skill própria nunca fica byte-idêntico ao template, e sem isso o
   // relatório proporia a mesma mesclagem para sempre.
   const atual = fs.readFileSync(destino, 'utf8');
-  if (merge.conteudo === atual) return { acao: 'nada' };
+  if (normalizarEOL(merge.conteudo) === normalizarEOL(atual)) return { acao: 'nada' };
 
   // O merge protege as linhas do índice, mas o texto fora dos marcadores vem
   // inteiro do template. Se o cliente escreveu algo ali, sobrescrever apaga.
   const semIndice = (txt) => txt.replace(
     /<!--\s*BASEOS:SKILLS:INICIO\s*-->[\s\S]*?<!--\s*BASEOS:SKILLS:FIM\s*-->/, '@@'
   );
-  const prosaDivergente = semIndice(atual) !== semIndice(fs.readFileSync(origem, 'utf8'));
+  const prosaDivergente =
+    normalizarEOL(semIndice(atual)) !== normalizarEOL(semIndice(fs.readFileSync(origem, 'utf8')));
 
   return {
     acao: 'mesclar',

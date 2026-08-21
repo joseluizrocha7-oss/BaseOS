@@ -12,6 +12,9 @@ const {
   extrairBloco,
   skillDaLinha,
   mesclarIndiceSkills,
+  checarDirecaoSync,
+  normalizarEOL,
+  mesmoConteudo,
 } = require('./baseos');
 
 // Monta um AGENTS.md mínimo com prosa antes e depois do bloco marcado.
@@ -211,4 +214,65 @@ test('mesclar: skill que o template removeu some do cliente', () => {
 test('mesclar: sem marcador em qualquer lado, recusa em vez de sobrescrever', () => {
   assert.equal(mesclarIndiceSkills(agents('t', ['abrir']), '# cliente sem marcador', ['abrir']), null);
   assert.equal(mesclarIndiceSkills('# template sem marcador', agents('c', ['abrir']), ['abrir']), null);
+});
+
+// --- direção do sync ---------------------------------------------------------
+
+test('direcao: do modelo para o cliente é o caminho normal', () => {
+  assert.equal(checarDirecaoSync({ role: 'template' }, { role: 'client' }).ok, true);
+});
+
+test('direcao: rodar de dentro de um cliente é recusado', () => {
+  const r = checarDirecaoSync({ role: 'client' }, { role: 'template' });
+  assert.equal(r.ok, false);
+  assert.match(r.motivo, /marcada como "client"/);
+});
+
+test('direcao: apontar para outra cópia-modelo é recusado', () => {
+  const r = checarDirecaoSync({ role: 'template' }, { role: 'template' });
+  assert.equal(r.ok, false);
+  assert.match(r.motivo, /outra cópia-modelo/);
+});
+
+// O caso que mais precisa de sync é o workspace antigo, de antes do manifesto.
+// Ele não tem "role", e papel() o leria como template — recusá-lo por isso
+// quebraria justamente a atualização que o sync existe para fazer.
+test('direcao: cliente antigo, sem o campo role, continua podendo receber sync', () => {
+  assert.equal(checarDirecaoSync({ role: 'template' }, {}).ok, true);
+  assert.equal(checarDirecaoSync({ role: 'template' }, { nome: 'Acme' }).ok, true);
+});
+
+test('direcao: workspace de produto não serve de origem', () => {
+  assert.equal(checarDirecaoSync({ role: 'product' }, { role: 'client' }).ok, false);
+});
+
+// --- fim de linha ------------------------------------------------------------
+
+const buf = (s) => Buffer.from(s, 'utf8');
+
+test('eol: o mesmo arquivo em CRLF e em LF é o mesmo arquivo', () => {
+  assert.equal(mesmoConteudo(buf('---\r\nname: abrir\r\n'), buf('---\nname: abrir\n')), true);
+});
+
+test('eol: conteúdo realmente diferente continua diferente', () => {
+  assert.equal(mesmoConteudo(buf('name: abrir\r\n'), buf('name: salvar\n')), false);
+});
+
+test('eol: arquivo idêntico byte a byte passa sem normalizar', () => {
+  assert.equal(mesmoConteudo(buf('igual'), buf('igual')), true);
+});
+
+// Normalizar bytes de um PNG trocaria conteúdo legítimo e faria dois arquivos
+// diferentes passarem por iguais.
+test('eol: binário é comparado byte a byte, sem normalização', () => {
+  const a = Buffer.from([0x89, 0x50, 0x00, 0x0d, 0x0a, 0x1a]);
+  const b = Buffer.from([0x89, 0x50, 0x00, 0x0a, 0x1a]);
+  assert.equal(mesmoConteudo(a, b), false);
+  assert.equal(mesmoConteudo(a, Buffer.from(a)), true);
+});
+
+test('eol: normalizarEOL não mexe em \r solto nem em texto já em LF', () => {
+  assert.equal(normalizarEOL('a\r\nb'), 'a\nb');
+  assert.equal(normalizarEOL('a\nb'), 'a\nb');
+  assert.equal(normalizarEOL('a\rb'), 'a\rb');
 });

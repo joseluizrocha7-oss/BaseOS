@@ -148,6 +148,71 @@ function mesclarIndiceSkills(templateMd, clienteMd, skillsDoTemplate) {
   };
 }
 
+/**
+ * Um sync só pode andar do modelo para o cliente. A direção inversa escreve o
+ * cliente por cima do material de onde todos os próximos clientes nascem.
+ *
+ * O sincronizar viaja dentro do ZIP, então toda pasta de cliente tem uma cópia
+ * dele — rodar de lá, apontando para o modelo, é um acidente a um argumento de
+ * distância. A checagem de caminho igual não pega esse caso: os dois caminhos
+ * são diferentes, só que trocados.
+ */
+function checarDirecaoSync(configOrigem, configDestino) {
+  const origem = papel(configOrigem);
+  if (origem !== 'template') {
+    return {
+      ok: false,
+      motivo:
+        'Este comando roda a partir da cópia-modelo do BaseOS, e esta pasta está\n' +
+        'marcada como "' + origem + '".\n\n' +
+        '→ o que fazer: abra a pasta do modelo e rode de lá, passando o caminho do\n' +
+        '  cliente que você quer atualizar.',
+    };
+  }
+  // O destino olha o campo cru, e não o papel(), de propósito: workspace criado
+  // antes do manifesto existir não tem o campo e o padrão o leria como template —
+  // e é justamente esse workspace o que mais precisa receber o sync.
+  if (configDestino && configDestino.role === 'template') {
+    return {
+      ok: false,
+      motivo:
+        'A pasta de destino é outra cópia-modelo do BaseOS, não um cliente.\n\n' +
+        '→ o que fazer: confira o caminho. O destino tem que ser a pasta de um\n' +
+        '  cliente, criada com o npm run init:cliente.',
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * Fim de linha não é conteúdo.
+ *
+ * O ZIP de distribuição sai do `git archive`, que no Windows entrega CRLF,
+ * enquanto a cópia de trabalho de quem desenvolve o produto costuma estar em LF.
+ * Comparado byte a byte, o mesmo arquivo dos dois lados aparece como diferente —
+ * e o sync então marcava as 20 skills, o GEMINI.md, o hook e o verificar como
+ * "editados pelo cliente": não entregava atualização nenhuma e ainda despejava
+ * um .baseos-novo ao lado de cada um, para o cliente conferir 27 arquivos à mão.
+ * Vale também para o cliente cujo editor regrava o arquivo em CRLF sem ele pedir.
+ */
+function normalizarEOL(texto) {
+  return texto.replace(/\r\n/g, '\n');
+}
+
+// Byte zero é o sinal barato de binário. Normalizar um PNG como se fosse texto
+// trocaria bytes legítimos e faria dois arquivos diferentes parecerem iguais.
+function ehBinario(buf) {
+  const limite = Math.min(buf.length, 8000);
+  for (let i = 0; i < limite; i++) if (buf[i] === 0) return true;
+  return false;
+}
+
+function mesmoConteudo(bufA, bufB) {
+  if (bufA.equals(bufB)) return true;
+  if (ehBinario(bufA) || ehBinario(bufB)) return false;
+  return normalizarEOL(bufA.toString('utf8')) === normalizarEOL(bufB.toString('utf8'));
+}
+
 module.exports = {
   PAPEIS,
   PERFIS,
@@ -156,6 +221,9 @@ module.exports = {
   lerConfig,
   papel,
   perfil,
+  checarDirecaoSync,
+  normalizarEOL,
+  mesmoConteudo,
   hasRealContent,
   preencherCampo,
   extrairBloco,
