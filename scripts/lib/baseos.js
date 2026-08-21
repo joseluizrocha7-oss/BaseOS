@@ -97,23 +97,21 @@ function skillDaLinha(linha) {
   return m ? m[1] : null;
 }
 
-/**
- * Mescla o AGENTS.md do template com o do cliente.
- *
- * Sobrescrever o arquivo inteiro destruiria trabalho: o /mapear-rotinas manda
- * registrar cada skill criada pelo cliente na tabela de gatilhos, então esse
- * arquivo diverge por design do sistema. Perder essas linhas apagaria as skills
- * próprias dele e ainda faria o /verificar acusar "skill fora do índice".
- *
- * Fora dos marcadores o template vence — é onde ficam as instruções do BaseOS.
- * Dentro deles, cada linha tem chave natural (o caminho do SKILL.md): as do
- * template entram na ordem dele, e as que apontam para skill que só o cliente
- * tem são preservadas no fim.
- *
- * Devolve null quando não dá pra mesclar com segurança (algum lado sem marcador).
- */
+// No CLAUDE.md e no README a linha do índice não cita o caminho do arquivo —
+// ela é do tipo "- `/carrossel` — Criação de carrossel". A chave ali é o
+// próprio comando, não o SKILL.md.
+function skillDaLinhaBarra(linha) {
+  const m = linha.match(/`\/([a-z0-9-]+)`/);
+  return m ? m[1] : null;
+}
+
 /**
  * Mescla o índice de skills de um documento de contexto.
+ *
+ * Sobrescrever o arquivo inteiro destruiria trabalho: o /mapear-rotinas manda
+ * registrar cada skill criada pelo cliente no índice, então esse arquivo diverge
+ * por design do sistema. Perder essas linhas apagaria as skills próprias dele e
+ * ainda faria o /verificar acusar "skill fora do índice".
  *
  * `opcoes.chave` diz como reconhecer a skill numa linha: no AGENTS.md a chave é
  * o caminho do SKILL.md; no CLAUDE.md e no README a linha não cita arquivo
@@ -123,15 +121,9 @@ function skillDaLinha(linha) {
  * template, que é documento do produto. No CLAUDE.md vem do cliente, que pode
  * ter escrito regras próprias ali e não pode perdê-las — nesse caso só o miolo
  * marcado muda, que é exatamente para isso que os marcadores existem.
+ *
+ * Devolve null quando não dá pra mesclar com segurança (algum lado sem marcador).
  */
-// No CLAUDE.md e no README a linha do índice não cita o caminho do arquivo —
-// ela é do tipo "- `/carrossel` — Criação de carrossel". A chave ali é o
-// próprio comando, não o SKILL.md.
-function skillDaLinhaBarra(linha) {
-  const m = linha.match(/`\/([a-z0-9-]+)`/);
-  return m ? m[1] : null;
-}
-
 function mesclarIndiceSkills(templateMd, clienteMd, skillsDoTemplate, opcoes = {}) {
   const chave = opcoes.chave || skillDaLinha;
   const blocoTemplate = extrairBloco(templateMd);
@@ -224,6 +216,20 @@ function checarDirecaoSync(configOrigem, configDestino) {
  * um .baseos-novo ao lado de cada um, para o cliente conferir 27 arquivos à mão.
  * Vale também para o cliente cujo editor regrava o arquivo em CRLF sem ele pedir.
  */
+/**
+ * Classifica para onde o campo `repositorio` aponta.
+ *
+ * Caminho local dá para conferir de verdade com o sistema de arquivos. URL não dá —
+ * e checar rede aqui faria o /verificar falhar sem internet, que é o oposto do que
+ * ele existe para fazer. Por isso a distinção é feita antes de qualquer acesso a disco.
+ */
+function classificarRepositorio(repo) {
+  const valor = (repo || '').trim();
+  if (!valor) return { tipo: 'vazio', valor: '' };
+  if (/^https?:\/\//i.test(valor)) return { tipo: 'url', valor };
+  return { tipo: 'caminho', valor };
+}
+
 function normalizarEOL(texto) {
   return texto.replace(/\r\n/g, '\n');
 }
@@ -252,6 +258,7 @@ module.exports = {
   papel,
   perfil,
   checarDirecaoSync,
+  classificarRepositorio,
   normalizarEOL,
   mesmoConteudo,
   hasRealContent,

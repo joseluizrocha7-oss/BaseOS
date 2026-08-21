@@ -81,6 +81,9 @@ Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, c
 | Anúncios | `ads/` | Criativos, públicos, campanhas |
 | SEO | `seo/` | Palavras-chave, auditorias e gaps |
 | Sites e LPs | `sites/` | Sites deployados no Cloudflare Pages |
+| Especificações | `specs/` | O que a aplicação precisa fazer e como se confere |
+| Arquitetura | `adrs/` | Por que o sistema é assim, e o que foi descartado |
+| Versões | `releases/` | O que subiu, quando, e como voltar atrás |
 
 ---
 
@@ -129,6 +132,10 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 - `/seo` — Auditoria e fluxo completo de SEO em 8 passos
 - `/anuncio-google` — Campanha em CSV para Google Ads Editor
 - `/relatorio-ads` — Leitura de exports do Google/Meta Ads e relatório de ROI
+
+### Produto Digital
+- `/adr` — Registro de decisão de arquitetura: o que foi decidido, o que foi descartado e o que custa
+- `/release` — Fechamento de versão: nota pra quem usa, checklist de deploy e caminho de volta
 
 ### Produção & Comunicação
 - `/proposta` — Proposta comercial em HTML responsivo

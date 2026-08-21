@@ -16,6 +16,7 @@ const {
   checarDirecaoSync,
   normalizarEOL,
   mesmoConteudo,
+  classificarRepositorio,
 } = require('./baseos');
 
 // Monta um AGENTS.md mínimo com prosa antes e depois do bloco marcado.
@@ -346,4 +347,41 @@ test('claude: bloco inserido acompanha o fim de linha do arquivo do cliente', ()
     OPC
   );
   assert.doesNotMatch(r.conteudo, /[^\r]\n/);
+});
+
+// --- campo repositorio -------------------------------------------------------
+
+// Caminho local dá pra conferir com o sistema de arquivos; URL não dá, e tentar
+// rede aqui faria o /verificar falhar sem internet — o oposto do que ele existe
+// pra fazer. A classificação acontece antes de qualquer acesso a disco.
+test('repositorio: campo vazio ou só espaço não é apontamento', () => {
+  assert.equal(classificarRepositorio('').tipo, 'vazio');
+  assert.equal(classificarRepositorio('   ').tipo, 'vazio');
+  assert.equal(classificarRepositorio(undefined).tipo, 'vazio');
+  assert.equal(classificarRepositorio(null).tipo, 'vazio');
+});
+
+test('repositorio: URL é reconhecida e não vira caminho de disco', () => {
+  assert.equal(classificarRepositorio('https://github.com/acme/app').tipo, 'url');
+  assert.equal(classificarRepositorio('http://git.interno/acme').tipo, 'url');
+  assert.equal(classificarRepositorio('HTTPS://GitHub.com/A/B').tipo, 'url');
+});
+
+test('repositorio: caminho local é caminho, no Windows e no resto', () => {
+  assert.equal(classificarRepositorio('C:/dev/app').tipo, 'caminho');
+  assert.equal(classificarRepositorio('../app-do-cliente').tipo, 'caminho');
+  assert.equal(classificarRepositorio('/home/jose/app').tipo, 'caminho');
+});
+
+test('repositorio: espaço em volta é aparado antes de classificar', () => {
+  const r = classificarRepositorio('  https://github.com/acme/app  ');
+  assert.equal(r.tipo, 'url');
+  assert.equal(r.valor, 'https://github.com/acme/app');
+});
+
+// git@github.com:acme/app.git não é URL http — cai como caminho e o verificador
+// vai dizer que não existe. É o comportamento certo: SSH não dá pra conferir
+// localmente, e alerta falso é melhor que silêncio sobre repositório errado.
+test('repositorio: endereço SSH cai como caminho, de propósito', () => {
+  assert.equal(classificarRepositorio('git@github.com:acme/app.git').tipo, 'caminho');
 });

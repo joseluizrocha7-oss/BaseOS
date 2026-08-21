@@ -18,13 +18,32 @@ Esta skill implementa o hábito de **"Planejar Antes de Executar"**. Evita despe
 1. **Investigar Requisitos & Contexto:**
    - Ler `_memoria/empresa.md` e `_memoria/estrategia.md` para entender a meta do cliente.
    - Ler a arquitetura atual das pastas envolvidas (`sites/`, `ads/`, `scripts/`, etc.).
+   - Tratando-se de aplicação: ler `_memoria/stack.md` e `adrs/` antes de propor qualquer
+     coisa. Plano que contraria decisão de arquitetura já registrada nasce morto.
 
 2. **Gerar Especificação / Plano de Implementação:**
-   Criar um documento em `saidas/plano-<nome-da-tarefa>-<data>.md` contendo:
+
+   Onde gravar depende do que está sendo planejado:
+
+   | O que é | Vai em |
+   |---|---|
+   | Aplicação, feature, refatoração, integração | `specs/<nome>-<data>.md` |
+   | Campanha, conteúdo, site, análise | `saidas/plano-<nome>-<data>.md` |
+
+   Conteúdo do documento:
    - **Objetivo Claro:** O que será construído e por quê.
    - **Componentes & Arquivos Afetados:** Lista de arquivos a modificar/criar.
-   - **Decisões de Design/Arquitetura:** Padrões estéticos e de código.
-   - **Plano de Verificação:** Como a entrega será testada.
+   - **Decisões de Design/Arquitetura:** Padrões estéticos e de código. Sendo escolha
+     cara de reverter — banco, framework, autenticação, formato de dado — ela não fica
+     enterrada aqui: sai daqui e vira `/adr`, que é o registro que sobrevive ao plano.
+   - **Critérios de Aceite:** o que precisa ser verdade para a entrega estar pronta,
+     escrito de forma que dê para conferir sem opinião. "Rápido" não é critério;
+     "carrega em menos de 2s no 4G" é.
+   - **Plano de Verificação:** Como cada critério será testado, e com qual comando.
 
 3. **Submeter para Revisão:**
    Apresentar o plano ao usuário ou revisar internamente antes de iniciar a modificação dos arquivos.
+
+4. **Fechar o ciclo:**
+   Terminada a implementação, voltar ao plano e conferir critério por critério. Critério
+   que não foi verificado empiricamente não conta como cumprido — é a Regra de Ouro #1.

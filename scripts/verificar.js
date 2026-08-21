@@ -14,7 +14,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { hasRealContent, extrairBloco, lerConfig, papel, perfil } = require('./lib/baseos');
+const {
+  hasRealContent,
+  extrairBloco,
+  lerConfig,
+  papel,
+  perfil,
+  classificarRepositorio,
+} = require('./lib/baseos');
 
 const rootDir = path.resolve(__dirname, '..');
 const estrito = process.argv.includes('--estrito');
@@ -300,9 +307,11 @@ checarVersao();
 console.log('\n6. Higiene do repositório:');
 checarHigiene();
 
-// sites/ é entrega de marketing. Num workspace de produto digital a pasta não
-// existe, e cobrar index.html nela seria alerta sobre algo que não se aplica.
-if (PROFILE === 'marketing') {
+// Um workspace pode ser marketing e produto digital ao mesmo tempo — a agência que
+// cuida da campanha do cliente e também constrói a aplicação dele. Por isso a checagem
+// olha o que existe em vez de olhar o perfil: pasta com conteúdo é cobrada, pasta vazia
+// não vira alerta sobre algo que aquele cliente não faz.
+{
   console.log('\n7. Projetos web em sites/:');
   const sitesDir = path.join(rootDir, 'sites');
   if (fs.existsSync(sitesDir)) {
@@ -322,6 +331,51 @@ if (PROFILE === 'marketing') {
     }
   } else {
     console.log('  [INFO] Pasta sites/ não existe.');
+  }
+}
+
+// Produto digital: o código mora fora do workspace, que guarda a inteligência —
+// spec, decisão de arquitetura, release. O que se verifica aqui é se os dois lados
+// continuam ligados: workspace apontando para repositório que não existe mais é o
+// jeito mais comum de a memória virar ficção.
+{
+  console.log('\n8. Produto digital:');
+  const repo = (config.repositorio || '').trim();
+  const conta = (pasta) => {
+    const dir = path.join(rootDir, pasta);
+    if (!fs.existsSync(dir)) return 0;
+    return fs.readdirSync(dir).filter(f => f.endsWith('.md')).length;
+  };
+  const specs = conta('specs');
+  const adrs = conta('adrs');
+  const releases = conta('releases');
+
+  if (!repo && specs === 0 && adrs === 0 && releases === 0) {
+    console.log('  [INFO] Nenhuma frente de produto digital neste workspace.');
+  } else {
+    console.log(`  [INFO] ${specs} spec(s), ${adrs} ADR(s), ${releases} release(s).`);
+
+    const apontamento = classificarRepositorio(repo);
+    if (apontamento.tipo === 'vazio') {
+      registrar('PENDENTE', 'há material de produto digital, mas nenhum repositório apontado.',
+        'preencha "repositorio" em baseos.config.json com o caminho ou a URL do código. ' +
+        'Sem isso o workspace guarda spec de um produto que ninguém sabe onde fica.');
+    } else if (apontamento.tipo === 'caminho') {
+      // Caminho local dá pra conferir de verdade; URL não dá.
+      if (fs.existsSync(apontamento.valor)) ok(`repositório do produto encontrado em ${apontamento.valor}.`);
+      else {
+        registrar('ALERTA', `o repositório apontado não existe: ${apontamento.valor}`,
+          'corrija o campo "repositorio" em baseos.config.json, ou remova se o produto saiu de escopo.');
+      }
+    } else {
+      ok(`repositório do produto: ${apontamento.valor}`);
+    }
+
+    if (specs > 0 && adrs === 0) {
+      registrar('PENDENTE', 'há spec mas nenhuma decisão de arquitetura registrada.',
+        'toda escolha cara de reverter — banco, framework, autenticação — devia virar uma ADR ' +
+        'com /adr. Sem isso a discussão volta inteira daqui a três meses.');
+    }
   }
 }
 

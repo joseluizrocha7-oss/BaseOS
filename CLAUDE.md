@@ -59,6 +59,9 @@ Uma instância do BaseOS dedicada a um único negócio. Todas as decisões, cont
 - `relatorios/` — relatórios mensais de performance
 - `reunioes/` — notas de reuniões e decisões importantes
 - `saidas/` — diagnósticos, análises e documentos pontuais (inclui resumos semanais)
+- `specs/` — especificações e critérios de aceite de aplicação (produto digital)
+- `adrs/` — decisões de arquitetura, numeradas e permanentes (produto digital)
+- `releases/` — notas de versão e checklist de deploy (produto digital)
 - `dados/` — arquivos brutos a analisar (CSV, XLSX, PDF) — não versionado por padrão (`.gitignore`)
 - `scripts/` — automações específicas desse cliente
 - `tarefas.md` — entregas em andamento e próximas ações
@@ -130,6 +133,8 @@ As skills que geram volume bruto (`/seo`, `/publicar-tema`, `/anuncio-google`,
 - Reunião → registrar em `reunioes/<YYYY-MM-DD>.md` com decisões e próximos passos
 - Relatório mensal → `relatorios/<YYYY-MM>.md`
 - Análise ou diagnóstico → `saidas/<tema>-<data>.md`
+- Aplicação: spec → `specs/`, decisão de arquitetura → `adrs/<NNNN>-<titulo>.md`, versão → `releases/`
+- O código da aplicação **não mora no workspace**: ele fica no repositório apontado por `repositorio` em `baseos.config.json`. O workspace guarda a inteligência, não a implementação
 - Atualizar `tarefas.md` sempre que uma entrega mudar de status
 
 ---
@@ -152,6 +157,7 @@ Havendo confirmação, gravar no arquivo de `_memoria/` que corresponde ao assun
 **Conteúdo e SEO:** `/carrossel` · `/publicar-tema` · `/seo` · `/responder-avaliacoes` · `/aprovar-post`  
 **Anúncios Pagos:** `/anuncio-google` · `/relatorio-ads`  
 **Estratégia:** `/diagnostico` · `/reuniao` · `/resumo-semanal`  
+**Produto digital:** `/adr` · `/release`  
 **Produção:** `/proposta` · `/analisar-dados` · `/email-profissional`
 
 <!-- BASEOS:SKILLS:FIM -->

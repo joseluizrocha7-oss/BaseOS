@@ -29,7 +29,14 @@ A natureza da entrega define onde a pasta nasce:
 | Campanha paga | `ads/<nome>/` |
 | Série de conteúdo | `conteudo/<nome>/` |
 | Automação | `scripts/<nome>/` |
+| Aplicação, sistema, produto digital | `specs/<nome>/` — ver abaixo |
 | Mistura de várias | perguntar qual é a entrega principal e usar a pasta dela |
+
+**Aplicação é diferente das outras:** o código não mora aqui. O workspace guarda a
+inteligência — spec, decisão de arquitetura, release — e aponta para o repositório do
+produto, que vive fora. Nesse caso, perguntar onde o código fica e gravar o caminho ou a
+URL no campo `repositorio` de `baseos.config.json`. Sem isso o workspace vira uma pasta
+de documento solto, sem nada verificável do outro lado.
 
 ### 3. Montar
 

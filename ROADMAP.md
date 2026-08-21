@@ -8,6 +8,48 @@
 
 ## Decisões tomadas
 
+### 2026-08-21 — Pack de produto digital: o BaseOS não é só de marketing
+- **Correção de premissa, e ela é grande:** o BaseOS é guia para desenvolver **qualquer
+  aplicação**, não workspace de cliente de marketing. Boa parte das decisões desta semana
+  usou "cliente de marketing não tem build" como critério de descarte — critério errado.
+- **O furo, medido antes de construir:** `PERFIS = ['marketing','produto-digital']` existia
+  no código desde a v2.3.0, mas a única coisa que `produto-digital` mudava era **um `if`**
+  que pulava a checagem de `sites/`. Nenhuma das 22 skills cobria desenvolvimento de
+  aplicação. `templates/` não tinha nada de software. A estrutura de pastas era de
+  marketing por inteiro. O perfil era um rótulo sem implementação.
+- **Decisão de forma (do dono do produto):** um workspace pode ser **marketing e produto
+  digital ao mesmo tempo** — a agência cuida da campanha do cliente e também constrói a
+  aplicação dele. Todas as pastas e todas as skills são instaladas sempre. Isso mantém o
+  índice de skills como lista fixa e **evita o acoplamento** que a frente "packs por
+  perfil" carregava: instalação parcial quebraria o `verificar`, que compara índice com
+  pastas instaladas.
+- **O que entrou:** pastas `specs/`, `adrs/`, `releases/`; skills `/adr` e `/release`;
+  campo `repositorio` no manifesto; `/planejar` ciente de onde gravar; `/novo-projeto` com
+  a linha de aplicação; checagem 8 do `verificar`.
+- **O que deliberadamente NÃO entrou, e o motivo:**
+  - **`/spec`** — seria gêmea do `/planejar`, que já é "especificação técnica antes de
+    executar". Em vez de duplicar, o `/planejar` ganhou critérios de aceite e passou a
+    gravar em `specs/` quando é aplicação. Skill gêmea é o erro que o próprio
+    `/mapear-rotinas` alerta: a IA escolhe a errada na hora.
+  - **`/revisar`** — o Claude Code já tem `/security-review` e `/code-review` nativos.
+    Skill própria competiria com ferramenta da casa, que é melhor mantida.
+  - **`/criterios-aceite`** — virou seção dentro do `/planejar`. Critério separado do
+    plano é critério que ninguém relê.
+- **Por que `/adr` não é gêmea de nada:** plano é consumido na execução e morre; ADR fica e
+  só é substituída por outra. É a mesma distinção entre `saidas/plano-*.md` e
+  `_memoria/decisoes.md` — que segue sendo decisão de negócio, não de arquitetura.
+- **O código não mora no workspace.** O workspace guarda a inteligência e aponta para o
+  repositório do produto pelo campo `repositorio`. Caminho local o `verificar` confere de
+  verdade; URL ele aceita sem checar — checar rede faria o verificador falhar sem internet,
+  o oposto do que ele existe para fazer.
+- **O que isso reabre:** Semgrep (o gatilho era "quando o pack de desenvolvimento existir"),
+  quality gates de lint, `agent-browser`, `context7` e principalmente o **superpowers**, que
+  eu havia descartado do produto por ser "metodologia de software num workspace de
+  marketing" — argumento que morreu com a correção.
+- **Ainda falta:** `/instalar` não pergunta o perfil nem entrevista sobre a aplicação; o
+  manual não tem capítulo de produto digital; não existe `templates/` de software.
+- **Status:** ativa
+
 ### 2026-08-21 — RTK e Graphify: instalados na máquina, barrados no produto
 - **Decisão:** instalar os dois no ambiente de desenvolvimento, com as instruções em
   `~/.claude/CLAUDE.md` (nível de máquina) em vez dos arquivos de contexto do repositório.

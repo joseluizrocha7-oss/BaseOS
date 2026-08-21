@@ -36,6 +36,7 @@ forçar um encaixe.
 | Skill | Dispara quando | Arquivo |
 |---|---|---|
 | `/abrir` | primeira mensagem da sessão, "bora trabalhar", "me lembra onde paramos", "quem é esse cliente mesmo" | `.claude/skills/abrir/SKILL.md` |
+| `/adr` | "registra essa decisão", "por que a gente escolheu X", "documenta a arquitetura", depois de escolha técnica cara de reverter | `.claude/skills/adr/SKILL.md` |
 | `/analisar-dados` | usuário entrega CSV, XLSX ou PDF, "dá uma olhada nesses números", "me explica essa planilha", "que conclusão sai daqui" | `.claude/skills/analisar-dados/SKILL.md` |
 | `/anuncio-google` | "monta uma campanha no google", "preciso anunciar no google", "gera o csv do google ads" | `.claude/skills/anuncio-google/SKILL.md` |
 | `/aprovar-post` | "pode publicar aquele post", "sobe o conteúdo do tema X", `/aprovar-post <slug>` | `.claude/skills/aprovar-post/SKILL.md` |
@@ -51,6 +52,7 @@ forçar um encaixe.
 | `/proposta` | "cria uma proposta pra", "proposta comercial", "preciso fechar com X" | `.claude/skills/proposta/SKILL.md` |
 | `/publicar-tema` | "cria o conteúdo sobre X", "transforma esse tema em post", "quero o pacote completo desse assunto" | `.claude/skills/publicar-tema/SKILL.md` |
 | `/relatorio-ads` | "como foi a semana de anúncios", "fecha o relatório de mídia", "analisa essas campanhas" | `.claude/skills/relatorio-ads/SKILL.md` |
+| `/release` | "vamos subir a versão", "fecha a release", "o que entrou nessa versão", "monta o changelog" | `.claude/skills/release/SKILL.md` |
 | `/responder-avaliacoes` | "caiu review nova", "me ajuda a responder isso do Google", texto ou print de avaliação colado | `.claude/skills/responder-avaliacoes/SKILL.md` |
 | `/resumo-semanal` | "o que fizemos essa semana", "manda um status pro cliente", "resumo da semana" | `.claude/skills/resumo-semanal/SKILL.md` |
 | `/reuniao` | "registra a reunião", "anota o que combinamos", "resumo da call" | `.claude/skills/reuniao/SKILL.md` |
@@ -74,6 +76,9 @@ forçar um encaixe.
 - `relatorios/` — Relatórios mensais executivos e análises de ROI
 - `reunioes/` — Notas de reuniões, alinhamentos e decisões estratégicas
 - `saidas/` — Diagnósticos, propostas comerciais e documentos pontuais
+- `specs/` — Especificações e critérios de aceite de aplicação (produto digital)
+- `adrs/` — Decisões de arquitetura, numeradas e permanentes (produto digital)
+- `releases/` — Notas de versão e checklist de deploy (produto digital)
 - `dados/` — Arquivos brutos para análise (CSV, XLSX, PDF)
 - `scripts/` — Automações e scripts utilitários do projeto
 - `tarefas.md` — Checklist de entregas em andamento e backlog
