@@ -85,6 +85,42 @@ function gitDisponivel() {
   }
 }
 
+// Instala o superpowers, que traz o método de desenvolvimento (TDD, depuração
+// sistemática, revisão) direto no assistente do cliente. O marketplace oficial
+// já vem conhecido pelo Claude Code, então basta o install.
+//
+// Nada aqui pode travar a instalação: é rede, é CLI de terceiro, e o BaseOS
+// funciona inteiro sem o plugin — as skills próprias cobrem o essencial. Por
+// isso todo caminho de erro devolve estado em vez de estourar, e o timeout
+// existe para máquina sem internet não deixar o usuário olhando o cursor.
+function prepararSuperpowers() {
+  const claude = (comando) =>
+    execSync(`claude ${comando}`, {
+      cwd: rootDir,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      timeout: 90000,
+    }).toString();
+
+  try {
+    claude('--version');
+  } catch (err) {
+    return { estado: 'sem-claude' };
+  }
+
+  try {
+    if (/superpowers@/.test(claude('plugin list'))) return { estado: 'ja-instalado' };
+  } catch (err) {
+    // Listagem falhou por motivo qualquer: seguir e tentar instalar mesmo assim.
+  }
+
+  try {
+    claude('plugin install superpowers@claude-plugins-official -y');
+    return { estado: 'instalado' };
+  } catch (err) {
+    return { estado: 'falhou', erro: (err.message || '').split('\n')[0] };
+  }
+}
+
 // Cria o histórico local do cliente. Devolve o que de fato aconteceu para a
 // mensagem final poder ser verdadeira.
 function prepararHistorico() {
@@ -197,6 +233,24 @@ async function main() {
   } else {
     console.log('⚠️  Não consegui criar o histórico, então o "desfazer" não vai funcionar.');
     console.log(`   O resto do BaseOS funciona normalmente. Motivo: ${historico.erro}`);
+  }
+
+  // 5. Método de desenvolvimento no assistente
+  const sp = prepararSuperpowers();
+  if (sp.estado === 'instalado') {
+    console.log('✅ Método de desenvolvimento instalado no assistente.');
+    console.log('   Ele passa a testar antes de codar, investigar a causa antes de');
+    console.log('   consertar e revisar o próprio trabalho — sem você pedir.');
+  } else if (sp.estado === 'ja-instalado') {
+    console.log('ℹ️  Método de desenvolvimento já estava instalado no assistente.');
+  } else if (sp.estado === 'sem-claude') {
+    console.log('ℹ️  Claude Code não encontrado — pulei o método de desenvolvimento.');
+    console.log('   Nada quebrou: as skills do BaseOS cobrem o essencial. Para ativar');
+    console.log('   depois, rode: claude plugin install superpowers@claude-plugins-official');
+  } else {
+    console.log('⚠️  Não consegui instalar o método de desenvolvimento no assistente.');
+    console.log('   O BaseOS funciona normalmente sem ele. Para tentar de novo:');
+    console.log('   claude plugin install superpowers@claude-plugins-official');
   }
 
   console.log('\n======================================================');

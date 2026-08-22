@@ -21,6 +21,7 @@ const {
   papel,
   perfil,
   classificarRepositorio,
+  pluginAtivo,
 } = require('./lib/baseos');
 
 const rootDir = path.resolve(__dirname, '..');
@@ -184,6 +185,28 @@ function checarSkills() {
     }
   }
   if (quebradas === 0) ok(`${skills.length} skills com frontmatter válido.`);
+  checarMetodo();
+}
+
+// O superpowers traz o método de desenvolvimento (TDD, depuração sistemática,
+// revisão) e o init:cliente o instala. Ausente, nada quebra — as skills próprias
+// cobrem o essencial — então isto nunca é ALERTA. Lê o settings.json do usuário
+// em vez de chamar o CLI: o verificar roda o tempo todo e não pode ficar lento.
+function checarMetodo() {
+  const os = require('os');
+  let cfg = {};
+  try {
+    cfg = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.claude', 'settings.json'), 'utf8'));
+  } catch (err) { /* sem settings do usuário — trata como ausente */ }
+
+  if (pluginAtivo(cfg.enabledPlugins, 'superpowers')) {
+    ok('método de desenvolvimento ativo no assistente (superpowers).');
+  } else {
+    registrar('PENDENTE', 'método de desenvolvimento não está ativo no assistente.',
+      'rode: claude plugin install superpowers@claude-plugins-official — ele faz o ' +
+      'assistente testar antes de codar e investigar antes de consertar. O BaseOS ' +
+      'funciona sem ele, mas com ele o resultado é melhor.');
+  }
 }
 
 // ---------- versão ----------

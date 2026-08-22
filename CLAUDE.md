@@ -95,6 +95,31 @@ Terminou algo que não tinha skill e que provavelmente vai se repetir? Oferecer:
 
 Entrega relevante fechada pede `/verificar` antes de ser declarada pronta.
 
+### Convivendo com o superpowers
+
+O `npm run init:cliente` instala o plugin `superpowers`, que traz método de
+desenvolvimento pronto e cujas skills **disparam sozinhas**. Onde ele e o BaseOS cobrem a
+mesma coisa, **a skill do BaseOS manda** — ela está em português, lê `_memoria/`, conhece
+o cliente e vale também fora de código:
+
+| Assunto | Usar | Em vez de |
+|---|---|---|
+| Planejar e executar plano | `/planejar` | writing-plans, executing-plans |
+| Depurar | `/depurar` | systematic-debugging |
+| Teste antes do código | `/tdd` | test-driven-development |
+| Rodar tarefas em paralelo | `/paralelizar` | dispatching-parallel-agents, subagent-driven-development |
+| Verificar antes de entregar | `/verificar` + Regra de Ouro #1 | verification-before-completion |
+| Criar skill nova | `/mapear-rotinas` | writing-skills |
+| Fechar versão | `/release` | finishing-a-development-branch |
+| Revisar | agente `revisor` | requesting-code-review, receiving-code-review |
+
+O que o BaseOS **não** cobre fica com o superpowers, e é ganho puro: `brainstorming` e
+`using-git-worktrees`.
+
+Disparando uma skill do superpowers onde existe equivalente do BaseOS: parar, dizer qual
+das duas está sendo usada e por quê. Duas metodologias rodando ao mesmo tempo na mesma
+tarefa é como se perde rastreabilidade do que foi feito.
+
 ---
 
 ## 🎭 Divisão de papéis (opcional)

@@ -65,6 +65,22 @@ forçar um encaixe.
 
 <!-- BASEOS:SKILLS:FIM -->
 
+### Precedência sobre o superpowers
+
+O workspace pode ter o plugin `superpowers` instalado — o `npm run init:cliente` instala —
+e as skills dele disparam sozinhas. Onde os dois cobrem o mesmo assunto, **a skill do
+BaseOS tem precedência**: ela está em português, lê `_memoria/`, conhece o cliente e vale
+também fora de código.
+
+`/planejar` sobre writing-plans e executing-plans · `/depurar` sobre systematic-debugging ·
+`/tdd` sobre test-driven-development · `/paralelizar` sobre dispatching-parallel-agents e
+subagent-driven-development · `/verificar` sobre verification-before-completion ·
+`/mapear-rotinas` sobre writing-skills · `/release` sobre finishing-a-development-branch ·
+agente `revisor` sobre requesting-code-review e receiving-code-review.
+
+O que o BaseOS não cobre fica com o superpowers e é ganho puro: `brainstorming` e
+`using-git-worktrees`.
+
 ---
 
 ## 📁 Estrutura do Workspace

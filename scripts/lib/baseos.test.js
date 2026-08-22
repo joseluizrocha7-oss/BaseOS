@@ -17,6 +17,7 @@ const {
   normalizarEOL,
   mesmoConteudo,
   classificarRepositorio,
+  pluginAtivo,
 } = require('./baseos');
 
 // Monta um AGENTS.md mínimo com prosa antes e depois do bloco marcado.
@@ -384,4 +385,31 @@ test('repositorio: espaço em volta é aparado antes de classificar', () => {
 // localmente, e alerta falso é melhor que silêncio sobre repositório errado.
 test('repositorio: endereço SSH cai como caminho, de propósito', () => {
   assert.equal(classificarRepositorio('git@github.com:acme/app.git').tipo, 'caminho');
+});
+
+// --- plugin ativo ------------------------------------------------------------
+
+// A chave do enabledPlugins inclui o marketplace de onde veio, e o mesmo plugin
+// pode chegar por mais de um. Comparar a chave inteira faria o verificar acusar
+// ausência num cliente que instalou pelo marketplace do autor.
+test('plugin: reconhece independente do marketplace de origem', () => {
+  assert.equal(pluginAtivo({ 'superpowers@claude-plugins-official': true }, 'superpowers'), true);
+  assert.equal(pluginAtivo({ 'superpowers@superpowers-marketplace': true }, 'superpowers'), true);
+});
+
+test('plugin: instalado mas desligado não conta como ativo', () => {
+  assert.equal(pluginAtivo({ 'superpowers@claude-plugins-official': false }, 'superpowers'), false);
+});
+
+test('plugin: ausência não quebra nem vira falso positivo', () => {
+  assert.equal(pluginAtivo(undefined, 'superpowers'), false);
+  assert.equal(pluginAtivo(null, 'superpowers'), false);
+  assert.equal(pluginAtivo({}, 'superpowers'), false);
+  assert.equal(pluginAtivo('nao é objeto', 'superpowers'), false);
+});
+
+// "superpowers-lab" não é "superpowers": prefixo parecido não pode passar.
+test('plugin: nome parecido não conta', () => {
+  assert.equal(pluginAtivo({ 'superpowers-lab@x': true }, 'superpowers'), false);
+  assert.equal(pluginAtivo({ 'outro@x': true, 'superpowers@y': true }, 'superpowers'), true);
 });

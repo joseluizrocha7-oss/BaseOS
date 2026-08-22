@@ -49,9 +49,13 @@ Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, c
    ```bash
    npm run init:cliente
    ```
-   Pergunta o nome e o segmento, marca a pasta como workspace de cliente e cria o
-   histórico local — que é o que permite desfazer qualquer alteração depois. Nada
-   sai do seu computador.
+   Pergunta o nome e o segmento, marca a pasta como workspace de cliente, cria o
+   histórico local — que é o que permite desfazer qualquer alteração depois — e
+   instala o método de desenvolvimento no assistente. Nada sai do seu computador.
+
+   O método (plugin `superpowers`) faz o assistente testar antes de codar,
+   investigar a causa antes de consertar e revisar o próprio trabalho. Sem Claude
+   Code na máquina o passo é pulado com aviso, e o resto funciona igual.
 
 3. **No assistente de IA, rode:**
    ```

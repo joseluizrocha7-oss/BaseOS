@@ -217,6 +217,20 @@ function checarDirecaoSync(configOrigem, configDestino) {
  * Vale também para o cliente cujo editor regrava o arquivo em CRLF sem ele pedir.
  */
 /**
+ * Diz se um plugin está ativo, a partir do mapa `enabledPlugins` do settings.json
+ * do usuário. A chave inclui o marketplace (`nome@marketplace`), que muda conforme
+ * de onde foi instalado — então a comparação é pelo nome antes do "@".
+ *
+ * Ler o arquivo é de graça; chamar o CLI a cada `verificar` não seria.
+ */
+function pluginAtivo(enabledPlugins, nome) {
+  if (!enabledPlugins || typeof enabledPlugins !== 'object') return false;
+  return Object.entries(enabledPlugins).some(
+    ([chave, ligado]) => ligado === true && chave.split('@')[0] === nome
+  );
+}
+
+/**
  * Classifica para onde o campo `repositorio` aponta.
  *
  * Caminho local dá para conferir de verdade com o sistema de arquivos. URL não dá —
@@ -259,6 +273,7 @@ module.exports = {
   perfil,
   checarDirecaoSync,
   classificarRepositorio,
+  pluginAtivo,
   normalizarEOL,
   mesmoConteudo,
   hasRealContent,

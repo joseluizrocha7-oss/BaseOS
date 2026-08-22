@@ -8,6 +8,39 @@
 
 ## Decisões tomadas
 
+### 2026-08-21 — Superpowers entra no produto (decisão do dono, contra recomendação)
+- **Decisão:** o `npm run init:cliente` passa a instalar o plugin `superpowers` na máquina
+  do cliente. As skills dele disparam sozinhas no workspace do cliente, e isso é
+  intencional.
+- **Motivo do dono do produto:** o cliente compra o BaseOS pela praticidade de montar um
+  vibe coding completo e profissional **sem erro de iniciante**. Método disparando sozinho
+  é exatamente o que ele está pagando para ter — não é ruído, é o produto.
+- **O risco que eu havia levantado, e que fica registrado:** dois arnês competindo pelo
+  mesmo fluxo dentro do workspace. Endereçado com **precedência explícita** no `CLAUDE.md` e
+  no `AGENTS.md`: onde os dois cobrem o mesmo assunto, a skill do BaseOS manda — ela está em
+  português, lê `_memoria/`, conhece o cliente e vale também fora de código. O que o BaseOS
+  não cobre fica com o superpowers e é ganho puro (`brainstorming`, `using-git-worktrees`).
+- **Custo medido, não estimado:** `claude plugin details` → **~688 tokens sempre ligados**,
+  em toda sessão. Por invocação vai de ~800 (executing-plans) a ~11,8k
+  (subagent-driven-development). Um hook de SessionStart, sem custo de contexto.
+- **Mecanismo:** o marketplace `claude-plugins-official` já vem conhecido pelo Claude Code,
+  então basta `claude plugin install superpowers@claude-plugins-official -y`. Declarar
+  `enabledPlugins`/`extraKnownMarketplaces` no `.claude/settings.json` do projeto **não
+  instala nada** — a issue anthropics/claude-code#32606 foi fechada por inatividade, não
+  corrigida. Por isso a instalação acontece no `init:cliente`, por CLI, e não por
+  configuração que viaja no ZIP.
+- **Degradação:** tudo em `prepararSuperpowers()` devolve estado, nunca estoura. Sem Claude
+  Code no PATH, pula com aviso e mostra o comando para ativar depois. Timeout de 90s para
+  máquina sem internet não deixar o usuário travado. Verificado nos dois caminhos.
+- **O `/verificar` avisa quando falta**, como PENDENTE e nunca ALERTA — o BaseOS funciona
+  inteiro sem o plugin. A checagem lê o `~/.claude/settings.json` em vez de chamar o CLI:
+  o verificar roda o tempo todo e não pode ficar lento.
+- **Por que `/depurar` e `/tdd` continuam existindo mesmo com o plugin instalado:** estão em
+  português, `/depurar` vale para campanha e relatório além de código, e os dois ficam
+  amarrados às Regras de Ouro e ao `/adr`. Plugin que falhe ao instalar não deixa o produto
+  sem método.
+- **Status:** ativa
+
 ### 2026-08-21 — Superpowers: absorvido, não instalado no produto
 - **Decisão:** absorver as duas skills que cobrem buraco real do BaseOS — depuração
   sistemática e TDD — reescritas em português e ligadas às Regras de Ouro. O plugin não
