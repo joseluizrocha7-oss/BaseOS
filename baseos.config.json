@@ -1,19 +1,19 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "nomeAgencia": "Sua Agência / Estúdio Digital",
+  "nomeAgencia": "Rocha Digital Studio",
   "whiteLabel": true,
   "versaoBaseOS": "2.4.0",
   "schemaVersion": 1,
-  "role": "template",
+  "role": "client",
   "profile": "marketing",
   "repositorio": "",
-  "dominioStagingPadrao": "seu-staging.com",
-  "suporteEmail": "contato@suaagencia.com",
-  "repositorioTemplate": "https://github.com/seu-usuario/BaseOS",
+  "dominioStagingPadrao": "roshadigitalstudio.com.br",
+  "suporteEmail": "joseluizrocha7@gmail.com",
+  "repositorioTemplate": "https://github.com/joseluizrocha7/BaseOS",
   "designSystem": {
     "theme": "modern-dark-glass",
-    "primaryColor": "#6366f1",
-    "secondaryColor": "#ec4899",
+    "primaryColor": "#0284c7",
+    "secondaryColor": "#16a34a",
     "fontFamily": "Inter, system-ui, sans-serif"
   },
   "agentes": {
