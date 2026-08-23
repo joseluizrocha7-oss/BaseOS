@@ -8,6 +8,19 @@
 
 ## Decisões tomadas
 
+> **Memória da rodada atual:** implementação, evidências e bloqueadores comerciais estão em
+> `specs/memoria-implementacoes-e-prontidao-comercial-2026-08-23.md`.
+
+### 2026-08-23 — Núcleo + capabilities e App Adapter executável
+- **Decisão:** `profile` deixa de ser contrato operacional. O manifesto v2 usa capabilities
+  combináveis (`marketing`, `engineering`) e lista `projects`. Aplicações novas ficam por padrão em
+  `apps/<nome>/`; caminho externo continua compatível.
+- **Implementado:** schema e registry versionados, migração de config v1, doctor/verify de engenharia,
+  detecção de gates Node, execução sem shell e evidência local em JSON.
+- **Ainda falta:** instalação física seletiva por capability, adapters de Python/outros ecossistemas,
+  geração automática dos quatro índices e vertical de publicação Meta ponta a ponta.
+- **Status:** ativa; substitui a premissa operacional de `profile` descrita no backlog antigo
+
 ### 2026-08-21 — Superpowers entra no produto (decisão do dono, contra recomendação)
 - **Decisão:** o `npm run init:cliente` passa a instalar o plugin `superpowers` na máquina
   do cliente. As skills dele disparam sozinhas no workspace do cliente, e isso é
@@ -404,17 +417,16 @@ Depende de `scripts/` estar visível para o agente (feito) e, para vídeo, do `y
 
 ### Próximas frentes acordadas
 
-1. **Packs por perfil.** O manifesto (`role` + `profile`) já existe e o `verificar.js` já respeita
-   os dois. Falta a parte estrutural: a instalação criar só as pastas daquele perfil, e as 9 skills
+1. **Instalação seletiva por capability.** O manifesto v2 e o registry já existem. Falta a
+   instalação criar só as pastas daquele domínio, e as skills
    exclusivas de marketing (`/anuncio-google`, `/relatorio-ads`, `/seo`, `/carrossel`,
    `/publicar-tema`, `/aprovar-post`, `/responder-avaliacoes`, `/resumo-semanal`, `/proposta`) serem
    instaladas por perfil em vez de virem todas sempre. **Atenção ao acoplamento:** o `verificar.js`
    compara o índice de skills com as pastas instaladas e falha quando divergem — instalação parcial
    quebra o verificador se o índice continuar sendo uma lista fixa. `consultoria` só entra na lista
    de perfis válidos quando tiver implementação.
-2. **Pack de desenvolvimento.** Specs, ADRs, critérios de aceite, testes, migrations, releases. Junto
-   dele, o conceito de workspace que aponta para um repositório de produto que vive fora dele — com o
-   `verificar` acusando quando os dois divergem.
+2. **Expandir o App Adapter.** O adapter Node e os gates já existem. Faltam Python, migrations,
+   segurança, dependências e integração com CI/deploy.
 3. **Agentes de produção e revisão.** Um `implementador` (mudança já decidida, paraleliza com worktree)
    e um `revisor` adversarial que nunca escreveu o código. Papéis por formato de saída e por
    independência, não por cargo — "PM" e "dev sênior" como personas não acrescentam capacidade, e

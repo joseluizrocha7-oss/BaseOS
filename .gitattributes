@@ -1,0 +1,8 @@
+ROADMAP.md export-ignore
+specs/*.md export-ignore
+adrs/*.md export-ignore
+saidas/diagnostico-*.md export-ignore
+saidas/evidencias/ export-ignore
+graphify-out/ export-ignore
+dist/ export-ignore
+

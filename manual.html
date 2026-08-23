@@ -183,11 +183,11 @@
 <div class="wrap">
 
 <header class="hero">
-  <div class="pill">BASEOS v2.4.0 · MANUAL OFICIAL</div>
+  <div class="pill">BASEOS v2.5.0 · MANUAL OFICIAL</div>
   <h1>Um cérebro de IA <span class="grad-text">por cliente</span>.<br>Este manual coloca o seu no ar.</h1>
   <p class="lead">O BaseOS transforma uma pasta no computador em um sistema de memória e produção
   para cada cliente que você atende. Aqui você aprende a instalar, alimentar a memória e usar as
-  22 skills — do diagnóstico ao carrossel pronto.</p>
+  27 skills — do diagnóstico ao carrossel pronto.</p>
 </header>
 
 <div class="card destaque" id="travou">
@@ -240,10 +240,10 @@ respeitam o tom de voz, propostas usam números reais.</p>
 a memória é texto puro, qualquer agente lê.</p>
 
 <h2 id="instalacao"><span class="num">02</span>Pré-requisitos e instalação</h2>
-<p>Você precisa de três ferramentas gratuitas e um assistente de IA. Instalação única — vale para
-todos os clientes que você criar depois.</p>
+<p>Você não precisa descobrir sozinho o que já está instalado. O primeiro clique do BaseOS faz o
+diagnóstico com ferramentas do próprio sistema, antes de depender do Node.</p>
 <ol class="passos">
-  <li><strong>Git</strong> — controle de versão. Baixe em <a href="https://git-scm.com/downloads" target="_blank">git-scm.com/downloads</a>
+  <li><strong>Git</strong> — histórico, diff e “desfazer”. É obrigatório na instalação comercial para que todo cliente comece com uma rede de segurança. Baixe em <a href="https://git-scm.com/downloads" target="_blank">git-scm.com/downloads</a>
   e instale com as opções padrão. Para conferir: abra o terminal e rode <code>git --version</code>.</li>
   <li><strong>Node.js LTS</strong> — roda os scripts do BaseOS. Baixe em <a href="https://nodejs.org" target="_blank">nodejs.org</a>
   (versão LTS). Confira com <code>node --version</code>.</li>
@@ -253,8 +253,12 @@ todos os clientes que você criar depois.</p>
   Depois rode <code>claude</code> uma vez para fazer login na sua conta Anthropic (planos Pro ou Max).
   Alternativas: Gemini CLI ou Antigravity — o BaseOS traz <code>AGENTS.md</code> e funciona igual.</li>
 </ol>
-<div class="nota"><strong>Windows:</strong> use o terminal integrado do VS Code (atalho <code>Ctrl+'</code>).
-Todos os comandos deste manual funcionam nele.</div>
+<div class="nota"><strong>Python e pip:</strong> não são requisitos do BaseOS. O <code>/instalar</code>
+só pede essas ferramentas quando detectar uma aplicação Python; projetos Node e workspaces de
+marketing não precisam delas.</div>
+<div class="nota"><strong>Primeiro diagnóstico:</strong> no Windows, dê duplo clique em
+<code>INICIAR-BASEOS.cmd</code>. No macOS/Linux, rode <code>sh INICIAR-BASEOS.sh</code>. Se Node, npm
+ou Git faltarem, o launcher mostra os links oficiais e não instala nada silenciosamente.</div>
 
 <h2 id="primeiro-cliente"><span class="num">03</span>Seu primeiro cliente em 10 minutos</h2>
 <ol class="passos">
@@ -262,14 +266,16 @@ Todos os comandos deste manual funcionam nele.</div>
   na área de membros abre numa pasta chamada <code>BaseOS</code>. Renomeie para o nome do cliente e
   guarde onde preferir — algo como <code>Clientes/Padaria do João</code>. Cada cliente é uma cópia
   independente: o que você faz em um não afeta os outros.</li>
-  <li><strong>Abra a pasta no VS Code</strong> (Arquivo → Abrir Pasta) e abra o terminal integrado.</li>
-  <li><strong>Rode o inicializador:</strong>
-  <pre><code>npm run init:cliente</code></pre>
+  <li><strong>Prepare o computador e a pasta.</strong> No Windows, dê duplo clique em
+  <code>INICIAR-BASEOS.cmd</code>. No macOS/Linux, abra o terminal na pasta e rode:
+  <pre><code>sh INICIAR-BASEOS.sh</code></pre>
+  Se alguma ferramenta faltar, instale pelos links oficiais mostrados e execute o launcher de novo.
+  Com tudo pronto, ele chama o inicializador automaticamente.</li>
+  <li><strong>Responda às duas perguntas do inicializador.</strong>
   Ele pergunta o nome e o segmento do cliente, marca a pasta como workspace desse cliente, cria
   o <strong>histórico local</strong> — é isso que permite desfazer qualquer alteração depois — e instala
   o <strong>método de desenvolvimento</strong> no assistente. Nada sai do
-  seu computador e você não precisa de conta em lugar nenhum. Se o Git não estiver instalado, o
-  script avisa que o desfazer não vai funcionar e segue; o resto do BaseOS funciona igual.
+  seu computador e você não precisa de conta em lugar nenhum.
   <p style="margin-top:10px">O método faz o assistente <strong>testar antes de escrever código, investigar a causa
   antes de consertar e revisar o próprio trabalho</strong> — sem você precisar pedir. É o que separa um
   projeto feito com IA de um projeto feito com IA <em>e</em> disciplina. Você não precisa saber que
@@ -279,7 +285,8 @@ Todos os comandos deste manual funcionam nele.</div>
   Dentro do Claude Code, digite:
   <pre><code>/instalar</code></pre>
   É uma entrevista de ~10 minutos sobre o negócio: o que vende, para quem, como fala, quem concorre,
-  qual o foco do momento. As respostas preenchem a memória automaticamente.</li>
+  qual o foco do momento e se o workspace cuida de marketing, engenharia ou ambos. As respostas
+  preenchem a memória e o manifesto automaticamente.</li>
   <li><strong>Pronto — teste.</strong> Feche e abra uma nova conversa, digite <code>/abrir</code> e veja o sistema
   devolver um resumo do cliente sem você explicar nada. A partir daqui, é só trabalhar.</li>
 </ol>
@@ -339,7 +346,7 @@ da sua agência, e-mail de suporte e cores — propostas e relatórios saem com 
 <p><strong>Semanal:</strong> <code>/resumo-semanal</code> gera o boletim executivo pronto para mandar ao cliente.<br>
 <strong>Mensal:</strong> <code>/relatorio-ads</code> com os exports do mês + <code>/diagnostico</code> para reler a estratégia.</p>
 
-<h2 id="skills"><span class="num">07</span>Referência das 22 skills</h2>
+<h2 id="skills"><span class="num">07</span>Referência das 27 skills</h2>
 <p>Digite o comando no Claude Code ou simplesmente peça em linguagem natural — a skill certa é acionada.</p>
 
 <!-- BASEOS:SKILLS:INICIO -->
@@ -360,7 +367,7 @@ da sua agência, e-mail de suporte e cores — propostas e relatórios saem com 
 <div class="skill-grid">
   <div class="skill"><code>/carrossel</code><p>Carrossel 1080×1350 com a identidade do cliente + legenda, pronto para postar.</p></div>
   <div class="skill"><code>/publicar-tema</code><p>Um tema vira artigo de blog + carrossel + legendas para Instagram, Facebook e LinkedIn.</p></div>
-  <div class="skill"><code>/aprovar-post</code><p>Publica um conteúdo aprovado: deploy do blog e post nas redes.</p></div>
+  <div class="skill"><code>/aprovar-post</code><p>Publica um conteúdo aprovado quando os adaptadores estão configurados: deploy do blog e post nas redes, sempre com confirmação explícita.</p></div>
   <div class="skill"><code>/seo</code><p>Fluxo completo em 8 passos: demanda, concorrência, on-page, conteúdo, GEO (aparecer nas IAs).</p></div>
   <div class="skill"><code>/responder-avaliacoes</code><p>Respostas curtas e humanas para reviews do Google, no padrão da marca.</p></div>
 </div>
@@ -379,6 +386,9 @@ da sua agência, e-mail de suporte e cores — propostas e relatórios saem com 
 </div>
 
 <div class="cat-label">Produto digital</div>
+<p>Aplicações novas podem viver em <code>apps/&lt;nome&gt;/</code>. O BaseOS detecta os gates Node sem
+executar nada com <code>npm run engenharia:doctor</code>; para rodar lint, testes e build e guardar
+a prova, use <code>npm run engenharia:verify</code>.</p>
 <div class="skill-grid">
   <div class="skill"><code>/adr</code><p>Registra uma decisão de arquitetura: o que foi escolhido, o que foi descartado e o que essa escolha vai custar depois.</p></div>
   <div class="skill"><code>/release</code><p>Fecha uma versão: o que mudou pra quem usa, checklist antes de subir e como voltar atrás.</p></div>
@@ -460,8 +470,8 @@ resolve — na maioria das vezes é mais rápido que procurar aqui. Ver
 <a href="#travou">Antes de tudo</a>.</div>
 <div class="table-scroll"><table>
   <tr><th>Sintoma</th><th>Causa provável e solução</th></tr>
-  <tr><td><code>npm não é reconhecido</code></td><td>Node.js não instalado ou terminal aberto antes da instalação. Instale o Node LTS e reabra o VS Code.</td></tr>
-  <tr><td><code>git não é reconhecido</code></td><td>Git não instalado. O BaseOS funciona sem ele, mas você fica sem o desfazer. Instale, reabra o terminal e rode <code>npm run init:cliente</code> de novo.</td></tr>
+  <tr><td><code>npm não é reconhecido</code></td><td>Node.js não instalado ou terminal aberto antes da instalação. Execute <code>INICIAR-BASEOS.cmd</code> para diagnosticar, instale o Node LTS pelo link mostrado e tente novamente.</td></tr>
+  <tr><td><code>git não é reconhecido</code></td><td>Git não instalado. Execute o launcher, instale pelo link oficial mostrado e tente novamente; a instalação comercial não segue sem a proteção de desfazer.</td></tr>
   <tr><td>Skill não dispara</td><td>Digite o comando explícito (<code>/carrossel</code>). Se não existir, o workspace pode estar desatualizado — rode <code>/atualizar-baseos</code>.</td></tr>
   <tr><td>Respostas genéricas</td><td>Memória vazia ou rasa. Rode <code>/instalar</code> (se nunca rodou) ou alimente <code>_memoria/</code> com <code>/reuniao</code> e <code>/atualizar</code>.</td></tr>
   <tr><td>IA "esqueceu" uma decisão</td><td>Decisão não registrada. Grave em <code>_memoria/decisoes.md</code> — a partir daí entra em todo contexto.</td></tr>
@@ -481,7 +491,7 @@ revender ou redistribuir o template. Detalhes em <code>LICENCA.md</code> na raiz
 
 <footer>
   <div class="brand" style="margin-bottom:8px">&lt;BASE<span class="grad-text">OS</span>/&gt;</div>
-  BaseOS v2.4.0 · um produto <strong>Rocha Digital Studio</strong> · rochadigitalstudio.com.br<br>
+  BaseOS v2.5.0 · um produto <strong>Rocha Digital Studio</strong> · rochadigitalstudio.com.br<br>
   © 2026 — Todos os direitos reservados.
 </footer>
 

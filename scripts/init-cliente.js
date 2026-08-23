@@ -205,7 +205,14 @@ async function main() {
   // Material de venda e de desenvolvimento do BaseOS não pertence à pasta de um
   // cliente — o README explica como distribuir o produto e o ROADMAP é backlog
   // interno. O manual fica: é o guia de quem opera, e é útil ter à mão.
-  const removidos = ['README.md', 'ROADMAP.md'].filter(arq => {
+  const internos = [
+    'README.md',
+    'ROADMAP.md',
+    ...['specs', 'adrs'].flatMap(dir => fs.existsSync(path.join(rootDir, dir))
+      ? fs.readdirSync(path.join(rootDir, dir)).filter(nome => nome.endsWith('.md')).map(nome => `${dir}/${nome}`)
+      : []),
+  ];
+  const removidos = internos.filter(arq => {
     const alvo = path.join(rootDir, arq);
     if (!fs.existsSync(alvo)) return false;
     fs.rmSync(alvo);
@@ -213,7 +220,7 @@ async function main() {
   });
   console.log('✅ Pasta marcada como workspace de cliente.');
   if (removidos.length) {
-    console.log(`   (${removidos.join(' e ')} saíram — são documentos do produto, não deste cliente.)`);
+    console.log(`   (${removidos.length} documento(s) interno(s) saíram — são do produto BaseOS, não deste cliente.)`);
   }
 
   // 4. Histórico local

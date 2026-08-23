@@ -45,7 +45,9 @@ arquivos de legenda. Peça ausente encerra a execução com relatório do que n�
 
 **2. Pedir confirmação.** Publicação é irreversível na prática — uma vez no Instagram, apagar
 deixa rastro. Mostrar título, quantidade de slides, começo da legenda e a URL que o artigo terá.
-Perguntar se pode seguir.
+Perguntar se pode publicar esse conteúdo nos canais listados. A resposta precisa ser explícita
+e acontecer nesta conversa. Autorizações genéricas dadas antes, como “pode seguir com as
+melhorias”, não contam como aprovação de publicação.
 
 **3. Tirar do rascunho.** No frontmatter do artigo, `draft: true` passa a `draft: false`.
 
@@ -93,6 +95,7 @@ Publicado: <título>
 ## Regras
 
 - Nada irreversível sem confirmação explícita nesta sessão
+- A confirmação precisa nomear ou responder à prévia do conteúdo e dos canais; autorização genérica não vale
 - Pré-requisito ausente interrompe tudo — publicação pela metade é pior que nenhuma
 - Push falhou: reverter `draft` para `true` antes de encerrar, deixando o estado consistente
 - Deploy não concluído dentro do prazo: parar antes de chamar a Meta e explicar o que houve

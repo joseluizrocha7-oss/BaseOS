@@ -33,6 +33,9 @@ Esta skill implementa a **regra de ouro de verificação pré-entrega**: a IA é
    só vira falha com `--estrito`. Alerta não se contorna: corrigir antes de seguir.
 
 2. **Checagem de Entregas Recentes:**
+   - **Aplicações (`projects`):** Rodar `npm run engenharia:doctor` para conferir a descoberta e
+     `npm run engenharia:verify` para executar lint, typecheck, teste, build e E2E declarados ou detectados.
+     Evidência vermelha bloqueia a entrega.
    - **Sites / LPs (`sites/`):** Verificar se o HTML/CSS renderiza corretamente, não possui erros de sintaxe ou links quebrados, e atende ao padrão estético do `identidade/design-guide.md`.
    - **Conteúdos / Posts (`conteudo/`):** Confirmar tom de voz com `_memoria/preferencias.md` e ausência de placeholders.
    - **Relatórios & Diagnósticos (`relatorios/`, `saidas/`):** Confirmar formatação visual limpa, tabelas markdown corretas e presença de conclusões acionáveis.

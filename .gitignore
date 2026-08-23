@@ -23,6 +23,10 @@ desktop.ini
 *.tmp
 *.log
 
+# Evidência bruta dos gates pode conter saída de build/teste e fica local por padrão
+saidas/evidencias/*.json
+!saidas/evidencias/.gitkeep
+
 # Backups do BaseOS — gerados pelo /atualizar-baseos e pelo init:cliente
 .baseos-backup/
 .git-template-backup-*/
@@ -50,6 +54,7 @@ dados/*
 !specs/.gitkeep
 !adrs/.gitkeep
 !releases/.gitkeep
+!apps/.gitkeep
 
 # ZIP de distribuição gerado pelo npm run empacotar
 dist/

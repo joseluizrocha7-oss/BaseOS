@@ -18,6 +18,10 @@ const {
   mesmoConteudo,
   classificarRepositorio,
   pluginAtivo,
+  capacidades,
+  projetos,
+  validarRegistry,
+  migrarConfigV2,
 } = require('./baseos');
 
 // Monta um AGENTS.md mínimo com prosa antes e depois do bloco marcado.
@@ -412,4 +416,75 @@ test('plugin: ausência não quebra nem vira falso positivo', () => {
 test('plugin: nome parecido não conta', () => {
   assert.equal(pluginAtivo({ 'superpowers-lab@x': true }, 'superpowers'), false);
   assert.equal(pluginAtivo({ 'outro@x': true, 'superpowers@y': true }, 'superpowers'), true);
+});
+
+test('manifesto v2: expõe as APIs de capabilities, projetos e registry', () => {
+  assert.equal(typeof capacidades, 'function');
+  assert.equal(typeof projetos, 'function');
+  assert.equal(typeof validarRegistry, 'function');
+});
+
+test('capabilities: manifesto v2 aceita marketing e engineering juntas', () => {
+  assert.deepEqual(capacidades({ capabilities: ['marketing', 'engineering'] }), {
+    ativas: ['marketing', 'engineering'], erros: [], origem: 'capabilities',
+  });
+});
+
+test('capabilities: profile antigo migra para uma capability', () => {
+  assert.deepEqual(capacidades({ profile: 'produto-digital' }).ativas, ['engineering']);
+  assert.deepEqual(capacidades({ profile: 'marketing' }).ativas, ['marketing']);
+});
+
+test('capabilities: valor desconhecido é erro, não fallback silencioso', () => {
+  const result = capacidades({ capabilities: ['engineering', 'vendas'] });
+  assert.deepEqual(result.ativas, ['engineering']);
+  assert.match(result.erros[0], /vendas/);
+});
+
+test('projetos: lista v2 preserva projeto local e comandos em arrays', () => {
+  const result = projetos({ projects: [{
+    id: 'app', type: 'software', root: 'apps/app', commands: { test: ['npm', 'test'] },
+  }] });
+  assert.equal(result.erros.length, 0);
+  assert.deepEqual(result.itens[0], {
+    id: 'app', type: 'software', root: 'apps/app', commands: { test: ['npm', 'test'] },
+  });
+});
+
+test('projetos: repositorio legado vira projeto software', () => {
+  const result = projetos({ repositorio: 'C:\\codigo\\app' });
+  assert.equal(result.origem, 'repositorio');
+  assert.equal(result.itens[0].id, 'produto');
+  assert.equal(result.itens[0].root, 'C:\\codigo\\app');
+});
+
+test('projetos: ids duplicados e comando string são recusados', () => {
+  const result = projetos({ projects: [
+    { id: 'app', type: 'software', root: '.', commands: { test: 'npm test' } },
+    { id: 'app', type: 'software', root: 'outro' },
+  ] });
+  assert.equal(result.erros.length, 2);
+});
+
+test('registry: cobre exatamente as skills e recusa duplicata', () => {
+  const registry = { capabilities: {
+    core: { skills: ['abrir'] }, marketing: { skills: ['seo'] }, engineering: { skills: ['tdd'] },
+  } };
+  assert.equal(validarRegistry(registry, ['abrir', 'seo', 'tdd']).ok, true);
+  const duplicado = { capabilities: {
+    core: { skills: ['abrir'] }, marketing: { skills: ['abrir'] }, engineering: { skills: [] },
+  } };
+  assert.equal(validarRegistry(duplicado, ['abrir']).ok, false);
+  assert.match(validarRegistry(duplicado, ['abrir']).erros.join(' '), /mais de uma/);
+});
+
+test('manifesto v2: migra profile e repositorio sem apagar campos próprios', () => {
+  assert.equal(typeof migrarConfigV2, 'function');
+  const migrated = migrarConfigV2({
+    schemaVersion: 1, profile: 'produto-digital', repositorio: 'apps/app', nomeAgencia: 'Acme',
+  });
+  assert.equal(migrated.schemaVersion, 2);
+  assert.deepEqual(migrated.capabilities, ['engineering']);
+  assert.equal(migrated.projects[0].root, 'apps/app');
+  assert.equal(migrated.nomeAgencia, 'Acme');
 });

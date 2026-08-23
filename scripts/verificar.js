@@ -19,9 +19,11 @@ const {
   extrairBloco,
   lerConfig,
   papel,
-  perfil,
   classificarRepositorio,
   pluginAtivo,
+  capacidades,
+  projetos,
+  validarRegistry,
 } = require('./lib/baseos');
 
 const rootDir = path.resolve(__dirname, '..');
@@ -29,7 +31,8 @@ const estrito = process.argv.includes('--estrito');
 
 const config = lerConfig(rootDir);
 const ROLE = papel(config);
-const PROFILE = perfil(config);
+const CAPS = capacidades(config);
+const PROJECTS = projetos(config);
 
 // Só o template precisa dos arquivos do produto (README, manual, package.json).
 // Num workspace de cliente esses arquivos são removidos de propósito.
@@ -188,6 +191,28 @@ function checarSkills() {
   checarMetodo();
 }
 
+function checarManifestoV2() {
+  if (CAPS.erros.length) {
+    CAPS.erros.forEach(erro => registrar('ALERTA', erro, 'corrija o campo "capabilities" em baseos.config.json.'));
+  } else {
+    ok(`capabilities ativas: ${CAPS.ativas.join(', ')}${CAPS.origem === 'profile' ? ' (compatibilidade v1)' : ''}.`);
+  }
+  PROJECTS.erros.forEach(erro => registrar('ALERTA', erro, 'corrija o campo "projects" em baseos.config.json.'));
+
+  const registryRaw = ler('baseos.registry.json');
+  if (registryRaw === null) {
+    registrar('ALERTA', 'baseos.registry.json não encontrado.', 'recupere o arquivo pelo /atualizar-baseos.');
+    return;
+  }
+  try {
+    const result = validarRegistry(JSON.parse(registryRaw), skillsInstaladas());
+    if (result.ok) ok(`registry cobre as ${result.skills.length} skills instaladas.`);
+    else result.erros.forEach(erro => registrar('ALERTA', erro, 'corrija baseos.registry.json ou a pasta .claude/skills/.'));
+  } catch (err) {
+    registrar('ALERTA', `baseos.registry.json inválido: ${err.message}`, 'corrija a formatação JSON.');
+  }
+}
+
 // O superpowers traz o método de desenvolvimento (TDD, depuração sistemática,
 // revisão) e o init:cliente o instala. Ausente, nada quebra — as skills próprias
 // cobrem o essencial — então isto nunca é ALERTA. Lê o settings.json do usuário
@@ -295,7 +320,7 @@ function checarHigiene() {
 
 console.log('\n======================================================');
 console.log('BaseOS — Verificação de integridade' + (estrito ? ' (modo estrito)' : ''));
-console.log(`Workspace: ${ROLE} · perfil: ${PROFILE}`);
+console.log(`Workspace: ${ROLE} · capabilities: ${CAPS.ativas.join(', ') || 'inválidas'}`);
 console.log('======================================================\n');
 
 console.log('1. Memória do cliente (_memoria/) e identidade:');
@@ -309,10 +334,12 @@ checkFile('identidade/design-guide.md', 'Guia Visual');
 
 console.log('\n2. Configuração e instruções de agente:');
 checkFile('baseos.config.json', 'Configuração White Label');
+checkFile('baseos.schema.json', 'Schema do manifesto');
 checarContextoDeAgentes();
 
 console.log('\n3. Skills instaladas:');
 checarSkills();
+checarManifestoV2();
 
 console.log('\n4. Índice de skills por arquivo de contexto:');
 checarIndice('AGENTS.md', /\.claude\/skills\/([a-z0-9-]+)\/SKILL\.md/g, 'ALERTA');
@@ -363,7 +390,6 @@ checarHigiene();
 // jeito mais comum de a memória virar ficção.
 {
   console.log('\n8. Produto digital:');
-  const repo = (config.repositorio || '').trim();
   const conta = (pasta) => {
     const dir = path.join(rootDir, pasta);
     if (!fs.existsSync(dir)) return 0;
@@ -373,25 +399,31 @@ checarHigiene();
   const adrs = conta('adrs');
   const releases = conta('releases');
 
-  if (!repo && specs === 0 && adrs === 0 && releases === 0) {
+  if (ehTemplate) {
+    console.log(`  [INFO] Template com ${specs} spec(s) e ${adrs} ADR(s) internas; init:cliente remove esses documentos.`);
+  } else if (PROJECTS.itens.length === 0 && specs === 0 && adrs === 0 && releases === 0) {
     console.log('  [INFO] Nenhuma frente de produto digital neste workspace.');
   } else {
-    console.log(`  [INFO] ${specs} spec(s), ${adrs} ADR(s), ${releases} release(s).`);
+    console.log(`  [INFO] ${PROJECTS.itens.length} projeto(s), ${specs} spec(s), ${adrs} ADR(s), ${releases} release(s).`);
 
-    const apontamento = classificarRepositorio(repo);
-    if (apontamento.tipo === 'vazio') {
+    if (PROJECTS.itens.length === 0) {
       registrar('PENDENTE', 'há material de produto digital, mas nenhum repositório apontado.',
-        'preencha "repositorio" em baseos.config.json com o caminho ou a URL do código. ' +
+        'adicione um item em "projects" no baseos.config.json com o caminho ou a URL do código. ' +
         'Sem isso o workspace guarda spec de um produto que ninguém sabe onde fica.');
-    } else if (apontamento.tipo === 'caminho') {
-      // Caminho local dá pra conferir de verdade; URL não dá.
-      if (fs.existsSync(apontamento.valor)) ok(`repositório do produto encontrado em ${apontamento.valor}.`);
-      else {
-        registrar('ALERTA', `o repositório apontado não existe: ${apontamento.valor}`,
-          'corrija o campo "repositorio" em baseos.config.json, ou remova se o produto saiu de escopo.');
-      }
     } else {
-      ok(`repositório do produto: ${apontamento.valor}`);
+      for (const project of PROJECTS.itens) {
+        const apontamento = classificarRepositorio(project.root);
+        if (apontamento.tipo === 'url') {
+          ok(`projeto '${project.id}' aponta para ${apontamento.valor}.`);
+        } else {
+          const projectPath = path.isAbsolute(apontamento.valor)
+            ? apontamento.valor
+            : path.resolve(rootDir, apontamento.valor);
+          if (fs.existsSync(projectPath)) ok(`projeto '${project.id}' encontrado em ${projectPath}.`);
+          else registrar('ALERTA', `o root do projeto '${project.id}' não existe: ${projectPath}`,
+            'corrija projects[].root ou remova o projeto se ele saiu de escopo.');
+        }
+      }
     }
 
     if (specs > 0 && adrs === 0) {

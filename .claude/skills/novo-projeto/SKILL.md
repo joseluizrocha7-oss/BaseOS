@@ -29,14 +29,16 @@ A natureza da entrega define onde a pasta nasce:
 | Campanha paga | `ads/<nome>/` |
 | Série de conteúdo | `conteudo/<nome>/` |
 | Automação | `scripts/<nome>/` |
-| Aplicação, sistema, produto digital | `specs/<nome>/` — ver abaixo |
+| Aplicação, sistema, produto digital | `apps/<nome>/` + `specs/<nome>/` — ver abaixo |
 | Mistura de várias | perguntar qual é a entrega principal e usar a pasta dela |
 
-**Aplicação é diferente das outras:** o código não mora aqui. O workspace guarda a
-inteligência — spec, decisão de arquitetura, release — e aponta para o repositório do
-produto, que vive fora. Nesse caso, perguntar onde o código fica e gravar o caminho ou a
-URL no campo `repositorio` de `baseos.config.json`. Sem isso o workspace vira uma pasta
-de documento solto, sem nada verificável do outro lado.
+**Aplicação é diferente das outras:** por padrão, código e inteligência ficam no mesmo workspace.
+Criar ou anexar `apps/<nome>/`, criar a spec em `specs/<nome>/` e registrar um item em `projects`
+no `baseos.config.json`. Produto já existente pode usar caminho absoluto ou URL, mas avisar quando o
+ambiente não permitir executar os gates. Antes de fechar, rodar `npm run engenharia:doctor`.
+Se for uma aplicação Node nova e ainda vazia, copiar `templates/app-node-base/` para `apps/<nome>/`
+em vez de inventar a estrutura. O template já traz gates reais de lint, teste e build; adaptar o
+domínio depois. Não usar esse template quando outra stack tiver sido escolhida.
 
 ### 3. Montar
 

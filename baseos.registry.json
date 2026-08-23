@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "capabilities": {
+    "core": {
+      "required": true,
+      "skills": [
+        "abrir",
+        "atualizar",
+        "atualizar-baseos",
+        "instalar",
+        "mapear-rotinas",
+        "novo-projeto",
+        "planejar",
+        "salvar",
+        "verificar"
+      ]
+    },
+    "marketing": {
+      "required": false,
+      "skills": [
+        "analisar-dados",
+        "anuncio-google",
+        "aprovar-post",
+        "carrossel",
+        "diagnostico",
+        "email-profissional",
+        "proposta",
+        "publicar-tema",
+        "relatorio-ads",
+        "responder-avaliacoes",
+        "resumo-semanal",
+        "reuniao",
+        "seo"
+      ]
+    },
+    "engineering": {
+      "required": false,
+      "skills": [
+        "adr",
+        "depurar",
+        "paralelizar",
+        "release",
+        "tdd"
+      ]
+    }
+  }
+}

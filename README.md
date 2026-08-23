@@ -1,6 +1,6 @@
 # BaseOS — Sistema Operacional de IA (White Label)
 
-**O sistema operacional de IA para qualquer negócio e agência digital.**
+**Engineering harness e sistema operacional de IA para produto e marketing.**
 
 BaseOS transforma um repositório Git em um cérebro digital dedicado a um cliente ou projeto. Cada instalação acumula memória, histórico e contexto — quanto mais é usado, mais preciso se torna o diagnóstico, a estratégia e as entregas da IA.
 
@@ -12,6 +12,7 @@ BaseOS transforma um repositório Git em um cérebro digital dedicado a um clien
 
 - **Cérebro Único por Cliente:** Nunca mais re-explique o negócio, tom de voz ou objetivos do cliente a cada novo chat de IA.
 - **Estrutura Pronta para Produção:** Pastas organizadas para sites/LPs, campanhas pagas, SEO, posts, relatórios e reuniões.
+- **Gates de Engenharia Executáveis:** Projetos locais podem declarar ou detectar lint, typecheck, testes, build e E2E, com evidência em JSON.
 - **Multi-Agente & Agênte-Agnóstico:** Funciona nativamente com [AGENTS.md](AGENTS.md) e [CLAUDE.md](CLAUDE.md).
 - **Práticas do Criador do Claude Code:** Incorpora verificação automática de entregas, planejamento obrigatório (spec-first) e foco na qualidade máxima ("slow is fast").
 - **White Label Total:** Personalizável via [baseos.config.json](baseos.config.json) para a sua agência ou estúdio.
@@ -21,10 +22,28 @@ BaseOS transforma um repositório Git em um cérebro digital dedicado a um clien
 ## 🚀 Como Funciona
 
 ```
-Novo cliente → copie a pasta do BaseOS → npm run init:cliente → /instalar → trabalha
+Novo cliente → descompacte → INICIAR-BASEOS → /instalar → trabalha
 ```
 
 Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, conteúdo, sites. A IA lê esse histórico antes de responder.
+
+Para aplicações, o padrão é manter o código no mesmo workspace, em `apps/<nome>/`, e declarar
+o projeto em `baseos.config.json`. O BaseOS detecta scripts Node e roda os gates sem usar shell:
+
+```bash
+npm run engenharia:doctor
+npm run engenharia:verify
+```
+
+`doctor` só inspeciona. `verify` executa os gates e grava a evidência local em
+`saidas/evidencias/`.
+
+### Segurança no auto mode
+
+O BaseOS não altera `~/.claude/settings.json` durante a instalação. Regras globais afetariam todos
+os projetos da máquina, não apenas o cliente atual. As ações externas usam duas barreiras locais:
+aprovação explícita do conteúdo e dos canais na conversa e `permissions.ask` para o comando de
+publicação. Regras pessoais ou corporativas de `autoMode` são uma configuração opcional do operador.
 
 ---
 
@@ -33,22 +52,28 @@ Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, c
 > **O passo a passo completo, com telas e solução de problemas, está no
 > [manual.html](manual.html)** — abra no navegador. O resumo abaixo é para quem já conhece.
 
-### Pré-requisitos
+### Primeiro clique e pré-requisitos
 
-- [Node.js LTS](https://nodejs.org) — roda os scripts do BaseOS
+- `INICIAR-BASEOS.cmd` no Windows ou `sh INICIAR-BASEOS.sh` no macOS/Linux faz o diagnóstico antes
+  de qualquer script e explica o que falta.
+- [Node.js LTS](https://nodejs.org) + npm — rodam os scripts do BaseOS
 - [VS Code](https://code.visualstudio.com/) ou [Antigravity IDE](https://antigravity.google.com)
 - Um assistente de IA: [Claude Code](https://claude.com/claude-code) (`npm install -g @anthropic-ai/claude-code`), Gemini CLI ou Antigravity
-- [Git](https://git-scm.com/downloads) — opcional, mas sem ele não existe o "desfazer"
+- [Git](https://git-scm.com/downloads) — obrigatório na instalação comercial para histórico, diff e "desfazer"
+
+Python e pip não são requisitos do núcleo. Instale-os somente quando uma aplicação Python realmente
+fizer parte do workspace; o `/instalar` verifica as ferramentas conforme as capabilities escolhidas.
 
 ### Criando um workspace para um cliente novo
 
 1. **Descompacte o ZIP e renomeie a pasta** (`BaseOS`) com o nome do cliente — cada cliente é
-   uma cópia independente. Abra a pasta no VS Code e use o terminal integrado (`Ctrl+'`).
+   uma cópia independente.
 
-2. **Prepare a pasta:**
-   ```bash
-   npm run init:cliente
-   ```
+2. **Execute `INICIAR-BASEOS.cmd`** com duplo clique no Windows. No macOS/Linux, abra o terminal
+   na pasta e rode `sh INICIAR-BASEOS.sh`. O launcher confere Node, npm e Git antes de alterar
+   qualquer arquivo, mostra os links oficiais se algo faltar e só abre páginas com consentimento.
+
+   Quando o computador estiver pronto, ele chama `npm run init:cliente` automaticamente.
    Pergunta o nome e o segmento, marca a pasta como workspace de cliente, cria o
    histórico local — que é o que permite desfazer qualquer alteração depois — e
    instala o método de desenvolvimento no assistente. Nada sai do seu computador.
@@ -57,7 +82,7 @@ Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, c
    investigar a causa antes de consertar e revisar o próprio trabalho. Sem Claude
    Code na máquina o passo é pulado com aviso, e o resto funciona igual.
 
-3. **No assistente de IA, rode:**
+3. **Abra a pasta no editor e, no assistente de IA, rode:**
    ```
    /instalar
    ```
@@ -88,6 +113,7 @@ Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, c
 | Especificações | `specs/` | O que a aplicação precisa fazer e como se confere |
 | Arquitetura | `adrs/` | Por que o sistema é assim, e o que foi descartado |
 | Versões | `releases/` | O que subiu, quando, e como voltar atrás |
+| Projetos e gates | `baseos.config.json` | Onde está o código e quais provas precisam passar |
 
 ---
 
@@ -131,7 +157,7 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 - `/resumo-semanal` — Boletim executivo da semana pronto pra mandar pro cliente
 - `/carrossel` — Criação de carrossel 1080x1350 + legenda
 - `/publicar-tema` — Artigo de blog + carrossel + 3 legendas num comando
-- `/aprovar-post` — Publica o artigo no site e posta o carrossel no Instagram e Facebook
+- `/aprovar-post` — Com os adaptadores configurados, publica o artigo e as peças após confirmação explícita
 - `/responder-avaliacoes` — Redige resposta individual para cada review do Google
 - `/seo` — Auditoria e fluxo completo de SEO em 8 passos
 - `/anuncio-google` — Campanha em CSV para Google Ads Editor
@@ -157,4 +183,6 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 
 O BaseOS é um produto comercial da Rocha Digital Studio. O uso é regido pela
 [LICENCA.md](LICENCA.md): white label liberado para os seus clientes, revenda e
-redistribuição do template proibidas. O manual completo está em [manual.html](manual.html).
+redistribuição do template proibidas. Suporte e atualizações estão descritos em
+[SUPORTE-E-ATUALIZACOES.md](SUPORTE-E-ATUALIZACOES.md). O manual completo está em
+[manual.html](manual.html).

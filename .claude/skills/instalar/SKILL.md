@@ -16,14 +16,49 @@ de tudo que o sistema vai produzir depois.
 
 ## Fase 0 — Proteções e parâmetros
 
+### 0.1 — Preflight do computador
+
+Antes de ler ou alterar o workspace, conferir as ferramentas uma por vez:
+
+```bash
+node --version
+npm --version
+git --version
+```
+
+Classificar o resultado sem jargão:
+
+- **Node.js LTS + npm — obrigatórios para o núcleo.** Sem eles, os scripts `init:cliente`,
+  `verificar`, `sincronizar`, `engenharia` e `empacotar` não funcionam. Se estiverem ausentes,
+  interromper e orientar a instalação pelo site oficial `https://nodejs.org`, pedir para reabrir
+  o terminal e então rodar `npm run init:cliente`. Não fingir que o `/instalar` consegue reparar
+  isso: ele próprio acontece depois do bootstrap.
+- **Git — obrigatório na instalação comercial.** É o que cria histórico, desfazer, diff, branches
+  e rastreabilidade. O núcleo até executa sem Git, mas não iniciar um workspace de comprador sem a
+  rede de segurança prometida pelo produto. Parar e orientar `https://git-scm.com/downloads`.
+- **Python e pip — condicionais, nunca requisito do BaseOS Core.** Só conferir `python --version`
+  (ou `py --version` no Windows) e `python -m pip --version` quando um projeto declarado usar Python,
+  por exemplo com `pyproject.toml`, `requirements.txt` ou arquivos `.py`. Projeto Node não precisa
+  instalar Python ou pip.
+- **Assistente de IA — obrigatório, fornecedor livre.** Confirmar que a pessoa já está operando por
+  Claude Code, Codex, Gemini CLI, Antigravity ou outro agente compatível. Não exigir Claude Code se
+  outro agente já executa o BaseOS.
+
+Nunca instalar ferramenta global silenciosamente. Pode oferecer o comando apropriado ao sistema
+operacional, mas só executar depois de mostrar o que será instalado e receber autorização explícita.
+Registrar em `_memoria/stack.md` as ferramentas relevantes, versões detectadas e qualquer requisito
+ausente aceito pelo usuário.
+
+### 0.2 — Estado do workspace
+
 Conferir se o `npm run init:cliente` já rodou: `baseos.config.json` deve ter
 `"role": "client"`. Ainda estando como `template`, avisar e parar:
 
-> "Essa pasta ainda é a cópia-modelo. Rode `npm run init:cliente` antes — ele prepara
-> a pasta e cria o histórico que permite desfazer alterações."
+> "Essa pasta ainda é a cópia-modelo. No Windows, execute `INICIAR-BASEOS.cmd`; no macOS/Linux,
+> rode `sh INICIAR-BASEOS.sh`. O launcher confere Node, npm e Git antes de preparar a pasta."
 
 Havendo histórico (`git rev-parse --is-inside-work-tree`), confirmar que a proteção
-está ativa; não havendo, seguir sem ela — o workspace funciona, só fica sem o desfazer.
+está ativa; não havendo, parar e corrigir a inicialização antes da entrevista.
 
 ```bash
 git config core.hooksPath .githooks 2>/dev/null
@@ -34,8 +69,12 @@ Ler `baseos.config.json`. Se os campos ainda estiverem com valores de exemplo
 perguntar os dados da agência e preencher antes de seguir. Esses valores valem para todos
 os clientes futuros.
 
-Perguntar também o `profile`, quando não for evidente: `marketing` (padrão — site,
-conteúdo, campanhas) ou `produto-digital`. Ele decide o que o `/verificar` cobra.
+Perguntar quais capabilities estarão ativas: `marketing`, `engineering` ou ambas. Gravar em
+`capabilities`. `profile` é legado e não governa mais o verificador.
+
+Havendo engineering, perguntar onde está o código. Para aplicação nova, preferir caminho relativo
+`apps/<nome>` no mesmo workspace; para produto existente, aceitar caminho absoluto ou URL. Registrar
+cada um em `projects` com `id`, `type`, `root` e comandos customizados apenas quando a detecção não bastar.
 
 ---
 
@@ -154,5 +193,6 @@ Fechar apontando o caminho, não com mensagem de boas-vindas:
 - Resposta vaga se registra como veio; inventar detalhe é pior que deixar impreciso
 - A entrevista inteira cabe em 15 minutos — percebendo dispersão, registrar o que houver e seguir
 - Nenhum arquivo termina com texto de instrução dentro ("preencher depois", "a definir pelo /instalar")
+- Requisito ausente nunca vira instalação global automática; detectar, explicar e pedir consentimento
 - Não acrescentar perguntas fora do roteiro sem motivo claro
 - Encerrar sempre com uma próxima ação concreta, nunca com "estou à disposição"

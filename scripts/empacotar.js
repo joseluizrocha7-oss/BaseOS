@@ -1,40 +1,55 @@
 #!/usr/bin/env node
+'use strict';
 
 /**
- * BaseOS — gera o ZIP de distribuição.
+ * BaseOS — gera e autocertifica o ZIP de distribuição.
  *
- * Zipar a pasta pelo Explorer leva junto o que não pode sair daqui: a pasta
- * .git com todo o histórico de desenvolvimento, o settings.local.json com as
- * permissões desta máquina, backups e dados de cliente. Pior que o vazamento é
- * o efeito no comprador: com uma pasta .git dentro, o `npm run init:cliente`
- * entende que já existe histórico e não cria o do cliente — o caminho normal de
- * instalação nunca roda.
+ * Usa `git archive` para levar apenas arquivos versionados e respeitar as regras
+ * `export-ignore` de `.gitattributes`. Depois extrai o ZIP em uma pasta temporária
+ * e executa as verificações na cópia que o comprador realmente receberá.
  *
- * Usa `git archive`, que leva exatamente os arquivos versionados: sem .git, sem
- * nada que o .gitignore cobre, sem arquivo solto esquecido na pasta.
- *
- * Uso:  npm run empacotar
+ * Uso: npm run empacotar
  */
 
-const fs = require('fs');
-const path = require('path');
-const { execSync } = require('child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { lerConfig, papel, hasRealContent } = require('./lib/baseos');
+const {
+  extrairZip,
+  executarSmokeDistribuicao,
+  listarArquivos,
+} = require('./lib/distribution');
 
 const rootDir = path.resolve(__dirname, '..');
 const problemas = [];
 
-function git(comando) {
-  return execSync(`git ${comando}`, { cwd: rootDir, stdio: ['pipe', 'pipe', 'pipe'] }).toString();
+function executar(command, args, options = {}) {
+  return spawnSync(command, args, {
+    cwd: rootDir,
+    encoding: 'utf8',
+    shell: false,
+    windowsHide: true,
+    ...options,
+  });
 }
 
-function passou(comando) {
-  try {
-    execSync(comando, { cwd: rootDir, stdio: 'ignore' });
-    return true;
-  } catch (err) {
-    return false;
-  }
+function git(args) {
+  const result = executar('git', args);
+  if (result.status !== 0) throw new Error(result.stderr || result.error && result.error.message || 'git falhou');
+  return result.stdout || '';
+}
+
+function passou(command, args) {
+  return executar(command, args, { stdio: 'ignore' }).status === 0;
+}
+
+function falharPacote(message, destination) {
+  if (fs.existsSync(destination)) fs.rmSync(destination, { force: true });
+  console.log('\nZIP rejeitado e removido. Motivo:');
+  console.log(message);
+  process.exitCode = 1;
 }
 
 console.log('\n======================================================');
@@ -44,16 +59,14 @@ console.log('======================================================\n');
 const config = lerConfig(rootDir);
 const versao = config.versaoBaseOS;
 
-// 1. É o template mesmo?
 if (papel(config) !== 'template') {
   problemas.push(`esta pasta está marcada como "${papel(config)}", não como template.\n` +
     '     Empacotar um workspace de cliente distribuiria os dados dele.');
 }
-if (!versao) problemas.push('baseos.config.json sem versaoBaseOS.');
+if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(versao || '')) {
+  problemas.push('baseos.config.json sem uma versaoBaseOS semântica válida.');
+}
 
-// 2. Nenhum dado de cliente na memória. O template sai em branco; se alguém
-//    rodou /instalar aqui por engano, os dados desse cliente iriam para todos
-//    os compradores. É a checagem mais importante do script.
 const memoria = [
   '_memoria/empresa.md', '_memoria/mercado.md', '_memoria/preferencias.md',
   '_memoria/estrategia.md', '_memoria/decisoes.md', '_memoria/stack.md',
@@ -69,56 +82,66 @@ if (preenchidos.length) {
     '\n     Esvazie antes de empacotar — isso iria para todos os compradores.');
 }
 
-// 3. Árvore limpa. O git archive empacota o último commit, então trabalho não
-//    commitado ficaria de fora sem aviso.
 let sujo = '';
 try {
-  sujo = git('status --porcelain').trim();
+  sujo = git(['status', '--porcelain']).trim();
 } catch (err) {
-  problemas.push('esta pasta não é um repositório git — o empacotador depende dele.');
+  problemas.push('esta pasta não é um repositório Git utilizável — o empacotador depende dele.');
 }
 if (sujo) {
   problemas.push('há alterações não commitadas. O ZIP sai do último commit, então elas\n' +
     '     ficariam de fora:\n       ' + sujo.split('\n').join('\n       '));
 }
 
-// 4. O que vai ser vendido tem que passar nas próprias checagens
-if (!passou('node --test')) problemas.push('os testes não estão passando (npm test).');
-if (!passou('node scripts/verificar.js')) {
+if (!passou(process.execPath, ['--test'])) problemas.push('os testes não estão passando (npm test).');
+if (!passou(process.execPath, ['scripts/verificar.js'])) {
   problemas.push('o verificar acusa alerta de integridade. Rode npm run verificar.');
 }
 
 if (problemas.length) {
   console.log('Não empacotei. Resolva antes:\n');
-  problemas.forEach((p, i) => console.log(`  ${i + 1}. ${p}\n`));
-  process.exitCode = 1;
-  return;
-}
-
-// ---------- empacotar ----------
-
-const dist = path.join(rootDir, 'dist');
-fs.mkdirSync(dist, { recursive: true });
-const destino = path.join(dist, `BaseOS-v${versao}.zip`);
-
-// --prefix faz o ZIP abrir numa pasta só, em vez de despejar 100 arquivos onde
-// o comprador clicou. Ele renomeia essa pasta para o nome do cliente.
-git(`archive --format=zip --prefix=BaseOS/ -o "${destino}" HEAD`);
-
-const conteudo = execSync(`git archive --format=tar HEAD | tar -t`, { cwd: rootDir, shell: 'bash' })
-  .toString().trim().split('\n');
-const vazou = conteudo.filter(f => /^\.git\/|settings\.local\.json|\.baseos-backup|\.baseos-novo/.test(f));
-
-console.log(`ZIP gerado: dist/BaseOS-v${versao}.zip`);
-console.log(`Tamanho:    ${(fs.statSync(destino).size / 1024).toFixed(0)} KB`);
-console.log(`Arquivos:   ${conteudo.length}`);
-console.log(`Abre como:  BaseOS/  (o comprador renomeia para o nome do cliente)`);
-
-if (vazou.length) {
-  console.log('\nATENÇÃO — entrou coisa que não devia:');
-  vazou.forEach(f => console.log('  ' + f));
+  problemas.forEach((problema, index) => console.log(`  ${index + 1}. ${problema}\n`));
   process.exitCode = 1;
 } else {
-  console.log('\nSem .git, sem permissões locais, sem backup, sem dados de cliente.');
+  const dist = path.join(rootDir, 'dist');
+  fs.mkdirSync(dist, { recursive: true });
+  const destino = path.join(dist, `BaseOS-v${versao}.zip`);
+  if (fs.existsSync(destino)) fs.rmSync(destino, { force: true });
+
+  const archive = executar('git', [
+    'archive', '--format=zip', '--prefix=BaseOS/', '-o', destino, 'HEAD',
+  ]);
+  if (archive.status !== 0) {
+    falharPacote(`git archive falhou: ${archive.stderr || archive.error && archive.error.message}`, destino);
+  } else {
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-package-'));
+    try {
+      const extracted = extrairZip(destino, temp);
+      if (extracted.status !== 0) {
+        falharPacote(`não foi possível extrair o ZIP: ${extracted.stderr || extracted.error && extracted.error.message}`, destino);
+      } else {
+        const packageRoot = path.join(temp, 'BaseOS');
+        const smoke = executarSmokeDistribuicao(packageRoot);
+        if (!smoke.ok) {
+          const details = [
+            ...smoke.structureErrors,
+            ...smoke.steps.filter(step => step.exitCode !== 0).map(step =>
+              `${step.name} saiu com código ${step.exitCode}: ${step.stderr || step.stdout}`),
+          ];
+          falharPacote(details.map(detail => `  - ${detail}`).join('\n'), destino);
+        } else {
+          const conteudo = listarArquivos(packageRoot);
+          console.log(`ZIP gerado: dist/BaseOS-v${versao}.zip`);
+          console.log(`Tamanho:    ${(fs.statSync(destino).size / 1024).toFixed(0)} KB`);
+          console.log(`Arquivos:   ${conteudo.length}`);
+          console.log('Abre como:  BaseOS/  (o comprador renomeia para o nome do cliente)');
+          console.log('\nSmoke test da cópia extraída:');
+          smoke.steps.forEach(step => console.log(`  OK ${step.name}`));
+          console.log('\nSem .git, permissões locais, backups, dados de cliente ou documentação interna.');
+        }
+      }
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
+    }
+  }
 }
-console.log('');

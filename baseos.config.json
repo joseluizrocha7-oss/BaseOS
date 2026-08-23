@@ -1,11 +1,16 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schema": "./baseos.schema.json",
   "nomeAgencia": "Sua Agência / Estúdio Digital",
   "whiteLabel": true,
-  "versaoBaseOS": "2.4.0",
-  "schemaVersion": 1,
+  "versaoBaseOS": "2.5.0",
+  "schemaVersion": 2,
   "role": "template",
   "profile": "marketing",
+  "capabilities": [
+    "marketing",
+    "engineering"
+  ],
+  "projects": [],
   "repositorio": "",
   "dominioStagingPadrao": "seu-staging.com",
   "suporteEmail": "contato@suaagencia.com",

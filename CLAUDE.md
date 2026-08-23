@@ -170,7 +170,10 @@ As skills que geram volume bruto (`/seo`, `/publicar-tema`, `/anuncio-google`,
 - Relatório mensal → `relatorios/<YYYY-MM>.md`
 - Análise ou diagnóstico → `saidas/<tema>-<data>.md`
 - Aplicação: spec → `specs/`, decisão de arquitetura → `adrs/<NNNN>-<titulo>.md`, versão → `releases/`
-- O código da aplicação **não mora no workspace**: ele fica no repositório apontado por `repositorio` em `baseos.config.json`. O workspace guarda a inteligência, não a implementação
+- Aplicação nova fica por padrão no mesmo workspace (`apps/<nome>/`) e é declarada em `projects` no `baseos.config.json`. Caminho absoluto ou URL continuam aceitos para produto externo
+- Antes de entregar aplicação: `npm run engenharia:doctor` para inspecionar e `npm run engenharia:verify` para executar gates e registrar evidência
+- Publicação em rede social, envio a cliente ou outra ação externa em nome da marca exige aprovação explícita do conteúdo e dos canais na mesma conversa. Autorização genérica como “pode seguir” ou “faça as melhorias” não aprova publicação
+- Quando houver comando automatizado de publicação, manter também um checkpoint em `.claude/settings.json` com `permissions.ask`; a regra conversacional define a intenção e o checkpoint impede execução silenciosa
 - Atualizar `tarefas.md` sempre que uma entrega mudar de status
 
 ---

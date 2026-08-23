@@ -18,6 +18,7 @@ const path = require('path');
 // entram aqui conforme ganham implementação ("consultoria" ainda não tem).
 const PAPEIS = ['template', 'client', 'product'];
 const PERFIS = ['marketing', 'produto-digital'];
+const CAPABILITIES = ['marketing', 'engineering'];
 
 // ---------- manifesto ----------
 
@@ -39,6 +40,114 @@ function papel(config) {
 
 function perfil(config) {
   return PERFIS.includes(config && config.profile) ? config.profile : 'marketing';
+}
+
+// Capabilities substituem profile como contrato operacional, mas workspaces antigos
+// continuam legíveis. O resultado carrega erros para quem chama decidir se apenas
+// reporta (doctor) ou falha (verificar).
+function capacidades(config) {
+  const declaradas = config && Array.isArray(config.capabilities) ? config.capabilities : null;
+  if (!declaradas) {
+    return {
+      ativas: [perfil(config) === 'produto-digital' ? 'engineering' : 'marketing'],
+      erros: [],
+      origem: 'profile',
+    };
+  }
+
+  const erros = [];
+  const ativas = [];
+  for (const valor of declaradas) {
+    if (!CAPABILITIES.includes(valor)) {
+      erros.push(`capability desconhecida: ${valor}`);
+    } else if (!ativas.includes(valor)) {
+      ativas.push(valor);
+    } else {
+      erros.push(`capability duplicada: ${valor}`);
+    }
+  }
+  if (ativas.length === 0) erros.push('nenhuma capability válida foi declarada');
+  return { ativas, erros, origem: 'capabilities' };
+}
+
+// Normaliza o manifesto v2 e migra o campo repositorio do v1 para um projeto.
+// Comando é vetor de argumentos de propósito: evita shell e preserva espaços.
+function projetos(config) {
+  const declarados = config && Array.isArray(config.projects) ? config.projects : null;
+  if (!declarados) {
+    const root = (config && config.repositorio || '').trim();
+    return {
+      itens: root ? [{ id: 'produto', type: 'software', root, commands: {} }] : [],
+      erros: [],
+      origem: 'repositorio',
+    };
+  }
+
+  const itens = [];
+  const erros = [];
+  const ids = new Set();
+  for (const bruto of declarados) {
+    if (!bruto || typeof bruto !== 'object') {
+      erros.push('projeto inválido: cada item precisa ser um objeto');
+      continue;
+    }
+    const id = typeof bruto.id === 'string' ? bruto.id.trim() : '';
+    const type = bruto.type || 'software';
+    const root = typeof bruto.root === 'string' ? bruto.root.trim() : '';
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) erros.push(`id de projeto inválido: ${id || '(vazio)'}`);
+    else if (ids.has(id)) erros.push(`id de projeto duplicado: ${id}`);
+    else ids.add(id);
+    if (!['software', 'site', 'automation'].includes(type)) erros.push(`tipo inválido no projeto ${id || '(sem id)'}`);
+    if (!root) erros.push(`root vazio no projeto ${id || '(sem id)'}`);
+
+    const commands = {};
+    for (const [gate, comando] of Object.entries(bruto.commands || {})) {
+      if (!Array.isArray(comando) || comando.length === 0 || comando.some(a => typeof a !== 'string')) {
+        erros.push(`comando ${gate} do projeto ${id || '(sem id)'} precisa ser array de strings`);
+      } else {
+        commands[gate] = [...comando];
+      }
+    }
+    itens.push({ id, type, root, commands });
+  }
+  return { itens, erros, origem: 'projects' };
+}
+
+function validarRegistry(registry, skillsInstaladas) {
+  const erros = [];
+  const grupos = registry && registry.capabilities;
+  if (!grupos || typeof grupos !== 'object') {
+    return { ok: false, erros: ['registry sem capabilities'], skills: [] };
+  }
+  const vistas = new Map();
+  for (const [capability, dados] of Object.entries(grupos)) {
+    if (!['core', ...CAPABILITIES].includes(capability)) {
+      erros.push(`grupo desconhecido no registry: ${capability}`);
+    }
+    if (!dados || !Array.isArray(dados.skills)) {
+      erros.push(`grupo ${capability} sem lista de skills`);
+      continue;
+    }
+    for (const skill of dados.skills) {
+      if (vistas.has(skill)) erros.push(`skill ${skill} aparece em mais de uma capability`);
+      else vistas.set(skill, capability);
+    }
+  }
+  const instaladas = [...skillsInstaladas].sort();
+  const registradas = [...vistas.keys()].sort();
+  for (const skill of instaladas.filter(s => !vistas.has(s))) erros.push(`skill instalada fora do registry: ${skill}`);
+  for (const skill of registradas.filter(s => !instaladas.includes(s))) erros.push(`skill do registry não instalada: ${skill}`);
+  return { ok: erros.length === 0, erros, skills: registradas };
+}
+
+function migrarConfigV2(config) {
+  const atual = config && typeof config === 'object' ? config : {};
+  const migrated = { ...atual };
+  migrated.$schema = './baseos.schema.json';
+  migrated.schemaVersion = 2;
+  if (!Array.isArray(migrated.capabilities)) migrated.capabilities = capacidades(atual).ativas;
+  if (!Array.isArray(migrated.projects)) migrated.projects = projetos(atual).itens;
+  return migrated;
 }
 
 // ---------- conteúdo de memória ----------
@@ -265,12 +374,17 @@ function mesmoConteudo(bufA, bufB) {
 module.exports = {
   PAPEIS,
   PERFIS,
+  CAPABILITIES,
   skillDaLinha,
   skillDaLinhaBarra,
   mesclarIndiceSkills,
   lerConfig,
   papel,
   perfil,
+  capacidades,
+  projetos,
+  validarRegistry,
+  migrarConfigV2,
   checarDirecaoSync,
   classificarRepositorio,
   pluginAtivo,

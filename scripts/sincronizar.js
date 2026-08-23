@@ -33,6 +33,7 @@ const {
   checarDirecaoSync,
   normalizarEOL,
   mesmoConteudo,
+  migrarConfigV2,
 } = require('./lib/baseos');
 
 // Arquivos do BaseOS que vivem fora de .claude/ e podem ser atualizados por
@@ -45,9 +46,10 @@ const {
 // arquivo e não estrutura — e cliente instalado antes de uma pasta existir nunca
 // a receberia. Sem specs/ e adrs/, as skills novas gravariam em pasta inexistente.
 // Só cria o que falta; pasta com conteúdo nunca é tocada.
-const PASTAS = ['specs', 'adrs', 'releases'];
+const PASTAS = ['specs', 'adrs', 'releases', 'apps'];
 
 const NUCLEO = [
+  'package.json',
   'GEMINI.md',
   '.claudeignore',
   '.geminiignore',
@@ -55,6 +57,12 @@ const NUCLEO = [
   'scripts/verificar.js',
   'scripts/lib/baseos.js',
   'scripts/lib/baseos.test.js',
+  'scripts/lib/engineering.js',
+  'scripts/lib/engineering.test.js',
+  'scripts/engenharia.js',
+  'scripts/engenharia.test.js',
+  'baseos.schema.json',
+  'baseos.registry.json',
 ];
 
 const template = path.resolve(__dirname, '..');
@@ -462,7 +470,8 @@ if (!configExiste) {
   console.log('baseos.config.json criado — revisar os campos da agência.');
 } else {
   try {
-    const cfg = JSON.parse(fs.readFileSync(configAlvo, 'utf8'));
+    let cfg = JSON.parse(fs.readFileSync(configAlvo, 'utf8'));
+    cfg = migrarConfigV2(cfg);
     if (versaoTemplate) cfg.versaoBaseOS = versaoTemplate;
     // Workspace criado antes do manifesto não tem "role", e o pre-commit novo
     // trata a ausência como template — ou seja, passaria a bloquear os commits

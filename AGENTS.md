@@ -102,6 +102,8 @@ O que o BaseOS não cobre fica com o superpowers e é ganho puro: `brainstorming
 - `scripts/` — Automações e scripts utilitários do projeto
 - `tarefas.md` — Checklist de entregas em andamento e backlog
 - `baseos.config.json` — Configuração da agência/desenvolvedor White Label
+- `baseos.registry.json` — Registry de capabilities (`core`, `marketing`, `engineering`) e skills
+- `apps/` — Código de aplicações co-localizadas; cada projeto é declarado em `baseos.config.json`
 
 ---
 
@@ -159,3 +161,6 @@ tarefas sem dependência entre si **e** com conjuntos de arquivo que não se cru
 - Não exponha segredos ou chaves de API em arquivos commitados.
 - Respeite o modo White Label definido em `baseos.config.json`.
 - Mantenha a separação entre o template BaseOS e os dados privados de cada cliente.
+- Projeto de engenharia só é dado como pronto depois de `npm run engenharia:verify` produzir evidência verde.
+- Publicação em rede social, envio a cliente ou outra ação externa em nome da marca exige aprovação explícita do conteúdo e dos canais na mesma conversa; autorização genérica para trabalhar não vale como aprovação de publicação.
+- Comandos automatizados de publicação devem permanecer em `permissions.ask` no `.claude/settings.json` do projeto. Regras globais de `autoMode` são opcionais e nunca são escritas pelo `init:cliente`.

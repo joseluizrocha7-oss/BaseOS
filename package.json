@@ -1,12 +1,14 @@
 {
   "name": "baseos-template",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Sistema Operacional de IA para negócios e agências digitais (White Label)",
   "main": "scripts/init-cliente.js",
   "scripts": {
     "init:cliente": "node scripts/init-cliente.js",
     "verificar": "node scripts/verificar.js",
     "sincronizar": "node scripts/sincronizar.js",
+    "engenharia:doctor": "node scripts/engenharia.js --doctor",
+    "engenharia:verify": "node scripts/engenharia.js --verify",
     "test": "node --test",
     "empacotar": "node scripts/empacotar.js"
   },

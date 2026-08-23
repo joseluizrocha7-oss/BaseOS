@@ -16,7 +16,9 @@
     "ask": [
       "Bash(git push:*)",
       "Bash(git commit --amend:*)",
-      "Bash(git rebase:*)"
+      "Bash(git rebase:*)",
+      "Bash(node --env-file=.env scripts/postar-instagram.js:*)",
+      "Bash(node --env-file=.env scripts/postar-facebook.js:*)"
     ]
   }
 }
