@@ -18,6 +18,7 @@ const { lerConfig, papel, hasRealContent } = require('./lib/baseos');
 const {
   extrairZip,
   executarSmokeDistribuicao,
+  executarJornadaComprador,
   listarArquivos,
 } = require('./lib/distribution');
 
@@ -131,6 +132,15 @@ if (problemas.length) {
           ];
           falharPacote(details.map(detail => `  - ${detail}`).join('\n'), destino);
         } else {
+          const journey = executarJornadaComprador(packageRoot);
+          if (!journey.ok) {
+            const details = [
+              ...journey.errors,
+              ...journey.steps.filter(step => step.exitCode !== 0).map(step =>
+                `${step.name} saiu com código ${step.exitCode}: ${step.stderr || step.stdout}`),
+            ];
+            falharPacote(details.map(detail => `  - ${detail}`).join('\n'), destino);
+          } else {
           const conteudo = listarArquivos(packageRoot);
           console.log(`ZIP gerado: dist/BaseOS-v${versao}.zip`);
           console.log(`Tamanho:    ${(fs.statSync(destino).size / 1024).toFixed(0)} KB`);
@@ -138,7 +148,9 @@ if (problemas.length) {
           console.log('Abre como:  BaseOS/  (o comprador renomeia para o nome do cliente)');
           console.log('\nSmoke test da cópia extraída:');
           smoke.steps.forEach(step => console.log(`  OK ${step.name}`));
+          journey.steps.forEach(step => console.log(`  OK ${step.name}`));
           console.log('\nSem .git, permissões locais, backups, dados de cliente ou documentação interna.');
+          }
         }
       }
     } finally {

@@ -11,6 +11,7 @@ const {
   validarConteudoDistribuicao,
   executarSmokeDistribuicao,
   extrairZip,
+  executarJornadaComprador,
 } = require('./distribution');
 
 function distributionFixture() {
@@ -64,6 +65,37 @@ test('smoke interrompe aprovação quando qualquer etapa falha', () => {
 
   assert.equal(result.ok, false);
   assert.equal(result.steps[1].exitCode, 4);
+});
+
+test('jornada do comprador inicializa uma cópia descartável sem tocar o pacote extraído', () => {
+  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-buyer-source-'));
+  fs.mkdirSync(path.join(source, '_memoria'));
+  fs.writeFileSync(path.join(source, 'baseos.config.json'), JSON.stringify({ role: 'template' }));
+  fs.writeFileSync(path.join(source, '_memoria', 'empresa.md'), '- **Nome:**\n- **Setor:**\n');
+  const calls = [];
+  const runner = (command, args, options) => {
+    calls.push({ command, args, cwd: options.cwd, input: options.input, env: options.env });
+    if (args.includes('scripts/init-cliente.js')) {
+      fs.writeFileSync(path.join(options.cwd, 'baseos.config.json'), JSON.stringify({ role: 'client' }));
+      fs.writeFileSync(path.join(options.cwd, '_memoria', 'empresa.md'), '- **Nome:** Cliente Smoke\n- **Setor:** Serviços\n');
+    }
+    return { status: 0, stdout: 'ok', stderr: '' };
+  };
+
+  const result = executarJornadaComprador(source, runner);
+  assert.equal(result.ok, true, result.errors.join('\n'));
+  assert.equal(calls.length, 2);
+  assert.match(calls[0].input, /Cliente Smoke\nServiços/);
+  assert.equal(calls[0].env.BASEOS_SKIP_OPTIONAL_SETUP, '1');
+  assert.match(calls[0].args.join(' '), /init-cliente\.js.*--sem-plugin/);
+  assert.notEqual(calls[0].cwd, source);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(source, 'baseos.config.json'))).role, 'template');
+});
+
+test('init oferece modo offline para a jornada de distribuição', () => {
+  const init = fs.readFileSync(path.resolve(__dirname, '..', 'init-cliente.js'), 'utf8');
+  assert.match(init, /--sem-plugin/);
+  assert.match(init, /BASEOS_SKIP_OPTIONAL_SETUP/);
 });
 
 test('git archive exclui documentos internos da entrega comercial', () => {

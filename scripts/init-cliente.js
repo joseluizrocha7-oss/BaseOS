@@ -94,6 +94,10 @@ function gitDisponivel() {
 // isso todo caminho de erro devolve estado em vez de estourar, e o timeout
 // existe para máquina sem internet não deixar o usuário olhando o cursor.
 function prepararSuperpowers() {
+  const pular = process.argv.includes('--sem-plugin') ||
+    process.env.BASEOS_SKIP_OPTIONAL_SETUP === '1';
+  if (pular) return { estado: 'pulado' };
+
   const claude = (comando) =>
     execSync(`claude ${comando}`, {
       cwd: rootDir,
@@ -254,6 +258,8 @@ async function main() {
     console.log('ℹ️  Claude Code não encontrado — pulei o método de desenvolvimento.');
     console.log('   Nada quebrou: as skills do BaseOS cobrem o essencial. Para ativar');
     console.log('   depois, rode: claude plugin install superpowers@claude-plugins-official');
+  } else if (sp.estado === 'pulado') {
+    console.log('ℹ️  Método de desenvolvimento opcional pulado nesta execução.');
   } else {
     console.log('⚠️  Não consegui instalar o método de desenvolvimento no assistente.');
     console.log('   O BaseOS funciona normalmente sem ele. Para tentar de novo:');

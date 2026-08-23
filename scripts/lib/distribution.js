@@ -103,6 +103,52 @@ function executarSmokeDistribuicao(root, runner = spawnSync, platform = process.
   };
 }
 
+function executarJornadaComprador(root, runner = spawnSync) {
+  const journeyRoot = `${root}-buyer-${process.pid}-${Date.now()}`;
+  const steps = [];
+  const errors = [];
+
+  try {
+    fs.cpSync(root, journeyRoot, { recursive: true });
+    const init = runner(process.execPath, ['scripts/init-cliente.js', '--sem-plugin'], {
+      cwd: journeyRoot,
+      encoding: 'utf8',
+      shell: false,
+      windowsHide: true,
+      input: 'Cliente Smoke\nServiços\n',
+      env: { ...process.env, BASEOS_SKIP_OPTIONAL_SETUP: '1' },
+    });
+    steps.push({
+      name: 'init-cliente',
+      exitCode: Number.isInteger(init.status) ? init.status : 1,
+      stdout: (init.stdout || '').slice(-4000),
+      stderr: (init.stderr || init.error && init.error.message || '').slice(-4000),
+    });
+
+    if (steps[0].exitCode === 0) {
+      try {
+        const config = JSON.parse(fs.readFileSync(path.join(journeyRoot, 'baseos.config.json'), 'utf8'));
+        const empresa = fs.readFileSync(path.join(journeyRoot, '_memoria', 'empresa.md'), 'utf8');
+        if (config.role !== 'client') errors.push('init-cliente não mudou role para client.');
+        if (!/Nome:\*{0,2}\s*Cliente Smoke/.test(empresa)) errors.push('init-cliente não registrou o nome de teste.');
+      } catch (err) {
+        errors.push(`não foi possível validar a inicialização: ${err.message}`);
+      }
+
+      const verify = executar(runner, process.execPath, ['scripts/verificar.js'], journeyRoot, 'verificador-cliente');
+      steps.push(verify);
+    }
+
+    return {
+      ok: errors.length === 0 && steps.length === 2 && steps.every(step => step.exitCode === 0),
+      errors,
+      steps,
+    };
+  } finally {
+    fs.rmSync(journeyRoot, { recursive: true, force: true });
+  }
+}
+
 function extrairZip(zipPath, destination, runner = spawnSync, platform = process.platform) {
   fs.mkdirSync(destination, { recursive: true });
   if (platform === 'win32') {
@@ -135,5 +181,6 @@ module.exports = {
   listarArquivos,
   validarConteudoDistribuicao,
   executarSmokeDistribuicao,
+  executarJornadaComprador,
   extrairZip,
 };
