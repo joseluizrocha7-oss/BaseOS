@@ -5,4 +5,4 @@ saidas/diagnostico-*.md export-ignore
 saidas/evidencias/ export-ignore
 graphify-out/ export-ignore
 dist/ export-ignore
-
+tmp/ export-ignore

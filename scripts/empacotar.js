@@ -12,7 +12,6 @@
  */
 
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { lerConfig, papel, hasRealContent } = require('./lib/baseos');
@@ -114,7 +113,9 @@ if (problemas.length) {
   if (archive.status !== 0) {
     falharPacote(`git archive falhou: ${archive.stderr || archive.error && archive.error.message}`, destino);
   } else {
-    const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-package-'));
+    const tempBase = path.join(rootDir, 'tmp');
+    fs.mkdirSync(tempBase, { recursive: true });
+    const temp = fs.mkdtempSync(path.join(tempBase, 'baseos-package-'));
     try {
       const extracted = extrairZip(destino, temp);
       if (extracted.status !== 0) {

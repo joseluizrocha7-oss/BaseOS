@@ -22,6 +22,7 @@ desktop.ini
 # Outputs temporários
 *.tmp
 *.log
+tmp/
 
 # Evidência bruta dos gates pode conter saída de build/teste e fica local por padrão
 saidas/evidencias/*.json

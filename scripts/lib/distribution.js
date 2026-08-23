@@ -107,14 +107,22 @@ function extrairZip(zipPath, destination, runner = spawnSync, platform = process
   fs.mkdirSync(destination, { recursive: true });
   if (platform === 'win32') {
     const command = [
-      '& { param([string]$Zip, [string]$Destination)',
-      'Expand-Archive -LiteralPath $Zip -DestinationPath $Destination -Force',
-      '}',
-    ].join(' ');
+      "$ErrorActionPreference='Stop'",
+      'Expand-Archive -LiteralPath $env:BASEOS_ZIP -DestinationPath $env:BASEOS_DESTINATION -Force',
+    ].join('; ');
     return runner('powershell.exe', [
       '-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass',
-      '-Command', command, zipPath, destination,
-    ], { encoding: 'utf8', shell: false, windowsHide: true });
+      '-Command', command,
+    ], {
+      encoding: 'utf8',
+      shell: false,
+      windowsHide: true,
+      env: {
+        ...process.env,
+        BASEOS_ZIP: zipPath,
+        BASEOS_DESTINATION: destination,
+      },
+    });
   }
   return runner('unzip', ['-q', zipPath, '-d', destination], {
     encoding: 'utf8', shell: false,
@@ -129,4 +137,3 @@ module.exports = {
   executarSmokeDistribuicao,
   extrairZip,
 };
-

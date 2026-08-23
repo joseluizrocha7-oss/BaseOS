@@ -5,10 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const {
   REQUIRED_FILES,
   validarConteudoDistribuicao,
   executarSmokeDistribuicao,
+  extrairZip,
 } = require('./distribution');
 
 function distributionFixture() {
@@ -71,3 +73,33 @@ test('git archive exclui documentos internos da entrega comercial', () => {
   }
 });
 
+test('extração Windows preserva caminhos com espaços e propaga erro real', {
+  skip: process.platform !== 'win32',
+}, () => {
+  const tempBase = path.resolve(__dirname, '..', '..', 'tmp');
+  fs.mkdirSync(tempBase, { recursive: true });
+  const root = fs.mkdtempSync(path.join(tempBase, 'arquivo com espaços '));
+  const source = path.join(root, 'origem');
+  const zip = path.join(root, 'pacote com espaços.zip');
+  const destination = path.join(root, 'destino com espaços');
+  fs.mkdirSync(source);
+  fs.writeFileSync(path.join(source, 'prova.txt'), 'ok');
+
+  const create = spawnSync('powershell.exe', [
+    '-NoLogo', '-NoProfile', '-Command',
+    "$ErrorActionPreference='Stop'; Compress-Archive -Path (Join-Path $env:BASEOS_SOURCE '*') -DestinationPath $env:BASEOS_ZIP -Force",
+  ], {
+    encoding: 'utf8',
+    windowsHide: true,
+    env: { ...process.env, BASEOS_SOURCE: source, BASEOS_ZIP: zip },
+  });
+  assert.equal(create.status, 0, create.stderr);
+
+  const extract = extrairZip(zip, destination);
+  assert.equal(extract.status, 0, extract.stderr);
+  assert.equal(fs.readFileSync(path.join(destination, 'prova.txt'), 'utf8'), 'ok');
+
+  const missing = extrairZip(path.join(root, 'não-existe.zip'), path.join(root, 'falha'));
+  assert.notEqual(missing.status, 0);
+  fs.rmSync(root, { recursive: true, force: true });
+});
