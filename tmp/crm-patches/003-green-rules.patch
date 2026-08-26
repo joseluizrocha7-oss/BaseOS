@@ -1,0 +1,206 @@
+diff --git a/src/lib/funil.ts b/src/lib/funil.ts
+index 1dba607..0b25683 100644
+--- a/src/lib/funil.ts
++++ b/src/lib/funil.ts
+@@ -31,6 +31,7 @@ export const ETAPAS_FUNIL = [
+  * com sete.
+  */
+ export const ETAPAS_IMPLANTACAO = [
++  "fechado_ganho",
+   "documentacao",
+   "dps_assinatura",
+   "em_analise",
+@@ -39,7 +40,19 @@ export const ETAPAS_IMPLANTACAO = [
+   "vigente",
+ ] as const;
+ 
+-export const ETAPAS = [...ETAPAS_FUNIL, ...ETAPAS_IMPLANTACAO] as const;
++/**
++ * A etapa `fechado_ganho` aparece nas duas visoes como ponto de handoff, mas
++ * continua existindo uma vez so no vocabulario persistido.
++ */
++export const ETAPAS = [
++  ...ETAPAS_FUNIL,
++  "documentacao",
++  "dps_assinatura",
++  "em_analise",
++  "pendencia",
++  "aguardando_vigencia",
++  "vigente",
++] as const;
+ 
+ export type Etapa = (typeof ETAPAS)[number];
+ export type EtapaFunil = (typeof ETAPAS_FUNIL)[number];
+diff --git a/src/lib/crm-rules.ts b/src/lib/crm-rules.ts
+index 995900a..00f00d0 100644
+--- a/src/lib/crm-rules.ts
++++ b/src/lib/crm-rules.ts
+@@ -28,27 +28,143 @@ export type ResultadoProntidao =
+   | { ok: true; faltantes: [] }
+   | { ok: false; faltantes: string[] };
+ 
++function preenchido(valor: unknown): boolean {
++  if (valor == null) return false;
++  if (typeof valor === "string") return valor.trim().length > 0;
++  if (typeof valor === "number") return Number.isFinite(valor) && valor > 0;
++  if (valor instanceof Date) return !Number.isNaN(valor.getTime());
++  return true;
++}
++
++function resultado(faltantes: string[]): ResultadoProntidao {
++  return faltantes.length === 0
++    ? { ok: true, faltantes: [] }
++    : { ok: false, faltantes };
++}
++
+ export function validarProntidaoEtapa(
+-  _destino: Etapa,
+-  _contexto: ContextoProntidao,
++  destino: Etapa,
++  contexto: ContextoProntidao,
+ ): ResultadoProntidao {
+-  throw new Error("nao implementado");
++  const faltantes: string[] = [];
++  const exigir = (condicao: boolean, rotulo: string) => {
++    if (!condicao) faltantes.push(rotulo);
++  };
++
++  if (destino === "qualificado") {
++    exigir(preenchido(contexto.cidade), "cidade");
++    exigir(preenchido(contexto.modalidade), "modalidade");
++    exigir(preenchido(contexto.vidas), "número de vidas");
++    if (
++      preenchido(contexto.vidas) &&
++      (contexto.beneficiariosComNascimento ?? 0) < Number(contexto.vidas)
++    ) {
++      faltantes.push("data de nascimento de todas as vidas");
++    }
++    if (contexto.modalidade === "PME") {
++      exigir(preenchido(contexto.cnpj), "CNPJ");
++      exigir(preenchido(contexto.cnpjSituacao), "situação do CNPJ");
++    }
++  }
++
++  if (destino === "cotacao_enviada") {
++    exigir(preenchido(contexto.operadoraId), "operadora");
++    exigir(preenchido(contexto.planoCotado), "plano cotado");
++    exigir(preenchido(contexto.mensalidade), "valor da mensalidade");
++    exigir(preenchido(contexto.cotacaoEnviadaEm), "data de envio da cotação");
++  }
++
++  if (destino === "negociacao") {
++    exigir(preenchido(contexto.planoCotado), "plano escolhido");
++    exigir(preenchido(contexto.vigenciaPrevista), "vigência prevista");
++  }
++
++  if (destino === "fechado_ganho" || destino === "documentacao") {
++    exigir(preenchido(contexto.numeroProposta), "número da proposta");
++  }
++
++  if (destino === "dps_assinatura") {
++    const total = contexto.documentosTotal ?? 0;
++    const aprovados = contexto.documentosAprovados ?? 0;
++    exigir(total > 0 && aprovados === total, "todos os documentos aprovados");
++  }
++
++  if (destino === "em_analise") {
++    exigir(preenchido(contexto.dpsAssinadaEm), "DPS assinada");
++    exigir(preenchido(contexto.protocoloOperadora), "protocolo da operadora");
++    exigir(preenchido(contexto.transmitidaEm), "data de transmissão");
++  }
++
++  if (destino === "pendencia") {
++    exigir(preenchido(contexto.pendenciaTexto), "descrição da pendência");
++    exigir(preenchido(contexto.pendenciaPrazo), "prazo da pendência");
++  }
++
++  if (destino === "aguardando_vigencia") {
++    exigir(preenchido(contexto.vigenciaPrevista), "vigência prevista");
++  }
++
++  if (destino === "vigente") {
++    exigir(preenchido(contexto.vigenciaInicio), "início da vigência");
++    exigir(
++      preenchido(contexto.primeiraMensalidadePagaEm),
++      "primeira mensalidade paga",
++    );
++  }
++
++  return resultado(faltantes);
+ }
+ 
+ export function proximaDataAniversario(
+-  _dataOriginal: Date | string | null,
+-  _referencia = new Date(),
++  dataOriginal: Date | string | null,
++  referencia = new Date(),
+ ): Date | null {
+-  throw new Error("nao implementado");
++  if (!dataOriginal) return null;
++  const original = new Date(dataOriginal);
++  if (Number.isNaN(original.getTime()) || Number.isNaN(referencia.getTime())) {
++    return null;
++  }
++
++  function noAno(ano: number) {
++    const mes = original.getUTCMonth();
++    const dia = original.getUTCDate();
++    const candidato = new Date(original);
++    candidato.setUTCFullYear(ano, mes, dia);
++    if (candidato.getUTCMonth() !== mes) {
++      candidato.setUTCFullYear(ano, mes + 1, 0);
++    }
++    return candidato;
++  }
++
++  let candidato = noAno(referencia.getUTCFullYear());
++  if (candidato.getTime() < referencia.getTime()) {
++    candidato = noAno(referencia.getUTCFullYear() + 1);
++  }
++  return candidato;
+ }
+ 
++const ETAPAS_PROTEGIDAS = new Set<Etapa>([
++  "fechado_ganho",
++  "documentacao",
++  "dps_assinatura",
++  "em_analise",
++  "pendencia",
++  "aguardando_vigencia",
++  "vigente",
++]);
++
+ export function deveAnonimizarLead(
+-  _lead: {
++  lead: {
+     etapa: Etapa;
+     expiraEm: Date | string | null;
+     anonimizadoEm: Date | string | null;
+   },
+-  _agora = new Date(),
++  agora = new Date(),
+ ): boolean {
+-  throw new Error("nao implementado");
++  if (lead.anonimizadoEm || !lead.expiraEm || ETAPAS_PROTEGIDAS.has(lead.etapa)) {
++    return false;
++  }
++  const expiraEm = new Date(lead.expiraEm);
++  if (Number.isNaN(expiraEm.getTime())) return false;
++  return expiraEm.getTime() <= agora.getTime();
+ }
+diff --git a/tests/crm-rules.test.ts b/tests/crm-rules.test.ts
+index e8ee212..09ec177 100644
+--- a/tests/crm-rules.test.ts
++++ b/tests/crm-rules.test.ts
+@@ -44,9 +44,9 @@ test("cotacao enviada exige plano, operadora, valor e data", () => {
+   assert.deepEqual(resultado, { ok: true, faltantes: [] });
+ });
+ 
+-test("documentacao exige checklist existente e aprovado", () => {
++test("saida da documentacao exige checklist existente e aprovado", () => {
+   assert.deepEqual(
+-    validarProntidaoEtapa("documentacao", {
++    validarProntidaoEtapa("dps_assinatura", {
+       numeroProposta: "ABR-123",
+       documentosTotal: 3,
+       documentosAprovados: 2,

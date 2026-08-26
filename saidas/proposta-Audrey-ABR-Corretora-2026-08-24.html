@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Proposta Comercial | ABR Corretora - Gestão Amil SP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --line: #e2e8f0;
+  --wash: #f8fafc;
+  --brand: #0284c7;
+  --brand-dark: #0369a1;
+  --brand-wash: #e0f2fe;
+  --zap: #16a34a;
+  --warn: #d97706;
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-title: 'Sora', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--wash);
+  font-size: 15.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.page { max-width: 860px; margin: 0 auto; background: #ffffff; box-shadow: 0 4px 25px rgba(0,0,0,0.06); }
+h1, h2, h3 { font-family: var(--font-title); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 12px; }
+h2 { font-size: 24px; font-weight: 700; color: var(--ink); }
+h3 { font-size: 17px; font-weight: 700; color: var(--ink); }
+p { margin: 0 0 14px; }
+strong { font-weight: 600; color: var(--ink); }
+.wrap { padding: 40px 48px; }
+.rule { height: 1px; background: var(--line); margin: 0 48px; }
+
+/* Capa */
+.capa { background: #0f172a; color: #ffffff; padding: 50px 48px; }
+.capa .marca { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #7dd3fc; margin-bottom: 24px; font-family: var(--font-title); }
+.capa h1 { font-size: 34px; font-weight: 800; color: #ffffff; margin-bottom: 14px; }
+.capa .para { font-size: 17px; color: #cbd5e1; margin: 0; }
+.capa .meta {
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid #1e293b;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  font-size: 13.5px;
+  color: #94a3b8;
+}
+.capa .meta b { display: block; color: #ffffff; font-weight: 600; font-size: 14.5px; margin-top: 2px; }
+
+.tag {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+  background: var(--brand-wash);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  font-family: var(--font-title);
+}
+
+.lead { font-size: 16.5px; color: var(--ink-soft); }
+ul { margin: 0 0 14px; padding-left: 20px; }
+li { margin-bottom: 7px; color: var(--ink-soft); }
+li strong { color: var(--ink); }
+
+.box {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin: 0 0 16px;
+}
+.box:last-child { margin-bottom: 0; }
+.box h3 { margin-bottom: 6px; }
+.box p { margin-bottom: 0; font-size: 14.5px; color: var(--ink-soft); }
+.box .preco {
+  float: right;
+  font-weight: 700;
+  color: var(--brand);
+  font-size: 14.5px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 12px;
+  margin-left: 12px;
+  font-family: var(--font-title);
+}
+
+.destaque {
+  border-left: 3px solid var(--brand);
+  background: var(--brand-wash);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 20px;
+  margin: 0 0 16px;
+}
+.destaque p { margin: 0; font-size: 14.5px; color: #0c4a6e; }
+.destaque.aviso { border-left-color: var(--warn); background: #fffbeb; }
+.destaque.aviso p { color: #78350f; }
+
+table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 14.5px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); background: var(--wash); font-family: var(--font-title); }
+td.val { text-align: right; white-space: nowrap; font-weight: 600; font-family: var(--font-title); }
+tr.total td { border-bottom: none; border-top: 2px solid var(--ink); font-weight: 700; font-size: 15.5px; padding-top: 14px; }
+.nota { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.55; }
+
+.passos { counter-reset: p; list-style: none; padding: 0; margin: 0; }
+.passos li {
+  counter-increment: p;
+  position: relative;
+  padding-left: 44px;
+  margin-bottom: 16px;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+.passos li::before {
+  content: counter(p);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-title);
+}
+.passos li b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; font-size: 15px; }
+
+.cta { background: var(--brand-dark); color: #ffffff; padding: 36px 48px; text-align: center; }
+.cta h2 { color: #ffffff; font-size: 22px; }
+.cta p { color: #dbeafe; margin: 0 auto 20px; max-width: 54ch; font-size: 15px; }
+.btn {
+  display: inline-block;
+  background: var(--zap);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  padding: 13px 28px;
+  border-radius: 8px;
+  font-family: var(--font-title);
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+}
+.pe { background: #0f172a; color: #94a3b8; padding: 24px 48px; font-size: 12.5px; }
+.pe b { color: #ffffff; }
+
+@media (max-width: 640px) {
+  .wrap, .capa, .cta, .pe { padding-left: 20px; padding-right: 20px; }
+  .rule { margin: 0 20px; }
+  .capa h1 { font-size: 26px; }
+  .box .preco { float: none; display: inline-block; margin: 0 0 8px; }
+}
+@page {
+  size: A4 portrait;
+  margin: 10mm 12mm;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .page {
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .wrap {
+    padding: 20px 24px !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+  .capa {
+    padding: 30px 24px !important;
+    background: #0f172a !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .capa h1 {
+    font-size: 24pt !important;
+    color: #ffffff !important;
+  }
+  .capa .marca {
+    color: #7dd3fc !important;
+    margin-bottom: 16px !important;
+  }
+  .capa .meta {
+    margin-top: 20px !important;
+    padding-top: 14px !important;
+    gap: 20px !important;
+    font-size: 10.5pt !important;
+  }
+  .box {
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .destaque {
+    padding: 12px 16px !important;
+    margin-bottom: 12px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    background: #e0f2fe !important;
+    border-left: 3px solid #0284c7 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .destaque.aviso {
+    background: #fffbeb !important;
+    border-left-color: #d97706 !important;
+  }
+  table {
+    margin-bottom: 12px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  th, td {
+    padding: 9px 10px !important;
+  }
+  .passos li {
+    margin-bottom: 10px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  .cta {
+    padding: 24px 24px !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    background: #0369a1 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .cta p {
+    color: #dbeafe !important;
+    margin-bottom: 14px !important;
+  }
+  .btn {
+    background: #16a34a !important;
+    color: #ffffff !important;
+    padding: 10px 22px !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .pe {
+    padding: 16px 24px !important;
+    background: #0f172a !important;
+    color: #94a3b8 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .rule {
+    margin: 0 24px !important;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Capa -->
+  <section class="capa">
+    <div class="marca">Rocha Digital Studio</div>
+    <h1>Estrutura de Alta Conversão para Vendas Amil no Estado de São Paulo</h1>
+    <p class="para">Proposta comercial para <strong>Audrey e Victtor · ABR Corretora</strong></p>
+    <div class="meta">
+      <div>Data<b>24 de agosto de 2026</b></div>
+      <div>Validade<b>10 dias</b></div>
+      <div>Condição<b>Pagamento antecipado</b></div>
+      <div>Início<b>Imediato após liberação de acessos e pagamento</b></div>
+    </div>
+  </section>
+
+  <!-- Oportunidade e Alinhamento Estratégico -->
+  <section class="wrap">
+    <span class="tag">Estratégia Unificada</span>
+    <h2>Uma operação concentrada em todo o Estado de SP</h2>
+    <p class="lead">
+      Conforme alinhado, consolidamos toda a força de captação em <strong>uma única Landing Page de Alta Performance</strong> cobrindo o Estado de São Paulo (Capital, Grande ABC, Campinas, Sorocaba e Baixada Santista), maximizando o investimento de mídia e centralizando as conversões diretamente no WhatsApp do seu time comercial.
+    </p>
+
+    <div class="destaque">
+      <p>
+        <strong>Preservação da sua operação atual:</strong> Nada do que você já tem rodando hoje é pausado ou modificado. Esta nova estrutura nasce com domínio dedicado, landing page veloz, rastreamento de conversão próprio e campanha profissional no Google Ads.
+      </p>
+    </div>
+
+    <p>Vantagens do modelo centralizado em uma página oficial:</p>
+    <ul>
+      <li><strong>Concentração de autoridade e tráfego:</strong> Todo o tráfego pago converge para um único domínio (amilspsaude.com.br), otimizando o índice de qualidade e o custo por clique no leilão do Google.</li>
+      <li><strong>Experiência ágil no celular:</strong> Página construída para carregar em menos de 1 segundo em conexões móveis, eliminando o abandono de leads.</li>
+      <li><strong>Qualificação direta no formulário:</strong> Pré-qualificação de interesse (Saúde ou Odonto, PME/MEI ou familiar) antes do contato no WhatsApp.</li>
+    </ul>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- Escopo e Entregáveis -->
+  <section class="wrap">
+    <span class="tag">O Escopo</span>
+    <h2>O que vamos entregar</h2>
+
+    <div class="box">
+      <span class="preco">R$ 500,00 · Entrega única</span>
+      <h3>1. Landing Page Oficial Amil Estado de São Paulo</h3>
+      <p>
+        Página de alta conversão dedicada exclusivamente à comercialização de planos Amil Saúde e Dental para todo o Estado de SP. Inclui tabela empresarial Amil Bronze SP Mais (a partir de 2 vidas), destaque dos hospitais de referência do estado (Samaritano, Paulistano, Vitória, Hospital Brasil, Madre Theodora, Ana Costa, Evangélico), formulário no hero, modal de WhatsApp com captura de dados e banner de conformidade com a LGPD.
+      </p>
+    </div>
+
+    <div class="box">
+      <span class="preco">R$ 1.500,00 · Mensal</span>
+      <h3>2. Gestão Profissional de Tráfego Pago no Google Ads</h3>
+      <p>
+        Configuração e otimização contínua da campanha de Google Search (Pesquisa) focada em intenção de compra de planos empresariais (PME e MEI) e familiares no Estado de SP. Inclui pesquisa e negativação rigorosa de palavras-chave, redação de anúncios persuasivos, extensões de anúncio (sitelinks, frases de destaque, chamada e local), rastreamento de conversões via tag do Google e relatório mensal executivo.
+      </p>
+    </div>
+
+    <div class="box">
+      <span class="preco">R$ 50,00 · Mensal</span>
+      <h3>3. Manutenção, Suporte e Hospedagem Rápida</h3>
+      <p>
+        Hospedagem em rede global de alta velocidade com certificado de segurança SSL incluso. Atualizações periódicas de valores da tabela Amil, telefones de contato, ajustes de texto e suporte técnico contínuo.
+      </p>
+    </div>
+
+    <div class="box">
+      <span class="preco">R$ 40,00 · Anual</span>
+      <h3>4. Registro e Configuração do Domínio: amilspsaude.com.br</h3>
+      <p>
+        Registro do domínio próprio no Registro.br registrado diretamente no CNPJ da ABR Corretora, garantindo que o ativo seja 100% de sua propriedade. A Rocha Digital cuida de todo o apontamento DNS e configuração técnica.
+      </p>
+    </div>
+
+    <div class="destaque aviso">
+      <p>
+        <strong>A verba de mídia não está inclusa:</strong> O valor dos anúncios é pago por você diretamente ao Google Ads via cartão de crédito ou saldo em conta cadastrado no seu CNPJ, mantendo todo o histórico de dados na sua conta.
+      </p>
+    </div>
+
+    <h3 style="margin-top:24px">O que fica fora deste escopo</h3>
+    <ul>
+      <li>Outras operadoras além da Amil (orçadas à parte em novas frentes quando desejado).</li>
+      <li>Atendimento operacional e fechamento dos leads (executado pelo seu time comercial).</li>
+      <li>Campanhas em outras redes (Meta Ads, Instagram e YouTube).</li>
+    </ul>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- Tabela de Investimento -->
+  <section class="wrap">
+    <span class="tag">Investimento</span>
+    <h2>Tabela de Valores</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Tipo</th><th style="text-align:right">Valor</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Landing Page Oficial Amil Estado de São Paulo</td><td>Entrega única</td><td class="val">R$ 500,00</td></tr>
+        <tr><td>Gestão de Tráfego Pago no Google Ads (Estado de SP)</td><td>Mensal</td><td class="val">R$ 1.500,00</td></tr>
+        <tr><td>Manutenção e Hospedagem de Alta Performance</td><td>Mensal</td><td class="val">R$ 50,00</td></tr>
+        <tr><td>Registro do Domínio próprio <strong>amilspsaude.com.br</strong></td><td>Anual (Repasse Registro.br)</td><td class="val">R$ 40,00</td></tr>
+        <tr class="total"><td>Total Primeiro Mês (Setup + 1ª Mensalidade)</td><td></td><td class="val">R$ 2.090,00</td></tr>
+        <tr><td colspan="2" style="border:none;padding-top:8px">Meses seguintes (Gestão + Manutenção)</td><td class="val" style="border:none;padding-top:8px">R$ 1.550,00/mês</td></tr>
+      </tbody>
+    </table>
+    <p class="nota">
+      * Contrato mensal sem fidelidade abusiva, com aviso prévio de 30 dias para cancelamento por qualquer uma das partes.<br />
+      * A taxa de gestão de R$ 1.500,00 cobre investimentos de mídia de até R$ 20.000,00/mês. Acima desse patamar de escala, a taxa passa para 10% do valor administrado.
+    </p>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- Condições de Pagamento e Acessos Necessários -->
+  <section class="wrap">
+    <span class="tag">Condições Comerciais</span>
+    <h2>Pagamento & Acessos Necessários</h2>
+
+    <div class="destaque">
+      <p>
+        <strong>Condição de Pagamento:</strong> O valor inicial de entrada de <strong>R$ 2.090,00</strong> é realizado de forma <strong>antecipada na aprovação da proposta</strong>, liberando imediatamente a finalização técnica do domínio, instalação de tags e subida das campanhas no Google Ads.
+      </p>
+    </div>
+
+    <h3 style="margin-top:22px">Acessos que você precisa nos liberar para subir a operação:</h3>
+    <ol class="passos">
+      <li>
+        <b>1. Acesso à Conta do Google Ads</b>
+        Convite de acesso administrativo concedido à Rocha Digital Studio para estruturação das campanhas, grupos de anúncios e vinculação das tags de conversão.
+      </li>
+      <li>
+        <b>2. Acesso de Gerente no Google Meu Negócio</b>
+        Concessão de acesso como gerente no perfil oficial da empresa no Google Perfil da Empresa (Google Maps). Esse vínculo é essencial para habilitar extensões de local e aumentar a relevância dos anúncios nos leilões do Google em São Paulo.
+      </li>
+      <li>
+        <b>3. Cartão ou Saldo Ativo no Google Ads</b>
+        Inserção da forma de pagamento na conta de anúncios pelo cliente para ativação do leilão.
+      </li>
+      <li>
+        <b>4. Número de WhatsApp do Time Comercial</b>
+        Confirmação do número de WhatsApp que receberá os contatos diretos dos leads gerados pela Landing Page.
+      </li>
+    </ol>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- Próximos Passos & CTA -->
+  <section class="cta">
+    <h2>Pronto para iniciar a captação no Estado de SP?</h2>
+    <p>Basta confirmar a aprovação, realizar o pagamento de entrada e conceder os acessos ao Google Ads e Google Meu Negócio para colocarmos a operação no ar.</p>
+    <a class="btn" href="https://wa.me/5513988509532?text=Ol%C3%A1%20Jos%C3%A9!%20Proposta%20aprovada.%20Vamos%20iniciar%20a%20opera%C3%A7%C3%A3o%20Amil%20SP.">Aprovar Proposta e Iniciar</a>
+  </section>
+
+  <footer class="pe">
+    <p style="margin:0 0 4px"><b>Rocha Digital Studio</b> · Inteligência de Aquisição Digital e Tráfego Pago</p>
+    <p style="margin:0">Proposta comercial emitida em 24/08/2026 para ABR Corretora · Válida por 10 dias</p>
+  </footer>
+
+</div>
+</body>
+</html>

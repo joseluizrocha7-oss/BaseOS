@@ -1,0 +1,97 @@
+diff --git a/src/app/actions/post-sales.ts b/src/app/actions/post-sales.ts
+--- a/src/app/actions/post-sales.ts
++++ b/src/app/actions/post-sales.ts
+@@ -1,5 +1,5 @@
+ "use server";
+ 
+ import { z } from "zod";
+-import { and, asc, eq, isNotNull, lte } from "drizzle-orm";
++import { and, asc, eq, isNotNull } from "drizzle-orm";
+ import { revalidatePath } from "next/cache";
+@@ -12,3 +12,4 @@ import {
+   exigirSessao,
+   registrarAuditoria,
+ } from "@/lib/dal";
++import { proximaDataAniversario } from "@/lib/crm-rules";
+@@ -131,5 +132,52 @@ export async function darBaixaComissao(id: number, valor: number) {
+   revalidatePath("/financeiro");
+ }
+ 
++const statusComissaoSchema = z.object({
++  comissaoId: idSchema,
++  status: z.enum(["pago", "estornado", "cancelado"]),
++  valorPago: z.coerce.number().min(0).max(1_000_000).optional(),
++});
++
++export async function atualizarStatusComissao(formData: FormData) {
++  const usuario = await exigirSessao();
++  const valorBruto = texto(formData, "valorPago");
++  const dados = statusComissaoSchema.parse({
++    comissaoId: formData.get("comissaoId"),
++    status: formData.get("status"),
++    valorPago: valorBruto,
++  });
++
++  const [alvo] = await db
++    .select({ leadId: comissoes.leadId })
++    .from(comissoes)
++    .innerJoin(leads, eq(comissoes.leadId, leads.id))
++    .where(and(eq(comissoes.id, dados.comissaoId), escopoDeLeads(usuario)))
++    .limit(1);
++  if (!alvo) throw new Error("Comissao nao encontrada.");
++  if (dados.status === "pago" && (!dados.valorPago || dados.valorPago <= 0)) {
++    throw new Error("Informe o valor efetivamente recebido.");
++  }
++
++  const agora = new Date();
++  await db
++    .update(comissoes)
++    .set({
++      status: dados.status,
++      valorPago: dados.status === "pago" ? dados.valorPago!.toFixed(2) : null,
++      dataPagamento: dados.status === "pago" ? agora : null,
++      estornadoEm: dados.status === "estornado" ? agora : null,
++    })
++    .where(eq(comissoes.id, dados.comissaoId));
++
++  await registrarAuditoria({
++    usuario,
++    acao: `comissao_${dados.status}`,
++    tabela: "comissoes",
++    registroId: dados.comissaoId,
++    camposTocados: ["status", "valorPago", "dataPagamento", "estornadoEm"],
++  });
++  revalidatePath("/financeiro");
++}
++
+ /**
+  * Contratos com aniversario proximo. O reajuste anual e a data de aniversario
+@@ -140,19 +187,24 @@ export async function listarRenovacoes() {
+ export async function listarRenovacoes() {
+   const usuario = await exigirSessao();
+ 
+-  const limite = new Date();
+-  limite.setMonth(limite.getMonth() + 1);
++  const hoje = new Date();
++  const limite = new Date(hoje);
++  limite.setDate(limite.getDate() + 30);
+ 
+-  return db
++  const contratos = await db
+     .select()
+     .from(leads)
+     .where(
+       and(
+         escopoDeLeads(usuario),
+         eq(leads.etapa, "vigente"),
+         isNotNull(leads.dataAniversario),
+-        lte(leads.dataAniversario, limite),
+       ),
+     )
+     .orderBy(asc(leads.dataAniversario));
++
++  return contratos
++    .map((lead) => ({ lead, proximaRenovacao: proximaDataAniversario(lead.dataAniversario, hoje)! }))
++    .filter(({ proximaRenovacao }) => proximaRenovacao <= limite)
++    .sort((a, b) => a.proximaRenovacao.getTime() - b.proximaRenovacao.getTime());
+ }

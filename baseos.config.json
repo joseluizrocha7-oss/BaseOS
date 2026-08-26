@@ -6,7 +6,7 @@
   "schemaVersion": 1,
   "role": "client",
   "profile": "marketing",
-  "repositorio": "",
+  "repositorio": "../CRM ABR",
   "dominioStagingPadrao": "roshadigitalstudio.com.br",
   "suporteEmail": "joseluizrocha7@gmail.com",
   "repositorioTemplate": "https://github.com/joseluizrocha7/BaseOS",

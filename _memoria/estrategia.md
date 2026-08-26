@@ -1,30 +1,47 @@
 # Estratégia
 
-> O foco do ciclo atual. É isso que faz a IA sugerir uma coisa em vez de outra — sem esse
+> O foco do ciclo atual. É isso que faz a IA sugerir uma coisa em vez de outra, sem esse
 > arquivo preenchido, toda recomendação sai genérica.
 
 ---
 
 ## Momento do negócio
-Reestruturação e profissionalização dos canais de aquisição digital (Landing Pages de alta velocidade + Gestão de Tráfego Pago no Google Ads).
+Contrato fechado (2026-08-22). Saímos da fase de prospecção e entramos em **execução**: montar
+a operação de aquisição digital da Audrey para **venda de Amil na cidade de São Paulo** ,
+Landing Page de alta velocidade + gestão de Google Ads.
+
+**Escopo comercial acordado por telefone:**
+- Landing Page: **R$ 500,00** por página (entrega única). Cada cidade nova é uma página nova.
+- Manutenção: **R$ 50,00/mês por página**
+- Gestão de tráfego pago: **R$ 1.500,00/mês**
+- Verba de mídia: **por conta do cliente, ainda não definida**, ver `saidas/briefing-amil-sp-2026-08-22.md`
 
 ## Meta do ciclo
 
-**Objetivo:** Apresentar diagnóstico técnico/comercial, fechar contrato de gestão de tráfego + criação de Landing Pages com a Audrey e colocar no ar a nova Landing Page ultra-rápida do Plano Santa Saúde.
-**Prazo:** Próximos 15 dias (Ciclo Inicial de Setup e Lançamento).
+**Objetivo:** colocar no ar a Landing Page de Amil para a cidade de São Paulo e as primeiras campanhas de Google Ads
+gerando lead qualificado no WhatsApp, com custo por lead medido e defensável.
+**Prazo:** 15 dias a partir de 2026-08-22.
 **Como saber se deu certo:**
-1. Contrato de assessoria digital fechado com a corretora.
-2. Nova Landing Page do Plano Santa Saúde publicada em `sites/santa-saude/` com pontuação 90+ no Google PageSpeed.
-3. Campanhas de Google Ads ativas na Baixada Santista gerando leads qualificados no WhatsApp a um CPA competitivo (< R$ 35,00).
+1. LP publicada em `sites/lp-amil-sp/` (domínio `amilspsaude.com.br`) com PageSpeed mobile 90+.
+2. Conversão de WhatsApp e formulário rastreada no GA4 e no Google Ads (tag `AW-11191172944`
+   a confirmar, pode ser outra conta).
+3. Campanha ativa com custo por lead medido nas 2 primeiras semanas, **meta a definir depois
+   do primeiro ciclo de dados**, não antes.
 
 ## Onde concentrar esforço
-1. **Proposta e Alinhamento:** Apresentar a proposta comercial demonstrando o diagnóstico de perda de leads do site antigo e a solução em Landing Page de alta conversão.
-2. **Desenvolvimento da Landing Page Santa Saúde:** Criar página moderna em Vanilla CSS + HTML semântico com carregamento instantâneo, destacando Santa Casa de Santos, tabela de preços e formulário inteligente de cotação para WhatsApp.
-3. **Estrutura de Campanhas Google Ads:** Planejar grupos de anúncios segmentados por intenção (Santa Saúde Santos, Santa Saúde Praia Grande, Tabela de Preços, Plano Empresarial).
+1. **Briefing de execução:** fechar as respostas de `saidas/briefing-amil-sp-2026-08-22.md` ,
+   produto Amil exato, praças de SP, verba, acessos, código de corretor.
+2. **Landing Page Amil SP:** HTML semântico + CSS próprio, carregamento instantâneo, formulário
+   de pré-qualificação (nº de vidas, CNPJ, cidade, idade) antes do clique de WhatsApp.
+3. **Estrutura de campanha:** grupos por intenção de busca, com negativas fortes contra
+   busca de segunda via, boleto, rede credenciada e central de atendimento da operadora.
 
 ## O que fica pra depois
-- Expansão de campanhas para Meta Ads (Instagram/Facebook) — focar primeiro na captura de busca ativa no Google Ads.
-- Criação de LPs adicionais (Trasmontano Sênior e Amil PME) — lançar após validação da LP principal do Santa Saúde.
+- LP do Plano Santa Saúde e campanhas da Baixada Santista, **despriorizadas**, não canceladas.
+  Voltam depois que a operação de Amil estiver rodando.
+- Trasmontano Sênior, Odonto e Meta Ads.
+- Entrega white-label para a carteira da Infinity Leads, só depois de um caso próprio provado.
 
 ## Datas que travam decisão
-- Apresentação da proposta comercial e call de alinhamento com Audrey.
+- Respostas do briefing e liberação dos acessos (Google Ads, GA4, domínio).
+- Definição da verba mensal de mídia.

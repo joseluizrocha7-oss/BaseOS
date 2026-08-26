@@ -1,0 +1,10 @@
+diff --git a/src/lib/crm-rules.ts b/src/lib/crm-rules.ts
+index 2b4b6d1..995900a 100644
+--- a/src/lib/crm-rules.ts
++++ b/src/lib/crm-rules.ts
+@@ -50,3 +50,5 @@ export function deveAnonimizarLead(
+   },
+   _agora = new Date(),
+ ): boolean {
++  throw new Error("nao implementado");
++}

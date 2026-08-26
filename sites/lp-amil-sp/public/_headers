@@ -1,0 +1,12 @@
+# TEMPORARIO: enquanto a operacao roda no dominio de preview do Cloudflare,
+# nada aqui deve ser indexado. Isso evita que o pages.dev entre no Google e
+# vire conteudo duplicado do dominio definitivo.
+# REMOVER este bloco no dia em que amilspsaude.com.br entrar no ar.
+/*
+  X-Robots-Tag: noindex, nofollow
+
+# Cache longo para o que tem nome estavel
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=604800

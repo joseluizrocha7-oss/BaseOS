@@ -7,17 +7,17 @@
 
 ## Identificação
 
-- **Nome:** Só Planos Corretora / Audrey B. da Silva Corretora de Seguros (Operação Plano Santa Saúde)
+- **Nome:** ABR Corretora (AUDREY B. DA SILVA CORRETORA DE SEGUROS E CIA LTDA)
 - **Setor:** Corretagem de Planos de Saúde e Seguros
-- **Onde atua:** Baixada Santista e Litoral Paulista (Santos, São Vicente, Praia Grande, Guarujá e Cubatão — DDD 13)
+- **Onde atua:** Estado de São Paulo (Grande SP, ABC Paulista, Campinas e Região, Sorocaba e Região, e Baixada Santista — DDD 11, 13, 15, 19)
 
 ## O negócio
 
-**Em uma frase:** Corretora de planos de saúde autorizada, especializada na comercialização do Plano Santa Saúde (Santa Casa de Santos) e convênios médicos regionais para pessoas físicas, famílias e empresas da Baixada Santista.
+**Em uma frase:** ABR Corretora — consultoria de planos de saúde e odontológicos autorizada e credenciada na SUSEP (nº 232146144), especializada na comercialização de planos empresariais (PME/MEI), coletivos e familiares das maiores operadoras do país (Amil, Santa Saúde, Trasmontano, GNDI, Bradesco, SulAmérica).
 
 **O que vende:** 
+- Planos de Saúde PME / Empresariais a partir de 2 vidas (Amil, Santa Saúde, NotreDame Intermédica, Bradesco Saúde, SulAmérica).
 - Planos de Saúde Individuais e Familiares (Santa Saúde, Trasmontano, GNDI).
-- Planos de Saúde PME / Empresariais a partir de 2 vidas (Santa Saúde, Amil, NotreDame Intermédica, Bradesco Saúde, SulAmérica).
 - Planos Odontológicos (Amil Dental, Santa Saúde Odonto).
 - Planos Sênior / 50+ (Trasmontano, Santa Saúde).
 
@@ -26,18 +26,27 @@
 ## Quem compra
 
 **Cliente ideal:**
-1. **Famílias e Pessoas Físicas:** Moradores de Santos e Baixada Santista que buscam atendimento médico de confiança com acesso aos hospitais tradicionais da região (Santa Casa de Misericórdia de Santos, Casa de Saúde de Praia Grande, Hospital São José em São Vicente).
-2. **Micro e Pequenos Empresários (PME / CNPJ):** Empresas da Baixada Santista que desejam oferecer benefício de saúde para sócios e funcionários com melhor custo-benefício (linhas PME Santa Saúde e Amil Fácil / Linha S).
-3. **Público Sênior / Terceira Idade:** Aposentados e idosos da Baixada Santista que necessitam de programas de medicina preventiva e cobertura especializada (Trasmontano Sênior / Santa Saúde).
+1. **Micro e Pequenos Empresários (PME / CNPJ / MEI):** Empresas em todo o Estado de São Paulo que buscam reduzir custos com assistência médica para sócios e colaboradores garantindo hospitais de excelência.
+2. **Famílias e Pessoas Físicas:** Beneficiários que buscam convênios com ampla rede credenciada e processo ágil de redução de carências.
+3. **Público Sênior / Terceira Idade:** Aposentados e idosos que necessitam de programas de medicina preventiva.
 
 **Dor que resolve:** Dificuldade em encontrar planos de saúde com rede hospitalar local de qualidade, preços acessíveis e contratação rápida e desburocratizada, evitando as filas do SUS sem pagar valores abusivos.
 
-**Quem decide a compra:** Titulares familiares (mães, pais, responsáveis) e sócios/diretores de micro e pequenas empresas (CNPJ).
+**Quem decide a compra:** Sócios/diretores de micro e pequenas empresas (CNPJ) e titulares familiares (mães, pais, responsáveis).
 
 ## Operação
 
-**Tamanho da equipe:** Operação enxuta de corretagem com time comercial focado em atendimento via WhatsApp e fechamento remoto de propostas.
-**Ponto de contato:** Audrey B. da Silva — Responsável Comercial / Corretora (WhatsApp: `(13) 98850-9532` / Razão Social: `AUDREY B. DA SILVA CORRETORA DE SEGUROS E CIA LTDA`, CNPJ: `28.708.864/0001-81`). Sede: Av. Mal. Floriano Peixoto, 20 – Sala 22, Gonzaga, Santos/SP.
+**Tamanho da equipe:** Operação de corretagem digital e consultiva com atendimento ágil via WhatsApp.
+**Quadro Societário & Liderança:** 
+- **Victtor Jonathan Rosa** — Sócio-Administrador
+- **Audrey B. da Silva** — Responsável Comercial / Corretora Habilitada (SUSEP nº `232146144`)
+**Dados Cadastrais:**
+- **Razão Social:** AUDREY B. DA SILVA CORRETORA DE SEGUROS E CIA LTDA
+- **CNPJ:** `28.708.864/0001-81` (Fundada em 22/09/2017 — Ativa)
+- **CNAE Principal:** `66.22-3-00` (Corretores e agentes de seguros, de planos de previdência complementar e de saúde)
+- **CNAE Secundário:** `74.90-1-04` (Atividades de intermediação e agenciamento de serviços e negócios em geral)
+- **Sede:** Av. Mal. Floriano Peixoto, 20 – Sala 22, Gonzaga, Santos/SP (CEP 11060-300)
+- **WhatsApp Comercial:** `(11) 92612-0656` — é este que o site publica e para onde os leads vão. Confirmado pelo José em 26/08/2026. O `(13) 98850-9532` aparece em documentos antigos (briefing de 22/08, proposta de 24/08) e **não é o número da operação Amil**
 
 ---
 

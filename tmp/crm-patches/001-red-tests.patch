@@ -1,0 +1,223 @@
+diff --git a/package.json b/package.json
+index 7a7f676..68bdd7c 100644
+--- a/package.json
++++ b/package.json
+@@ -9,6 +9,7 @@
+     "db:migrate": "drizzle-kit migrate",
+     "typecheck": "tsc --noEmit",
+     "verificar": "node scripts/verificar-guardas.mjs",
++    "test": "node --test tests/**/*.test.ts",
+     "importar-planilha": "tsx --env-file=.env.local scripts/importar-planilha.ts"
+   },
+   "dependencies": {
+diff --git a/src/lib/crm-rules.ts b/src/lib/crm-rules.ts
+new file mode 100644
+index 0000000..2b4b6d1
+--- /dev/null
++++ b/src/lib/crm-rules.ts
+@@ -0,0 +1,52 @@
++import type { Etapa } from "./funil";
++
++export type ContextoProntidao = {
++  cidade?: string | null;
++  modalidade?: string | null;
++  vidas?: number | null;
++  cnpj?: string | null;
++  cnpjSituacao?: string | null;
++  beneficiariosComNascimento?: number;
++  operadoraId?: number | null;
++  planoCotado?: string | null;
++  mensalidade?: string | number | null;
++  cotacaoEnviadaEm?: Date | string | null;
++  vigenciaPrevista?: Date | string | null;
++  numeroProposta?: string | null;
++  documentosTotal?: number;
++  documentosAprovados?: number;
++  dpsAssinadaEm?: Date | string | null;
++  protocoloOperadora?: string | null;
++  transmitidaEm?: Date | string | null;
++  pendenciaTexto?: string | null;
++  pendenciaPrazo?: Date | string | null;
++  vigenciaInicio?: Date | string | null;
++  primeiraMensalidadePagaEm?: Date | string | null;
++};
++
++export type ResultadoProntidao =
++  | { ok: true; faltantes: [] }
++  | { ok: false; faltantes: string[] };
++
++export function validarProntidaoEtapa(
++  _destino: Etapa,
++  _contexto: ContextoProntidao,
++): ResultadoProntidao {
++  throw new Error("nao implementado");
++}
++
++export function proximaDataAniversario(
++  _dataOriginal: Date | string | null,
++  _referencia = new Date(),
++): Date | null {
++  throw new Error("nao implementado");
++}
++
++export function deveAnonimizarLead(
++  _lead: {
++    etapa: Etapa;
++    expiraEm: Date | string | null;
++    anonimizadoEm: Date | string | null;
++  },
++  _agora = new Date(),
++): boolean {
++  throw new Error("nao implementado");
++}
+diff --git a/tests/crm-rules.test.ts b/tests/crm-rules.test.ts
+new file mode 100644
+index 0000000..e8ee212
+--- /dev/null
++++ b/tests/crm-rules.test.ts
+@@ -0,0 +1,145 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++
++import {
++  deveAnonimizarLead,
++  proximaDataAniversario,
++  validarProntidaoEtapa,
++} from "../src/lib/crm-rules.ts";
++import { ETAPAS_IMPLANTACAO } from "../src/lib/funil.ts";
++
++test("implantacao começa com o card fechado ganho visivel", () => {
++  assert.equal(ETAPAS_IMPLANTACAO[0], "fechado_ganho");
++});
++
++test("qualificacao informa os dados que ainda faltam", () => {
++  const resultado = validarProntidaoEtapa("qualificado", {
++    cidade: "Santos",
++    modalidade: "PME",
++    vidas: 2,
++    beneficiariosComNascimento: 1,
++    cnpj: null,
++    cnpjSituacao: null,
++  });
++
++  assert.deepEqual(resultado, {
++    ok: false,
++    faltantes: [
++      "data de nascimento de todas as vidas",
++      "CNPJ",
++      "situação do CNPJ",
++    ],
++  });
++});
++
++test("cotacao enviada exige plano, operadora, valor e data", () => {
++  const resultado = validarProntidaoEtapa("cotacao_enviada", {
++    operadoraId: 1,
++    planoCotado: "Amil S380",
++    mensalidade: "1250.90",
++    cotacaoEnviadaEm: new Date("2026-08-26T12:00:00Z"),
++  });
++
++  assert.deepEqual(resultado, { ok: true, faltantes: [] });
++});
++
++test("documentacao exige checklist existente e aprovado", () => {
++  assert.deepEqual(
++    validarProntidaoEtapa("documentacao", {
++      numeroProposta: "ABR-123",
++      documentosTotal: 3,
++      documentosAprovados: 2,
++    }),
++    { ok: false, faltantes: ["todos os documentos aprovados"] },
++  );
++});
++
++test("vigente exige vigencia e primeira mensalidade paga", () => {
++  assert.deepEqual(
++    validarProntidaoEtapa("vigente", {
++      vigenciaInicio: new Date("2026-09-01T12:00:00Z"),
++      primeiraMensalidadePagaEm: null,
++    }),
++    { ok: false, faltantes: ["primeira mensalidade paga"] },
++  );
++});
++
++test("renovacao futura no ano atual permanece no ano atual", () => {
++  const proxima = proximaDataAniversario(
++    new Date("2024-09-10T12:00:00Z"),
++    new Date("2026-08-26T12:00:00Z"),
++  );
++
++  assert.equal(proxima?.toISOString(), "2026-09-10T12:00:00.000Z");
++});
++
++test("renovacao que ja passou avanca para o ano seguinte", () => {
++  const proxima = proximaDataAniversario(
++    new Date("2024-08-10T12:00:00Z"),
++    new Date("2026-08-26T12:00:00Z"),
++  );
++
++  assert.equal(proxima?.toISOString(), "2027-08-10T12:00:00.000Z");
++});
++
++test("aniversario de 29 de fevereiro usa o ultimo dia de fevereiro", () => {
++  const proxima = proximaDataAniversario(
++    new Date("2024-02-29T12:00:00Z"),
++    new Date("2025-01-10T12:00:00Z"),
++  );
++
++  assert.equal(proxima?.toISOString(), "2025-02-28T12:00:00.000Z");
++});
++
++test("lead frio vencido deve ser anonimizado", () => {
++  assert.equal(
++    deveAnonimizarLead(
++      {
++        etapa: "novo",
++        expiraEm: new Date("2026-08-01T12:00:00Z"),
++        anonimizadoEm: null,
++      },
++      new Date("2026-08-26T12:00:00Z"),
++    ),
++    true,
++  );
++});
++
++test("contrato em implantacao ou vigente nunca entra no expurgo de lead frio", () => {
++  for (const etapa of [
++    "fechado_ganho",
++    "documentacao",
++    "dps_assinatura",
++    "em_analise",
++    "pendencia",
++    "aguardando_vigencia",
++    "vigente",
++  ] as const) {
++    assert.equal(
++      deveAnonimizarLead(
++        {
++          etapa,
++          expiraEm: new Date("2026-08-01T12:00:00Z"),
++          anonimizadoEm: null,
++        },
++        new Date("2026-08-26T12:00:00Z"),
++      ),
++      false,
++      etapa,
++    );
++  }
++});
++
++test("lead ja anonimizado nao volta para a fila", () => {
++  assert.equal(
++    deveAnonimizarLead(
++      {
++        etapa: "perdido",
++        expiraEm: new Date("2026-08-01T12:00:00Z"),
++        anonimizadoEm: new Date("2026-08-02T12:00:00Z"),
++      },
++      new Date("2026-08-26T12:00:00Z"),
++    ),
++    false,
++  );
++});

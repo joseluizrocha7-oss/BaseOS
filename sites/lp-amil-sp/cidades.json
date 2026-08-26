@@ -1,0 +1,714 @@
+{
+  "dominio": "https://amilspsaude.com.br",
+  "whatsapp": "5511926120656",
+  "_nota": "LPs de cidades geradas automaticamente pelo build.mjs a partir deste JSON.",
+  "principal": {
+    "slug": "",
+    "origem": "LP-AMIL-ESTADO-SP",
+    "eyebrow": "Amil · Estado de São Paulo",
+    "titulo": "Plano de Saúde Amil SP | Cotação para Empresas e MEI no Estado de SP",
+    "descricao": "Cotação oficial do plano de saúde Amil para todo o Estado de São Paulo. Tabela empresarial a partir de 2 vidas com até 35% de economia. Corretora habilitada SUSEP.",
+    "keywords": "plano de saude amil sp, amil empresarial sao paulo, tabela amil 2026, amil bronze sp mais, cotacao amil sp, convenio medico amil estado de sao paulo, amil pme mei",
+    "h1": "O mais alto<br />Padrão de Saúde<br /><span>no Estado de São Paulo!</span>",
+    "lead": "Tabela de valores Amil calculada para o seu CNPJ ou MEI a partir de 2 vidas, com atendimento de excelência e ampla rede credenciada em todo o Estado de São Paulo.",
+    "checkLocal": "Atendimento em todo o Estado de São Paulo",
+    "areaServed": "{\"@type\":\"State\",\"name\":\"São Paulo\"}",
+    "cidadePadrao": "",
+    "redeTitulo": "Hospitais de Referência no Estado de São Paulo",
+    "pracaMsg": " no Estado de São Paulo",
+    "pracaNome": " no Estado de São Paulo",
+    "redeSecaoTitulo": "Hospitais e Laboratórios no <span class=\"praca-gradient\">Estado de São Paulo</span>",
+    "redeHospitais": [
+      {
+        "nome": "Hospital Samaritano Higienópolis e Paulista",
+        "desc": "Alta complexidade e cardiologia avançada",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital Vitória Anália Franco",
+        "desc": "Referência máxima na Zona Leste e Tatuapé",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital Paulistano",
+        "desc": "Centro de excelência médica (Bela Vista)",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital Alvorada Moema",
+        "desc": "Referência em ortopedia e diagnóstico (Zona Sul)",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital e Maternidade São Camilo",
+        "desc": "Unidades Pompeia, Santana e Ipiranga",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital Santa Paula e Leforte",
+        "desc": "Vila Olímpia, Morumbi e Liberdade",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital e Maternidade Brasil",
+        "desc": "Referência Rede D'Or no Grande ABC",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital Madre Theodora",
+        "desc": "Excelência médica em Campinas e Região",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital Pitangueiras e Sobam",
+        "desc": "Complexo hospitalar de referência em Jundiaí",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital Evangélico e Samaritano",
+        "desc": "Tradição e tecnologia em Sorocaba",
+        "tipo": "check"
+      },
+      {
+        "nome": "Hospital Ana Costa",
+        "desc": "Maior complexo médico da Baixada Santista",
+        "tipo": "check"
+      }
+    ],
+    "redeLabs": [
+      {
+        "nome": "Laboratório Fleury",
+        "desc": "Medicina diagnóstica de elite nacional"
+      },
+      {
+        "nome": "Laboratório Delboni Auriemo",
+        "desc": "Ampla rede diagnóstica no Estado de SP"
+      },
+      {
+        "nome": "Laboratório Alta Excelência Diagnóstica",
+        "desc": "Padrão de referência internacional"
+      },
+      {
+        "nome": "Laboratório A+ e Lavoisier",
+        "desc": "Qualidade, agilidade e capilaridade em exames"
+      },
+      {
+        "nome": "Centro de Diagnósticos Amil",
+        "desc": "Exclusivo para beneficiários Amil"
+      }
+    ],
+    "hospitais": [
+      {
+        "nome": "Hospital Samaritano Higienópolis",
+        "cidade": "São Paulo / Centro e Paulista",
+        "foto": "hospital-pitangueiras.webp"
+      },
+      {
+        "nome": "Hospital Vitória Anália Franco",
+        "cidade": "São Paulo / Zona Leste",
+        "foto": "hospital-vitoria-analia-franco.webp"
+      },
+      {
+        "nome": "Hospital e Maternidade Brasil",
+        "cidade": "Grande ABC Paulista",
+        "foto": "hospital-carlos-chagas.webp"
+      },
+      {
+        "nome": "Hospital Madre Theodora",
+        "cidade": "Campinas e Região",
+        "foto": "hospital-madre-theodora.webp"
+      },
+      {
+        "nome": "Hospital Ana Costa",
+        "cidade": "Baixada Santista",
+        "foto": "hospital-ana-costa.webp"
+      },
+      {
+        "nome": "Hospital Evangélico",
+        "cidade": "Sorocaba e Região",
+        "foto": "hospital-evangelico.webp"
+      }
+    ]
+  },
+  "cidades": [
+    {
+      "ativo": true,
+      "slug": "abc",
+      "nome": "Grande ABC",
+      "origem": "LP-AMIL-ABC",
+      "eyebrow": "Amil · Grande ABC Paulista",
+      "titulo": "Plano de Saúde Amil no ABC | Cotação para Empresas",
+      "descricao": "Cotação de plano de saúde Amil no Grande ABC: Santo André, São Bernardo, São Caetano, Diadema e Mauá. Empresarial a partir de 2 vidas. Corretora registrada na SUSEP.",
+      "keywords": "plano de saude amil abc, amil santo andre, amil sao bernardo, amil sao caetano, amil diadema, amil empresarial abc, convenio medico abc",
+      "h1": "O mais alto<br />Padrão de Saúde<br /><span>no Grande ABC!</span>",
+      "lead": "Tabela de valores para Santo André, São Bernardo, São Caetano, Diadema e Mauá calculada para o seu CNPJ ou MEI a partir de 2 vidas, com a melhor rede credenciada.",
+      "checkLocal": "Atendimento em todo o Grande ABC Paulista",
+      "areaServed": "{\"@type\":\"City\",\"name\":\"Santo André\"},{\"@type\":\"City\",\"name\":\"São Bernardo do Campo\"},{\"@type\":\"City\",\"name\":\"São Caetano do Sul\"},{\"@type\":\"City\",\"name\":\"Diadema\"},{\"@type\":\"City\",\"name\":\"Mauá\"}",
+      "cidadePadrao": "",
+      "redeTitulo": "Hospitais de Referência no Grande ABC",
+      "pracaMsg": " no Grande ABC",
+      "pracaNome": "no Grande ABC",
+      "redeSecaoTitulo": "Hospitais e Laboratórios no <span class=\"praca-gradient\">ABC Paulista</span>",
+      "redeHospitais": [
+        {
+          "nome": "Hospital e Maternidade Brasil",
+          "desc": "Referência Rede D'Or (Santo André)",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital e Maternidade Assunção",
+          "desc": "Atendimento completo e pronto-socorro (São Bernardo)",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Christóvão da Gama",
+          "desc": "Referência em alta complexidade (Santo André)",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Santa Helena",
+          "desc": "Destaque médico em São Bernardo do Campo",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Bartira",
+          "desc": "Pronto atendimento Amil (Santo André)",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital São Caetano",
+          "desc": "Atendimento de excelência em São Caetano",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Ifor",
+          "desc": "Referência em Ortopedia e Traumatologia (São Bernardo)",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Neomater",
+          "desc": "Maternidade e cuidados intensivos (São Bernardo)",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Ribeirão Pires",
+          "desc": "Cobertura regional completa",
+          "tipo": "bullet"
+        }
+      ],
+      "redeLabs": [
+        {
+          "nome": "Laboratório Fleury",
+          "desc": "Medicina diagnóstica de elite"
+        },
+        {
+          "nome": "Laboratório Delboni Auriemo",
+          "desc": "Unidades completas no ABC"
+        },
+        {
+          "nome": "Laboratório A+",
+          "desc": "Qualidade, agilidade e tecnologia"
+        },
+        {
+          "nome": "Centro de Diagnósticos Amil",
+          "desc": "Exclusivo para beneficiários Amil"
+        }
+      ],
+      "hospitais": [
+        {
+          "nome": "Hospital e Maternidade Brasil",
+          "cidade": "Santo André / ABC",
+          "foto": "hospital-carlos-chagas.webp"
+        },
+        {
+          "nome": "Hospital Christóvão da Gama",
+          "cidade": "Santo André / Diadema",
+          "foto": "hospital-ana-costa.webp"
+        },
+        {
+          "nome": "Hospital e Maternidade Assunção",
+          "cidade": "São Bernardo do Campo",
+          "foto": "hospital-vitoria-analia-franco.webp"
+        },
+        {
+          "nome": "Hospital Santa Helena",
+          "cidade": "São Bernardo do Campo",
+          "foto": "hospital-pitangueiras.webp"
+        },
+        {
+          "nome": "Hospital Bartira",
+          "cidade": "Santo André",
+          "foto": "hospital-madre-theodora.webp"
+        },
+        {
+          "nome": "Hospital Neomater e Ifor",
+          "cidade": "São Bernardo do Campo",
+          "foto": "hospital-evangelico.webp"
+        }
+      ]
+    },
+    {
+      "ativo": true,
+      "slug": "campinas",
+      "nome": "Campinas e região",
+      "origem": "LP-AMIL-CAMPINAS",
+      "eyebrow": "Amil · Campinas e Região",
+      "titulo": "Plano de Saúde Amil em Campinas | Cotação Online",
+      "descricao": "Cotação de plano de saúde Amil em Campinas e região: Valinhos, Vinhedo, Sumaré, Hortolândia e Indaiatuba. Empresarial a partir de 2 vidas. Corretora registrada na SUSEP.",
+      "keywords": "plano de saude amil campinas, amil campinas empresarial, amil madre theodora, convenio medico campinas, tabela amil campinas 2026",
+      "h1": "O mais alto<br />Padrão de Saúde<br /><span>em Campinas e Região!</span>",
+      "lead": "Cotação exclusiva para Campinas, Valinhos, Vinhedo, Sumaré, Hortolândia e Indaiatuba. Tabela Amil para CNPJ ou MEI a partir de 2 vidas com os melhores hospitais.",
+      "checkLocal": "Atendimento em Campinas e região metropolitana",
+      "areaServed": "{\"@type\":\"City\",\"name\":\"Campinas\"},{\"@type\":\"City\",\"name\":\"Valinhos\"},{\"@type\":\"City\",\"name\":\"Vinhedo\"},{\"@type\":\"City\",\"name\":\"Sumaré\"},{\"@type\":\"City\",\"name\":\"Hortolândia\"},{\"@type\":\"City\",\"name\":\"Indaiatuba\"}",
+      "cidadePadrao": "Campinas",
+      "redeTitulo": "Hospitais de Referência em Campinas e Região",
+      "pracaMsg": " em Campinas",
+      "pracaNome": "em Campinas",
+      "redeSecaoTitulo": "Hospitais e Laboratórios em <span class=\"praca-gradient\">Campinas</span>",
+      "redeHospitais": [
+        {
+          "nome": "Hospital Madre Theodora",
+          "desc": "Hospital Próprio Amil de alta excelência",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Vera Cruz",
+          "desc": "Referência em alta complexidade e cirurgias",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Renascença Campinas",
+          "desc": "Pronto-socorro adulto, infantil e maternidade",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Samaritano Campinas",
+          "desc": "Atendimento humanizado e infraestrutura moderna",
+          "tipo": "check"
+        },
+        {
+          "nome": "Beneficência Portuguesa de Campinas",
+          "desc": "Tradição médica e corpo clínico renomado",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Santa Tereza",
+          "desc": "Especialidades clínicas e diagnósticos",
+          "tipo": "check"
+        }
+      ],
+      "redeLabs": [
+        {
+          "nome": "Laboratório Fleury",
+          "desc": "Medicina diagnóstica de elite nacional"
+        },
+        {
+          "nome": "Laboratório A+",
+          "desc": "Qualidade, agilidade e precisão"
+        },
+        {
+          "nome": "Laboratório Pasteur e IDS",
+          "desc": "Ampla capilaridade em Campinas e região"
+        },
+        {
+          "nome": "Centro de Diagnósticos Amil",
+          "desc": "Exclusivo para clientes Amil"
+        }
+      ],
+      "hospitais": [
+        {
+          "nome": "Hospital Madre Theodora",
+          "cidade": "Campinas (Rede Amil)",
+          "foto": "hospital-madre-theodora.webp"
+        },
+        {
+          "nome": "Hospital Vera Cruz",
+          "cidade": "Campinas / Centro",
+          "foto": "hospital-pitangueiras.webp"
+        },
+        {
+          "nome": "Hospital Renascença",
+          "cidade": "Campinas / Guanabara",
+          "foto": "hospital-ana-costa.webp"
+        },
+        {
+          "nome": "Hospital Samaritano Campinas",
+          "cidade": "Campinas / Jd. São Bernardo",
+          "foto": "hospital-vitoria-analia-franco.webp"
+        },
+        {
+          "nome": "Beneficência Portuguesa",
+          "cidade": "Campinas / Botafogo",
+          "foto": "hospital-carlos-chagas.webp"
+        },
+        {
+          "nome": "Hospital Santa Tereza",
+          "cidade": "Campinas / Centro",
+          "foto": "hospital-evangelico.webp"
+        }
+      ]
+    },
+    {
+      "ativo": true,
+      "slug": "sorocaba",
+      "nome": "Sorocaba e região",
+      "origem": "LP-AMIL-SOROCABA",
+      "eyebrow": "Amil · Sorocaba e Região",
+      "titulo": "Plano de Saúde Amil em Sorocaba | Cotação Online",
+      "descricao": "Cotação de plano de saúde Amil em Sorocaba e região: Votorantim, Itu, Salto e São Roque. Empresarial a partir de 2 vidas. Corretora registrada na SUSEP.",
+      "keywords": "plano de saude amil sorocaba, amil sorocaba empresarial, amil hospital evangelico, convenio medico sorocaba, tabela amil sorocaba 2026",
+      "h1": "O mais alto<br />Padrão de Saúde<br /><span>em Sorocaba e Região!</span>",
+      "lead": "Cotação oficial para Sorocaba, Votorantim, Itu, Salto e São Roque. Condições exclusivas da tabela Amil para CNPJ ou MEI a partir de 2 vidas.",
+      "checkLocal": "Atendimento em Sorocaba e região",
+      "areaServed": "{\"@type\":\"City\",\"name\":\"Sorocaba\"},{\"@type\":\"City\",\"name\":\"Votorantim\"},{\"@type\":\"City\",\"name\":\"Itu\"},{\"@type\":\"City\",\"name\":\"Salto\"},{\"@type\":\"City\",\"name\":\"São Roque\"}",
+      "cidadePadrao": "Sorocaba",
+      "redeTitulo": "Hospitais de Referência em Sorocaba e Região",
+      "pracaMsg": " em Sorocaba",
+      "pracaNome": "em Sorocaba",
+      "redeSecaoTitulo": "Hospitais e Laboratórios em <span class=\"praca-gradient\">Sorocaba</span>",
+      "redeHospitais": [
+        {
+          "nome": "Hospital Evangélico de Sorocaba",
+          "desc": "Referência em alta complexidade e cirurgias",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Samaritano Sorocaba",
+          "desc": "Infraestrutura moderna e pronto atendimento",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Modelo",
+          "desc": "Tradição médica e atendimento completo",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Santa Lucinda",
+          "desc": "Excelência em atendimento geral e maternidade",
+          "tipo": "check"
+        },
+        {
+          "nome": "BOS - Banco de Olhos de Sorocaba",
+          "desc": "Referência nacional em oftalmologia",
+          "tipo": "check"
+        },
+        {
+          "nome": "IOS - Instituto de Oncologia",
+          "desc": "Centro especializado em tratamento oncológico",
+          "tipo": "check"
+        }
+      ],
+      "redeLabs": [
+        {
+          "nome": "Laboratório IDS Medicina Diagnóstica",
+          "desc": "Referência em exames laboratoriais e imagem"
+        },
+        {
+          "nome": "Laboratório Biocentro e Pasteur",
+          "desc": "Qualidade, agilidade e ampla rede de postos"
+        },
+        {
+          "nome": "Centro de Diagnósticos Amil",
+          "desc": "Exclusivo para beneficiários Amil"
+        }
+      ],
+      "hospitais": [
+        {
+          "nome": "Hospital Evangélico de Sorocaba",
+          "cidade": "Sorocaba / Centro",
+          "foto": "hospital-evangelico.webp"
+        },
+        {
+          "nome": "Hospital Samaritano Sorocaba",
+          "cidade": "Sorocaba / Trujillo",
+          "foto": "hospital-ana-costa.webp"
+        },
+        {
+          "nome": "Hospital Modelo",
+          "cidade": "Sorocaba / Centro",
+          "foto": "hospital-pitangueiras.webp"
+        },
+        {
+          "nome": "Hospital Santa Lucinda",
+          "cidade": "Sorocaba / Jd. Faculdade",
+          "foto": "hospital-carlos-chagas.webp"
+        },
+        {
+          "nome": "BOS - Banco de Olhos de Sorocaba",
+          "cidade": "Sorocaba / Mangal",
+          "foto": "hospital-vitoria-analia-franco.webp"
+        },
+        {
+          "nome": "IOS - Instituto de Oncologia",
+          "cidade": "Sorocaba e Região",
+          "foto": "hospital-madre-theodora.webp"
+        }
+      ]
+    },
+    {
+      "ativo": true,
+      "slug": "jundiai",
+      "nome": "Jundiaí e região",
+      "origem": "LP-AMIL-JUNDIAI",
+      "eyebrow": "Amil · Jundiaí e Região",
+      "titulo": "Plano de Saúde Amil em Jundiaí | Cotação Online",
+      "descricao": "Cotação de plano de saúde Amil em Jundiaí, Várzea Paulista, Campo Limpo, Itupeva e Cabreúva. Empresarial a partir de 2 vidas. Corretora registrada na SUSEP.",
+      "keywords": "plano de saude amil jundiai, amil jundiai empresarial, hospital pitangueiras amil, convenio medico jundiai, tabela amil jundiai 2026",
+      "h1": "O mais alto<br />Padrão de Saúde<br /><span>em Jundiaí e Região!</span>",
+      "lead": "Cotação oficial para Jundiaí, Várzea Paulista, Campo Limpo Paulista, Itupeva e Cabreúva. Condições exclusivas da tabela Amil para CNPJ ou MEI a partir de 2 vidas com o Hospital Pitangueiras.",
+      "checkLocal": "Atendimento em Jundiaí e região metropolitana",
+      "areaServed": "{\"@type\":\"City\",\"name\":\"Jundiaí\"},{\"@type\":\"City\",\"name\":\"Várzea Paulista\"},{\"@type\":\"City\",\"name\":\"Campo Limpo Paulista\"},{\"@type\":\"City\",\"name\":\"Itupeva\"},{\"@type\":\"City\",\"name\":\"Cabreúva\"}",
+      "cidadePadrao": "Jundiaí",
+      "redeTitulo": "Hospitais de Referência em Jundiaí e Região",
+      "pracaMsg": " em Jundiaí",
+      "pracaNome": "em Jundiaí",
+      "redeSecaoTitulo": "Hospitais e Laboratórios em <span class=\"praca-gradient\">Jundiaí</span>",
+      "redeHospitais": [
+        {
+          "nome": "Hospital Pitangueiras (Sobam)",
+          "desc": "Hospital Próprio da Rede Amil em Jundiaí",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Paulo Sacramento",
+          "desc": "Referência em pronto-socorro e cirurgias",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Santa Elisa",
+          "desc": "Atendimento hospitalar e especialidades",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital e Maternidade São Vicente",
+          "desc": "Tradição em assistência médica",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital da Criança",
+          "desc": "Pronto atendimento pediátrico especializado",
+          "tipo": "check"
+        }
+      ],
+      "redeLabs": [
+        {
+          "nome": "Laboratório Fleury e Delboni",
+          "desc": "Medicina diagnóstica de referência"
+        },
+        {
+          "nome": "Laboratório Bioclinic",
+          "desc": "Ampla capilaridade em Jundiaí e região"
+        },
+        {
+          "nome": "Centro de Diagnósticos Amil",
+          "desc": "Exclusivo para beneficiários Amil"
+        }
+      ],
+      "hospitais": [
+        {
+          "nome": "Hospital Pitangueiras (Sobam)",
+          "cidade": "Jundiaí (Rede Amil)",
+          "foto": "hospital-pitangueiras.webp"
+        },
+        {
+          "nome": "Hospital Paulo Sacramento",
+          "cidade": "Jundiaí / Centro",
+          "foto": "hospital-ana-costa.webp"
+        },
+        {
+          "nome": "Hospital Santa Elisa",
+          "cidade": "Jundiaí / Ponte São João",
+          "foto": "hospital-carlos-chagas.webp"
+        },
+        {
+          "nome": "Hospital da Criança",
+          "cidade": "Jundiaí / Centro",
+          "foto": "hospital-madre-theodora.webp"
+        },
+        {
+          "nome": "Hospital e Maternidade São Vicente",
+          "cidade": "Jundiaí / Centro",
+          "foto": "hospital-vitoria-analia-franco.webp"
+        },
+        {
+          "nome": "Sobam Centro Médico",
+          "cidade": "Jundiaí e Região",
+          "foto": "hospital-evangelico.webp"
+        }
+      ]
+    },
+    {
+      "ativo": true,
+      "slug": "indaiatuba",
+      "nome": "Indaiatuba e região",
+      "origem": "LP-AMIL-INDAIATUBA",
+      "eyebrow": "Amil · Indaiatuba e Região",
+      "titulo": "Plano de Saúde Amil em Indaiatuba | Cotação Online",
+      "descricao": "Cotação de plano de saúde Amil em Indaiatuba, Salto, Itu e Elias Fausto. Empresarial a partir de 2 vidas com os melhores hospitais. Corretora registrada na SUSEP.",
+      "keywords": "plano de saude amil indaiatuba, amil indaiatuba empresarial, hospital santa ignes amil, convenio medico indaiatuba, tabela amil indaiatuba 2026",
+      "h1": "O mais alto<br />Padrão de Saúde<br /><span>em Indaiatuba e Região!</span>",
+      "lead": "Cotação oficial para Indaiatuba, Salto, Itu e região. Condições exclusivas da tabela Amil para CNPJ ou MEI a partir de 2 vidas com o Hospital Santa Ignês e apoio regional.",
+      "checkLocal": "Atendimento em Indaiatuba e região",
+      "areaServed": "{\"@type\":\"City\",\"name\":\"Indaiatuba\"},{\"@type\":\"City\",\"name\":\"Salto\"},{\"@type\":\"City\",\"name\":\"Itu\"},{\"@type\":\"City\",\"name\":\"Elias Fausto\"}",
+      "cidadePadrao": "Indaiatuba",
+      "redeTitulo": "Hospitais de Referência em Indaiatuba e Região",
+      "pracaMsg": " em Indaiatuba",
+      "pracaNome": "em Indaiatuba",
+      "redeSecaoTitulo": "Hospitais e Laboratórios em <span class=\"praca-gradient\">Indaiatuba</span>",
+      "redeHospitais": [
+        {
+          "nome": "Hospital Santa Ignês",
+          "desc": "Principal hospital privado de Indaiatuba",
+          "tipo": "check"
+        },
+        {
+          "nome": "HAOC - Hospital Augusto de Oliveira Camargo",
+          "desc": "Referência em cirurgias e alta complexidade",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Madre Theodora",
+          "desc": "Hospital Próprio Amil (Apoio Regional Campinas)",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Vera Cruz",
+          "desc": "Referência regional em especialidades médicas",
+          "tipo": "check"
+        }
+      ],
+      "redeLabs": [
+        {
+          "nome": "Laboratório Fleming e A+",
+          "desc": "Qualidade e precisão diagnóstica em Indaiatuba"
+        },
+        {
+          "nome": "Laboratório Delboni e Fleury",
+          "desc": "Medicina diagnóstica de referência nacional"
+        },
+        {
+          "nome": "Centro de Diagnósticos Amil",
+          "desc": "Exclusivo para beneficiários Amil"
+        }
+      ],
+      "hospitais": [
+        {
+          "nome": "Hospital Santa Ignês",
+          "cidade": "Indaiatuba / Cidade Nova",
+          "foto": "hospital-pitangueiras.webp"
+        },
+        {
+          "nome": "HAOC - Hospital Augusto de Oliveira Camargo",
+          "cidade": "Indaiatuba / Centro",
+          "foto": "hospital-ana-costa.webp"
+        },
+        {
+          "nome": "Hospital Madre Theodora",
+          "cidade": "Campinas / Apoio Regional",
+          "foto": "hospital-madre-theodora.webp"
+        },
+        {
+          "nome": "Hospital Vera Cruz",
+          "cidade": "Campinas / Apoio Regional",
+          "foto": "hospital-vitoria-analia-franco.webp"
+        },
+        {
+          "nome": "Hospital Samaritano",
+          "cidade": "Região Metropolitana",
+          "foto": "hospital-evangelico.webp"
+        },
+        {
+          "nome": "Hospital e Maternidade Brasil",
+          "cidade": "São Paulo / Apoio",
+          "foto": "hospital-carlos-chagas.webp"
+        }
+      ]
+    },
+    {
+      "ativo": false,
+      "slug": "amil-baixada-santista",
+      "nome": "Baixada Santista",
+      "origem": "LP-AMIL-BAIXADA",
+      "eyebrow": "Amil · Baixada Santista",
+      "titulo": "Plano de Saúde Amil em Santos | Cotação Online",
+      "descricao": "Cotação de plano de saúde Amil em Santos, São Vicente, Praia Grande, Guarujá e Cubatão. Empresarial a partir de 2 vidas. Corretora registrada na SUSEP, com escritório em Santos.",
+      "h1": "O mais alto<br />Padrão de Saúde<br /><span>na Baixada Santista!</span>",
+      "lead": "Cotação para Santos, São Vicente, Praia Grande, Guarujá e Cubatão, com atendimento presencial ou por WhatsApp, com escritório em Santos.",
+      "checkLocal": "Escritório em Santos, atendimento em toda a Baixada",
+      "areaServed": "{\"@type\":\"City\",\"name\":\"Santos\"},{\"@type\":\"City\",\"name\":\"São Vicente\"},{\"@type\":\"City\",\"name\":\"Praia Grande\"},{\"@type\":\"City\",\"name\":\"Guarujá\"},{\"@type\":\"City\",\"name\":\"Cubatão\"}",
+      "cidadePadrao": "",
+      "redeTitulo": "Hospitais de Referência na Baixada Santista",
+      "pracaMsg": " na Baixada Santista",
+      "pracaNome": "na Baixada Santista",
+      "redeSecaoTitulo": "Hospitais e Laboratórios na <span class=\"praca-gradient\">Baixada Santista</span>",
+      "redeHospitais": [
+        {
+          "nome": "Hospital Ana Costa",
+          "desc": "Hospital Próprio Amil, maior complexo da Baixada",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital São Lucas",
+          "desc": "Pronto-atendimento de urgência e maternidade",
+          "tipo": "check"
+        },
+        {
+          "nome": "Hospital Frei Galvão",
+          "desc": "Centro de excelência médica Santos",
+          "tipo": "check"
+        },
+        {
+          "nome": "Casa de Saúde de Santos",
+          "desc": "Infraestrutura completa e cirurgias",
+          "tipo": "check"
+        }
+      ],
+      "redeLabs": [
+        {
+          "nome": "Laboratório Fleury",
+          "desc": "Medicina diagnóstica de elite"
+        },
+        {
+          "nome": "Laboratório Pasteur e Gonzaga",
+          "desc": "Tradição no Litoral Paulista"
+        },
+        {
+          "nome": "Centro de Diagnósticos Amil",
+          "desc": "Exclusivo para beneficiários"
+        }
+      ],
+      "hospitais": [
+        {
+          "nome": "Hospital Ana Costa",
+          "cidade": "Santos / Gonzaga",
+          "foto": "hospital-ana-costa.webp"
+        },
+        {
+          "nome": "Hospital São Lucas",
+          "cidade": "Santos / Gonzaga",
+          "foto": "hospital-pitangueiras.webp"
+        },
+        {
+          "nome": "Hospital Frei Galvão",
+          "cidade": "Santos / Centro",
+          "foto": "hospital-carlos-chagas.webp"
+        },
+        {
+          "nome": "Casa de Saúde de Santos",
+          "cidade": "Santos / Boqueirão",
+          "foto": "hospital-vitoria-analia-franco.webp"
+        },
+        {
+          "nome": "Hospital Santo Amaro",
+          "cidade": "Guarujá / Centro",
+          "foto": "hospital-madre-theodora.webp"
+        },
+        {
+          "nome": "Hospital Samaritano SP",
+          "cidade": "São Paulo / Apoio",
+          "foto": "hospital-evangelico.webp"
+        }
+      ]
+    }
+  ]
+}

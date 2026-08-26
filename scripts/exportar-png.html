@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Exportador PNG Transparente</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: transparent;
+    }
+    .box {
+      display: inline-block;
+      margin: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas 1: Full Logo Transparent PNG (920x192 retina) -->
+  <div class="box">
+    <h3>Logo ABR</h3>
+    <canvas id="cvLogo" width="920" height="192"></canvas>
+  </div>
+
+  <!-- Canvas 2: Favicon Shield Transparent PNG (512x512) -->
+  <div class="box">
+    <h3>Favicon Escudo</h3>
+    <canvas id="cvFavicon" width="512" height="512"></canvas>
+  </div>
+
+  <script>
+    async function desenhar() {
+      // 1. Logo
+      const imgLogo = new Image();
+      imgLogo.src = '../sites/lp-amil-sp/img/logo-abr.svg';
+      await new Promise(r => imgLogo.onload = r);
+      const cv1 = document.getElementById('cvLogo');
+      const ctx1 = cv1.getContext('2d');
+      ctx1.drawImage(imgLogo, 0, 0, 920, 192);
+
+      // 2. Favicon
+      const imgFavicon = new Image();
+      imgFavicon.src = '../sites/lp-amil-sp/img/favicon.svg';
+      await new Promise(r => imgFavicon.onload = r);
+      const cv2 = document.getElementById('cvFavicon');
+      const ctx2 = cv2.getContext('2d');
+      ctx2.drawImage(imgFavicon, 0, 0, 512, 512);
+
+      // Convert to Data URLs and save to global
+      window.logoPng = cv1.toDataURL('image/png');
+      window.faviconPng = cv2.toDataURL('image/png');
+      window.ready = true;
+    }
+    desenhar();
+  </script>
+</body>
+</html>

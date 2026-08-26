@@ -46,6 +46,7 @@ forçar um encaixe.
 | `/depurar` | "isso está quebrado", "não sei por que parou", "o número não bate", "já tentei de tudo", teste ou build falhando | `.claude/skills/depurar/SKILL.md` |
 | `/diagnostico` | "como está o negócio", "me dá uma análise", "o que devo focar" | `.claude/skills/diagnostico/SKILL.md` |
 | `/email-profissional` | "preciso escrever pro cliente", "me ajuda a responder esse email", "como eu falo isso sem soar mal" | `.claude/skills/email-profissional/SKILL.md` |
+| `/impeccable` | "melhora o design", "polir interface", "deixa a UI incrível", design review, auditar frontend | `.claude/skills/impeccable/SKILL.md` |
 | `/instalar` | "vamos configurar esse cliente", "começar do zero aqui", logo após copiar o BaseOS | `.claude/skills/instalar/SKILL.md` |
 | `/mapear-rotinas` | "dá pra automatizar isso", "quero minhas próprias skills", "toda semana eu repito isso aqui" | `.claude/skills/mapear-rotinas/SKILL.md` |
 | `/novo-projeto` | "vamos começar o projeto X", "estrutura uma frente nova", "cria a pasta dessa campanha" | `.claude/skills/novo-projeto/SKILL.md` |

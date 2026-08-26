@@ -1,0 +1,58 @@
+diff --git a/src/app/actions/leads.ts b/src/app/actions/leads.ts
+--- a/src/app/actions/leads.ts
++++ b/src/app/actions/leads.ts
+@@ -10,6 +10,7 @@ import {
+   ETAPAS,
+   MOTIVOS_PERDA,
+   beneficiarios,
++  documentos,
+   leadEventos,
+   leads,
+   operadoras,
+@@ -22,6 +23,7 @@ import {
+   exigirSessao,
+   registrarAuditoria,
+ } from "@/lib/dal";
++import { validarProntidaoEtapa } from "@/lib/crm-rules";
+ 
+ /**
+  * Toda funcao exportada daqui e um endpoint POST publico. A primeira linha de
+@@ -188,10 +190,38 @@ export async function moverEtapa(
+   const dados = moverSchema.parse({ leadId, etapa, motivoPerda });
+ 
+   await exigirLeadNoEscopo(usuario, dados.leadId);
++  const [lead, vidas, checklist] = await Promise.all([
++    db
++      .select()
++      .from(leads)
++      .where(eq(leads.id, dados.leadId))
++      .limit(1)
++      .then((linhas) => linhas[0]),
++    db
++      .select({ dataNascimento: beneficiarios.dataNascimento })
++      .from(beneficiarios)
++      .where(eq(beneficiarios.leadId, dados.leadId)),
++    db
++      .select({ status: documentos.status })
++      .from(documentos)
++      .where(eq(documentos.leadId, dados.leadId)),
++  ]);
+ 
+   if (dados.etapa === "perdido" && !dados.motivoPerda) {
+     throw new Error("Informe o motivo da perda antes de mover o card.");
+   }
++
++  const prontidao = validarProntidaoEtapa(dados.etapa, {
++    ...lead,
++    beneficiariosComNascimento: vidas.filter((vida) => vida.dataNascimento).length,
++    documentosTotal: checklist.length,
++    documentosAprovados: checklist.filter((item) => item.status === "aprovado").length,
++  });
++  if (!prontidao.ok) {
++    throw new Error(
++      `Antes de avancar, preencha: ${prontidao.faltantes.join(", ")}.`,
++    );
++  }
+ 
+   const agora = new Date();
+ 

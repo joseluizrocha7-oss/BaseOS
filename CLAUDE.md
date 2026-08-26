@@ -194,6 +194,6 @@ Havendo confirmação, gravar no arquivo de `_memoria/` que corresponde ao assun
 **Anúncios Pagos:** `/anuncio-google` · `/relatorio-ads`  
 **Estratégia:** `/diagnostico` · `/reuniao` · `/resumo-semanal`  
 **Produto digital:** `/adr` · `/release` · `/paralelizar` · `/depurar` · `/tdd`  
-**Produção:** `/proposta` · `/analisar-dados` · `/email-profissional`
+**Produção:** `/proposta` · `/analisar-dados` · `/email-profissional` · `/impeccable`
 
 <!-- BASEOS:SKILLS:FIM -->

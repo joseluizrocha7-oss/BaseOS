@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 96" width="100%" height="100%">
+  <defs>
+    <linearGradient id="goldGradL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff176" />
+      <stop offset="35%" stop-color="#fec810" />
+      <stop offset="100%" stop-color="#e5a800" />
+    </linearGradient>
+    <linearGradient id="goldLeafL" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="50%" stop-color="#fec810" />
+      <stop offset="100%" stop-color="#fffbeb" />
+    </linearGradient>
+    <linearGradient id="shieldFillL" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1f2430" />
+      <stop offset="100%" stop-color="#111317" />
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(12, 6) scale(0.165)">
+    <path d="M 256 32 C 340 32 432 64 432 64 C 432 256 340 400 256 464 C 172 400 80 256 80 64 C 80 64 172 32 256 32 Z" 
+          fill="url(#shieldFillL)" 
+          stroke="url(#goldGradL)" 
+          stroke-width="22" 
+          stroke-linejoin="round" />
+
+    <path d="M 256 68 C 324 68 396 94 396 94 C 396 244 324 362 256 418 C 188 362 116 244 116 94 C 116 94 188 68 256 68 Z" 
+          fill="none" 
+          stroke="rgba(254, 200, 16, 0.45)" 
+          stroke-width="8" 
+          stroke-linejoin="round" />
+
+    <path d="M 256 360 C 256 360 350 290 350 180 C 350 120 310 90 310 90 C 310 90 330 160 270 220 C 230 260 256 360 256 360 Z" 
+          fill="url(#goldLeafL)" />
+
+    <path d="M 256 360 C 256 360 190 280 190 200 C 190 150 226 120 226 120 C 226 120 206 170 240 230 C 254 256 256 360 256 360 Z" 
+          fill="#ffffff" />
+
+    <path d="M 256 360 Q 252 230 300 130" 
+          fill="none" 
+          stroke="#e5a800" 
+          stroke-width="12" 
+          stroke-linecap="round" />
+  </g>
+
+  <text x="108" y="55" font-family="'Sora', 'Inter', sans-serif" font-weight="900" font-size="48" letter-spacing="-0.04em">
+    <tspan fill="#ffffff">A</tspan><tspan fill="#fec810">B</tspan><tspan fill="#ffffff">R</tspan>
+  </text>
+
+  <text x="110" y="78" font-family="'Sora', 'Inter', sans-serif" font-weight="700" font-size="12.5" fill="#fec810" letter-spacing="0.16em" text-transform="uppercase">
+    CORRETORA DE SEGUROS
+  </text>
+</svg>

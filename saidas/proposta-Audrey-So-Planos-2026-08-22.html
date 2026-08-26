@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Proposta comercial | Só Planos Corretora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --ink:#0f172a; --ink-soft:#475569; --line:#e2e8f0; --wash:#f8fafc;
+  --brand:#0284c7; --brand-dark:#0369a1; --brand-wash:#e0f2fe;
+  --zap:#16a34a; --warn:#d97706;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--wash);
+  font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.page{max-width:860px;margin:0 auto;background:#fff}
+h1,h2,h3{line-height:1.2;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:26px;font-weight:700}
+h3{font-size:18px;font-weight:600}
+p{margin:0 0 14px}
+strong{font-weight:600}
+.wrap{padding:44px 52px}
+.rule{height:1px;background:var(--line);margin:0 52px}
+
+/* Capa */
+.capa{background:#0f172a;color:#fff;padding:56px 52px}
+.capa .marca{font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:#7dd3fc;margin-bottom:40px}
+.capa h1{font-size:40px;font-weight:700;color:#fff;margin-bottom:16px}
+.capa .para{font-size:18px;color:#cbd5e1;margin:0}
+.capa .meta{margin-top:36px;padding-top:24px;border-top:1px solid #1e293b;
+  display:flex;flex-wrap:wrap;gap:32px;font-size:14px;color:#94a3b8}
+.capa .meta b{display:block;color:#fff;font-weight:600;font-size:15px;margin-top:2px}
+
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--brand);background:var(--brand-wash);
+  padding:5px 11px;border-radius:999px;margin-bottom:14px}
+
+.lead{font-size:17px;color:var(--ink-soft)}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin-bottom:7px;color:var(--ink-soft)}
+li strong{color:var(--ink)}
+
+.box{background:var(--wash);border:1px solid var(--line);border-radius:12px;
+  padding:20px 22px;margin:0 0 16px}
+.box:last-child{margin-bottom:0}
+.box h3{margin-bottom:6px}
+.box p{margin-bottom:0;font-size:15px;color:var(--ink-soft)}
+.box .preco{float:right;font-weight:700;color:var(--brand);font-size:15px;
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 12px;
+  margin-left:12px}
+
+.destaque{border-left:3px solid var(--brand);background:var(--brand-wash);
+  border-radius:0 12px 12px 0;padding:16px 20px;margin:0 0 16px}
+.destaque p{margin:0;font-size:15px;color:#0c4a6e}
+.destaque.aviso{border-left-color:var(--warn);background:#fffbeb}
+.destaque.aviso p{color:#78350f}
+
+table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-soft);background:var(--wash)}
+td.val{text-align:right;white-space:nowrap;font-weight:600}
+tr.total td{border-bottom:none;border-top:2px solid var(--ink);font-weight:700;
+  font-size:16px;padding-top:15px}
+.nota{font-size:13px;color:var(--ink-soft);margin:0}
+
+.passos{counter-reset:p;list-style:none;padding:0;margin:0}
+.passos li{counter-increment:p;position:relative;padding-left:44px;margin-bottom:18px;
+  color:var(--ink-soft)}
+.passos li::before{content:counter(p);position:absolute;left:0;top:0;width:30px;height:30px;
+  border-radius:8px;background:var(--brand);color:#fff;font-weight:700;font-size:14px;
+  display:flex;align-items:center;justify-content:center}
+.passos li b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+
+.cta{background:var(--brand-dark);color:#fff;padding:40px 52px;text-align:center}
+.cta h2{color:#fff;font-size:24px}
+.cta p{color:#dbeafe;margin:0 auto 22px;max-width:52ch}
+.btn{display:inline-block;background:var(--zap);color:#fff;text-decoration:none;
+  font-weight:600;padding:14px 30px;border-radius:8px}
+.pe{background:#0f172a;color:#94a3b8;padding:28px 52px;font-size:13px}
+.pe b{color:#fff}
+
+@media (max-width:640px){
+  .wrap,.capa,.cta,.pe{padding-left:24px;padding-right:24px}
+  .rule{margin:0 24px}
+  .capa h1{font-size:30px}
+  .box .preco{float:none;display:inline-block;margin:0 0 8px}
+}
+@media print{
+  body{background:#fff;font-size:12.5pt}
+  .page{max-width:none}
+  .wrap{padding:26px 32px;page-break-inside:avoid}
+  .capa{padding:36px 32px}
+  .cta,.pe{padding:26px 32px}
+  .rule{margin:0 32px}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <section class="capa">
+    <div class="marca">Rocha Digital Studio</div>
+    <h1>Uma frente nova para a venda de Amil na cidade de São Paulo</h1>
+    <p class="para">Proposta comercial para <strong style="color:#fff">Audrey, da Só Planos Corretora</strong></p>
+    <div class="meta">
+      <div>Data<b>22 de agosto de 2026</b></div>
+      <div>Validade<b>15 dias</b></div>
+      <div>Início<b>Imediato após aprovação</b></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <span class="tag">A oportunidade</span>
+    <h2>São Paulo pede uma frente dedicada a Amil</h2>
+    <p class="lead">
+      Quem pesquisa plano de saúde no Google decide rápido, e normalmente fala com quem responde
+      primeiro. Ganhar essa conversa depende de três coisas trabalhando juntas: uma página feita
+      especificamente para o produto, uma campanha desenhada para a intenção de quem busca, e um
+      caminho curto até o WhatsApp.
+    </p>
+    <p>
+      É isso que esta proposta monta, do zero, como operação separada e dedicada a Amil.
+    </p>
+
+    <div class="destaque">
+      <p>
+        <strong>A sua operação atual continua exatamente como está.</strong> Nada do que já roda
+        hoje é alterado, pausado ou reconfigurado. Esta frente nasce com conta, página, campanha e
+        rastreamento próprios, funcionando em paralelo e sem interferir no que você já construiu.
+      </p>
+    </div>
+
+    <p>O que essa separação te dá na prática:</p>
+    <ul>
+      <li><strong>Leitura limpa de resultado.</strong> Cada lead chega identificado com a origem, então dá para saber com precisão o que esta frente produziu, sem se misturar com o resto.</li>
+      <li><strong>Verba com destino claro.</strong> O orçamento desta operação é dela, e não disputa espaço com o que já está rodando.</li>
+      <li><strong>Liberdade de teste.</strong> Dá para experimentar praça, texto e oferta aqui sem colocar em risco nada que já funciona.</li>
+    </ul>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="wrap">
+    <span class="tag">A proposta</span>
+    <h2>O que vamos entregar</h2>
+
+    <div class="box">
+      <span class="preco">R$ 500,00 · única</span>
+      <h3>Landing page de Amil para a cidade de São Paulo</h3>
+      <p>
+        Página construída à mão, em arquivo único, sem biblioteca externa e sem fonte remota, que
+        é o que garante carregamento instantâneo no celular, de onde vem a maior parte do clique.
+        O formulário faz a pré-qualificação em cinco campos: nome, cidade, CNPJ, número de vidas e
+        faixa etária, para que a primeira mensagem do seu time já vá com o valor certo.
+      </p>
+      <p style="margin-top:10px">
+        Cada cidade nova tem a sua própria página, com texto, título e rastreamento separados, pelo
+        mesmo valor de R$ 500,00 mais R$ 50,00 de manutenção mensal.
+      </p>
+    </div>
+
+    <div class="box">
+      <span class="preco">R$ 1.500,00 · mensal</span>
+      <h3>Gestão de tráfego pago no Google</h3>
+      <p>
+        Contratado por <strong>operação</strong>, e não por número de campanhas: uma operadora
+        (Amil) e um canal (Google Search), com quantas campanhas e grupos a estratégia exigir. A
+        gestão já cobre até três cidades, então uma expansão futura acrescenta apenas a landing
+        page da cidade nova. Inclui estrutura da conta, pesquisa de palavras-chave, lista de
+        negativas, redação e teste de anúncios, extensões, rastreamento de conversão,
+        redistribuição de verba entre praças e relatório mensal.
+      </p>
+    </div>
+
+    <div class="box">
+      <span class="preco">R$ 50,00 · mensal</span>
+      <h3>Manutenção das páginas</h3>
+      <p>
+        Ajuste de texto, valores, telefone, links e correção de qualquer erro, sempre que
+        precisar. Hospedagem e certificado de segurança inclusos.
+      </p>
+    </div>
+
+    <div class="destaque aviso">
+      <p>
+        <strong>A verba de mídia não está inclusa</strong> e é paga por você diretamente ao Google,
+        no seu cartão e na sua conta. Assim o histórico da conta é seu, e continua seu em qualquer
+        cenário.
+      </p>
+    </div>
+
+    <h3 style="margin-top:26px">Fica fora deste escopo</h3>
+    <ul>
+      <li>Operadora além da Amil, que configura uma operação nova</li>
+      <li>Landing page de outras cidades, orçada à parte pelo mesmo valor unitário</li>
+      <li>Meta Ads, Instagram e YouTube</li>
+      <li>Qualquer alteração nas campanhas e páginas que já estão no ar</li>
+      <li>Atendimento e qualificação dos leads, que seguem com o seu time comercial</li>
+    </ul>
+      <p class="nota">Qualquer um desses itens pode ser orçado à parte quando fizer sentido.</p>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="wrap">
+    <span class="tag">Como funciona</span>
+    <h2>O caminho das duas primeiras semanas</h2>
+    <ol class="passos">
+      <li><b>Dias 1 a 3: preparação</b>Registro do domínio, publicação das páginas, instalação do rastreamento de conversão e definição das praças que entram primeiro.</li>
+      <li><b>Dia 4: subida</b>Campanhas no ar, com grupos separados por intenção de busca: empresarial com CNPJ, sem CNPJ e marca.</li>
+      <li><b>Dias 5 a 14: ajuste fino</b>Revisão dos termos de pesquisa a cada dois dias, cortando o que gasta sem converter. É a fase que mais devolve dinheiro.</li>
+      <li><b>Dia 14: primeira decisão com dado</b>Definição da meta de custo por lead a partir do número real da conta, e realocação de verba entre os grupos que estão performando.</li>
+      <li><b>Mensal: relatório</b>O que foi investido, quantos leads entraram, custo por lead e o plano do mês seguinte, na data que você escolher.</li>
+    </ol>
+
+    <div class="destaque">
+      <p>
+        <strong>Sobre a meta de custo por lead:</strong> ela é definida no dia 14, com o número
+        real da sua conta. Amil em São Paulo é um leilão próprio, com concorrência e ticket
+        específicos, e a meta fica muito mais útil quando nasce do dado da operação do que de uma
+        estimativa feita antes de rodar.
+      </p>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="wrap">
+    <span class="tag">Investimento</span>
+    <h2>Valores</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Tipo</th><th style="text-align:right">Valor</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Landing page de Amil para São Paulo</td><td>Entrega única</td><td class="val">R$ 500,00</td></tr>
+        <tr><td>Gestão de tráfego pago no Google</td><td>Mensal</td><td class="val">R$ 1.500,00</td></tr>
+        <tr><td>Manutenção das páginas e hospedagem</td><td>Mensal</td><td class="val">R$ 50,00</td></tr>
+        <tr class="total"><td>Primeiro mês</td><td></td><td class="val">R$ 2.050,00</td></tr>
+        <tr><td colspan="2" style="border:none;padding-top:6px">Meses seguintes</td><td class="val" style="border:none;padding-top:6px">R$ 1.550,00</td></tr>
+        <tr><td colspan="3" style="border:none;padding-top:18px;font-size:13px;color:#475569">
+          <strong style="color:#0f172a">Expansão, quando fizer sentido:</strong> cada cidade nova
+          recebe a sua própria landing page por R$ 500,00, mais R$ 50,00 de manutenção mensal. A
+          gestão de tráfego segue inclusa para até três cidades, sem acréscimo.
+        </td></tr>
+      </tbody>
+    </table>
+    <p class="nota">
+      Os valores não incluem a verba de mídia, paga por você diretamente ao Google. Vigência
+      mensal, com aviso prévio de 30 dias de qualquer uma das partes. A gestão é de R$ 1.500,00 por mês enquanto a verba de mídia for de até R$ 20.000,00 mensais. Acima disso, passa a ser 10% do valor investido no mês.
+    </p>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="wrap">
+    <span class="tag">Próximos passos</span>
+    <h2>O que preciso de você para começar</h2>
+    <ul>
+      <li><strong>A confirmação da praça.</strong> Começamos por São Paulo capital, e me diga se alguma região da cidade tem prioridade.</li>
+      <li><strong>A verba mensal de mídia</strong> e a data de início.</li>
+      <li><strong>Acesso ao Google Ads, Analytics e Search Console</strong> da conta nova desta operação.</li>
+      <li><strong>Autorização de uso da marca</strong> da operadora em anúncio e página, por escrito.</li>
+      <li><strong>Um WhatsApp dedicado a esta frente.</strong> Com número próprio, você enxerga de imediato o que veio daqui e o que veio das suas outras ações, sem precisar cruzar informação depois.</li>
+      <li><strong>Tabelas de preço atualizadas</strong> e logo em alta resolução.</li>
+    </ul>
+    <p>Com esses itens em mãos, as páginas sobem em até 3 dias úteis e as campanhas no dia seguinte.</p>
+  </section>
+
+  <section class="cta">
+    <h2>Vamos começar?</h2>
+    <p>Me confirme as praças e a verba, e eu já registro o domínio e coloco as páginas no ar.</p>
+    <a class="btn" href="mailto:contato@rochadiigitalstudio.com.br?subject=Proposta%20-%20S%C3%B3%20Planos%20Corretora">Falar com a Rocha Digital</a>
+  </section>
+
+  <footer class="pe">
+    <p style="margin:0 0 6px"><b>Rocha Digital Studio</b> · desenvolvimento e gestão de aquisição digital</p>
+    <p style="margin:0">contato@rochadiigitalstudio.com.br · Proposta emitida em 22/08/2026, válida por 15 dias</p>
+  </footer>
+
+</div>
+</body>
+</html>

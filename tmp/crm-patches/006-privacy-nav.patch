@@ -1,0 +1,35 @@
+diff --git a/src/components/Sidebar.tsx b/src/components/Sidebar.tsx
+--- a/src/components/Sidebar.tsx
++++ b/src/components/Sidebar.tsx
+@@ -19,3 +19,4 @@ import {
+   UserCog,
+   UserRound,
++  ShieldCheck,
+ } from "lucide-react";
+@@ -61,5 +62,11 @@ const navItems = [
+     icon: Layers,
+   },
++  {
++    label: "Privacidade",
++    href: "/privacidade",
++    icon: ShieldCheck,
++    somenteGestor: true,
++  },
+   {
+     label: "Equipe",
+     href: "/equipe",
+diff --git a/vercel.json b/vercel.json
+--- a/vercel.json
++++ b/vercel.json
+@@ -1,4 +1,10 @@
+ {
+   "$schema": "https://openapi.vercel.sh/vercel.json",
+-  "regions": ["gru1"]
++  "regions": ["gru1"],
++  "crons": [
++    {
++      "path": "/api/cron/expurgo",
++      "schedule": "0 6 * * *"
++    }
++  ]
+ }

@@ -1,7 +1,7 @@
 # Preferências
 
-> Como esse negócio soa quando fala. Toda peça de texto que a IA gerar — post, email,
-> proposta, resposta de avaliação — é calibrada por aqui.
+> Como esse negócio soa quando fala. Toda peça de texto que a IA gerar, post, email,
+> proposta, resposta de avaliação, é calibrada por aqui.
 
 ---
 
@@ -20,6 +20,16 @@ Profissional, consultiva, prestativa e direta. Trata o cliente com cordialidade 
 - "O mais barato da cidade", "Cura garantida", promessas milagrosas de aprovação médica
 - Misturar operadoras não relacionadas na mesma comunicação (não misturar Santa Saúde com concorrentes diretos na mesma copy)
 - Termos jurídicos complexos desnecessários, jargões agressivos de venda ("compre já ou perca")
+
+## Regras de escrita (valem para tudo que a IA gerar aqui)
+
+- **Nunca usar travessão.** Nem travessão longo, nem meia-risca. Resolver com vírgula, dois
+  pontos, ponto final, parênteses ou o separador `·`.
+- **Material que vai para o cliente não critica o trabalho atual dele.** Nada de apontar que o
+  site é lento, que a agência anterior errou ou que a estrutura está mal feita. Apresentar o que
+  a nova entrega faz e o ganho que traz, em tom de sugestão de melhoria.
+- O diagnóstico honesto continua valendo **internamente**, nos arquivos de `saidas/`, `ads/` e
+  `_memoria/`. O que muda é o que sai daqui e chega às mãos do cliente.
 
 ## O que nunca fazer
 - Nunca se passar pela central de atendimento ao cliente / marcação de consultas da operadora (deixar claro que é canal de vendas e cotação de novos planos).

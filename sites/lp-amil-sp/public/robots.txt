@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amilspsaude.com.br/sitemap.xml

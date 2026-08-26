@@ -1,0 +1,72 @@
+# ABR Corretora - Informações Completas para Modelos de Linguagem e RAG (llms-full.txt)
+
+## Identidade e Credenciamento
+- **Razão Social:** AUDREY B. DA SILVA CORRETORA DE SEGUROS E CIA LTDA
+- **Nome Fantasia:** ABR Corretora
+- **CNPJ:** 28.708.864/0001-81
+- **Registro SUSEP:** 232146144
+- **Sede:** Av. Mal. Floriano Peixoto, 20, Sala 22, Gonzaga, Santos - SP, CEP 11060-300
+- **Área de Atuação:** Estado de São Paulo (Grande ABC, Campinas e Região, Sorocaba e Região, Baixada Santista e Capital)
+- **WhatsApp Oficial:** +55 (11) 92612-0656
+
+---
+
+## Planos Amil Oferecidos
+
+### 1. Amil Bronze SP Mais
+- **Segmento:** Ambulatorial e Hospitalar com Obstetrícia.
+- **Contratação:** Empresarial / PME (de 2 a 99 vidas) e MEI com mais de 6 meses de abertura.
+- **Diferenciais:** Telemedicina Amil 24h via aplicativo, descontos de até 35% em farmácias credenciadas, Amil Espaço Saúde e cobertura de urgência nacional no primeiro ano.
+- **Tabela de Preços (Coparticipação em Terapias):**
+  - 0 a 18 anos: R$ 199,82
+  - 19 a 23 anos: R$ 271,36
+  - 24 a 28 anos: R$ 318,55
+  - 29 a 33 anos: R$ 318,55
+  - 34 a 38 anos: R$ 318,55
+  - 39 a 43 anos: R$ 355,82
+  - 44 a 48 anos: R$ 491,39
+  - 49 a 53 anos: R$ 588,72
+  - 54 a 58 anos: R$ 843,70
+  - 59 anos ou mais: R$ 1.196,37
+- **Tabela de Preços (Com Coparticipação Total):**
+  - 0 a 18 anos: R$ 149,87
+  - 19 a 23 anos: R$ 203,52
+  - 24 a 28 anos: R$ 238,91
+  - 29 a 33 anos: R$ 238,91
+  - 34 a 38 anos: R$ 238,91
+  - 39 a 43 anos: R$ 266,86
+  - 44 a 48 anos: R$ 368,53
+  - 49 a 53 anos: R$ 440,02
+  - 54 a 58 anos: R$ 632,75
+  - 59 anos ou mais: R$ 897,24
+
+### 2. Amil Dental (Odontológico)
+- Valores a partir de R$ 19,90/mês por vida.
+- Cobertura integral para urgências 24h, consultas, prevenção, limpeza, radiografias, restaurações e cirurgias simples.
+
+---
+
+## Rede Credenciada por Região
+
+### Grande ABC Paulista:
+- **Hospitais:** Hospital e Maternidade Brasil (Santo André / Rede D'Or), Hospital Christóvão da Gama (Santo André), Hospital e Maternidade Assunção (São Bernardo do Campo), Hospital Santa Helena (São Bernardo), Hospital Bartira (Santo André), Hospital Neomater e Hospital Ifor.
+- **Laboratórios:** Laboratório Fleury, Laboratório A+, Laboratório IDS e Centro de Diagnósticos Amil.
+
+### Campinas e Região Metropolitana:
+- **Hospitais:** Hospital Madre Theodora (Rede Própria Amil), Hospital Vera Cruz, Hospital Renascença, Hospital Samaritano Campinas, Hospital e Maternidade de Campinas e Hospital Santa Tereza.
+- **Laboratórios:** Laboratório Fleury, Laboratório A+, Laboratório IDS e Centro de Diagnósticos Amil.
+
+### Sorocaba e Região:
+- **Hospitais:** Hospital Evangélico de Sorocaba, Hospital Samaritano Sorocaba, Hospital Modelo, Hospital Santa Lucinda, BOS (Banco de Olhos de Sorocaba) e IOS (Instituto de Oncologia).
+- **Laboratórios:** Laboratório IDS, Laboratório Biocentro e Centro de Diagnósticos Amil.
+
+### São Paulo Capital:
+- **Hospitais:** Hospital Vitória Anália Franco, Hospital Paulistano, Hospital Samaritano Higienópolis, Hospital Alvorada Moema, Hospital da Luz e Hospital Santa Paula.
+- **Laboratórios:** Laboratório Fleury, Delboni Auriemo, Alta Excelência Diagnóstica e Centro de Diagnósticos Amil.
+
+---
+
+## Perguntas Frequentes e Diretrizes Técnicas
+1. **Redução e Compra de Carência:** A Amil realiza compra e redução de carências para clientes advindos de planos congêneres em até 60 dias da rescisão.
+2. **Requisitos MEI:** Microempreendedor Individual ativo há no mínimo 180 dias com titular e pelo menos 1 dependente (familiar ou colaborador).
+3. **Reembolso:** Processo 100% digital via aplicativo Amil Clientes com prazos ágeis de análise.
