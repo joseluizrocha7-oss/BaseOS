@@ -56,7 +56,7 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --yelum-yellow: #fec810;
+      --amil-blue: #0077c8; --amil-blue-lt: #38bdf8;
       --yelum-yellow-hover: #e5b30a;
       --yelum-yellow-light: #fff5cc;
       --yelum-yellow-border: #fde047;
@@ -85,26 +85,26 @@
     .y-header { background: var(--yelum-dark); color: #ffffff; position: sticky; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
     .y-header-inner { display: flex; align-items: center; justify-content: space-between; height: 78px; }
     .y-brand { display: flex; flex-direction: column; text-decoration: none; }
-    .y-brand-title { font-size: 2.2rem; font-weight: 900; color: var(--yelum-yellow); letter-spacing: -0.04em; line-height: 0.95; }
+    .y-brand-title { font-size: 2.2rem; font-weight: 900; color: var(--amil-blue); letter-spacing: -0.04em; line-height: 0.95; }
     .y-brand-sub { font-size: 0.64rem; font-weight: 700; color: #ffffff; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 3px; }
     .y-nav-container { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
     .y-top-pills { display: flex; align-items: center; gap: 8px; }
-    .y-pill-btn { background: var(--yelum-yellow); color: var(--yelum-dark); font-size: 0.72rem; font-weight: 700; font-family: 'Sora', sans-serif; padding: 4px 14px; border-radius: var(--radius-pill); transition: var(--transition); border: none; cursor: pointer; }
+    .y-pill-btn { background: #0077c8; color: #ffffff; font-size: 0.72rem; font-weight: 700; font-family: 'Sora', sans-serif; padding: 4px 14px; border-radius: var(--radius-pill); transition: var(--transition); border: none; cursor: pointer; }
     .y-pill-btn:hover { background: #ffffff; transform: translateY(-1px); }
     .y-pill-btn.susep-tag { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.9); cursor: default; }
     .y-nav-menu { display: flex; align-items: center; gap: 22px; }
     .y-nav-link { font-size: 0.88rem; font-weight: 600; color: #ffffff; transition: var(--transition); }
-    .y-nav-link:hover, .y-nav-link.active { color: var(--yelum-yellow); }
+    .y-nav-link:hover, .y-nav-link.active { color: var(--amil-blue); }
     .y-nav-btn-zap { background: var(--green); color: #ffffff; font-size: 0.80rem; font-weight: 700; font-family: 'Sora', sans-serif; padding: 7px 16px; border-radius: var(--radius-pill); border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--transition); }
     .y-nav-btn-zap:hover { background: var(--green-dark); }
     .y-nav-btn-zap svg { width: 14px; height: 14px; fill: currentColor; }
 
     /* Page Banner / Hero */
-    .page-hero { background: var(--yelum-dark); color: #ffffff; padding: 50px 0 55px; border-bottom: 3px solid var(--yelum-yellow); }
+    .page-hero { background: var(--yelum-dark); color: #ffffff; padding: 50px 0 55px; border-bottom: 3px solid var(--amil-blue); }
     .breadcrumb { font-size: 0.78rem; color: rgba(255, 255, 255, 0.6); margin-bottom: 14px; display: flex; gap: 6px; align-items: center; }
-    .breadcrumb a { color: var(--yelum-yellow); }
+    .breadcrumb a { color: var(--amil-blue); }
     .page-title { font-size: 2.5rem; font-weight: 800; color: #ffffff; margin-bottom: 12px; }
-    .page-title span { color: var(--yelum-yellow); }
+    .page-title span { color: var(--amil-blue); }
     .page-sub { font-size: 1.05rem; color: rgba(255, 255, 255, 0.8); max-width: 760px; line-height: 1.6; }
 
     /* Section Styles */
@@ -122,9 +122,9 @@
     .timeline-box { background: var(--yelum-white); border: 1px solid var(--yelum-border); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-card); }
     .timeline-box h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 20px; color: var(--yelum-dark); }
     .tl-items { display: flex; flex-direction: column; gap: 20px; position: relative; }
-    .tl-items::before { content: ''; position: absolute; left: 16px; top: 10px; bottom: 10px; width: 2px; background: var(--yelum-yellow); }
+    .tl-items::before { content: ''; position: absolute; left: 16px; top: 10px; bottom: 10px; width: 2px; background: var(--amil-blue); }
     .tl-item { display: flex; gap: 16px; position: relative; z-index: 1; }
-    .tl-badge { width: 32px; height: 32px; border-radius: 50%; background: var(--yelum-dark); color: var(--yelum-yellow); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem; flex-shrink: 0; box-shadow: 0 0 0 4px #ffffff; }
+    .tl-badge { width: 32px; height: 32px; border-radius: 50%; background: var(--yelum-dark); color: var(--amil-blue); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem; flex-shrink: 0; box-shadow: 0 0 0 4px #ffffff; }
     .tl-info h4 { font-size: 0.92rem; font-weight: 800; color: var(--yelum-dark); margin-bottom: 2px; }
     .tl-info p { font-size: 0.82rem; color: var(--yelum-text-muted); line-height: 1.5; margin: 0; }
 
@@ -137,19 +137,19 @@
     .pillar-card p { font-size: 0.86rem; color: var(--yelum-text-muted); line-height: 1.6; }
 
     /* Registry Box */
-    .reg-box { background: var(--yelum-dark); color: #ffffff; border-radius: var(--radius-lg); padding: 36px; border-left: 6px solid var(--yelum-yellow); display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
-    .reg-col h4 { font-size: 1.1rem; font-weight: 800; color: var(--yelum-yellow); margin-bottom: 12px; }
+    .reg-box { background: var(--yelum-dark); color: #ffffff; border-radius: var(--radius-lg); padding: 36px; border-left: 6px solid var(--amil-blue); display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+    .reg-col h4 { font-size: 1.1rem; font-weight: 800; color: var(--amil-blue); margin-bottom: 12px; }
     .reg-col p { font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); line-height: 1.7; }
     .reg-col strong { color: #ffffff; }
 
     /* Footer */
-    .y-footer { background: var(--yelum-dark); color: rgba(255, 255, 255, 0.7); padding: 50px 0 24px; border-top: 3px solid var(--yelum-yellow); }
+    .y-footer { background: var(--yelum-dark); color: rgba(255, 255, 255, 0.7); padding: 50px 0 24px; border-top: 3px solid var(--amil-blue); }
     .y-foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 36px; margin-bottom: 36px; }
     .y-foot-col h4 { font-size: 0.92rem; font-weight: 800; color: #ffffff; margin-bottom: 14px; }
     .y-foot-col p { font-size: 0.80rem; line-height: 1.65; color: rgba(255, 255, 255, 0.65); }
     .y-foot-links { list-style: none; display: flex; flex-direction: column; gap: 8px; }
     .y-foot-links a { font-size: 0.80rem; color: rgba(255, 255, 255, 0.7); transition: var(--transition); }
-    .y-foot-links a:hover { color: var(--yelum-yellow); }
+    .y-foot-links a:hover { color: var(--amil-blue); }
     .y-foot-bot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 20px; text-align: center; font-size: 0.74rem; color: rgba(255, 255, 255, 0.5); }
 
     /* WhatsApp Modal & Floating */
@@ -160,8 +160,8 @@
     .wa-modal-overlay { position: fixed; inset: 0; background: rgba(23, 24, 28, 0.75); backdrop-filter: blur(8px); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
     .wa-modal-overlay.active { opacity: 1; visibility: visible; }
     .wa-modal-box { background: #ffffff; width: 100%; max-width: 420px; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
-    .wa-modal-header { background: var(--yelum-dark); padding: 22px 20px; color: #ffffff; position: relative; border-bottom: 3px solid var(--yelum-yellow); }
-    .wa-modal-header h3 { font-size: 1.25rem; font-weight: 800; color: var(--yelum-yellow); }
+    .wa-modal-header { background: var(--yelum-dark); padding: 22px 20px; color: #ffffff; position: relative; border-bottom: 3px solid var(--amil-blue); }
+    .wa-modal-header h3 { font-size: 1.25rem; font-weight: 800; color: var(--amil-blue); }
     .wa-modal-header p { font-size: 0.82rem; color: rgba(255, 255, 255, 0.85); }
     .wa-modal-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); border: none; color: #ffffff; cursor: pointer; font-size: 20px; }
     .wa-modal-body { padding: 22px 20px; }

@@ -1,0 +1,18 @@
+# URLs do clone antigo, aposentadas em 25/08/2026. Mantidas como 301 para não
+# deixar conteúdo duplicado respondendo 200 no mesmo domínio.
+/amil-abc/*        /abc/        301
+/amil-campinas/*   /campinas/   301
+/amil-sorocaba/*   /sorocaba/   301
+/dist/*            /            301
+
+# Painel interno. 302 e nao 301 de proposito: o alvo ainda pode mudar (o CRM
+# nao esta no ar, e este dominio carrega marca de terceiro). Vira 301 quando o
+# endereco do painel estiver definitivo.
+/admin-leads       https://crm.amilspsaude.com.br/   302
+/admin-leads/*     https://crm.amilspsaude.com.br/:splat   302
+
+# A politica nasceu em /privacidade/ e mudou para o caminho convencional em
+# 26/08/2026. O endereco curto e o que a pessoa tenta digitar, entao continua
+# levando ao lugar certo em vez de devolver 404.
+/privacidade       /politica-de-privacidade/   301
+/privacidade/*     /politica-de-privacidade/   301

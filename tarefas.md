@@ -59,7 +59,7 @@ Código em `A virada/CRM ABR`. Decisões em `adrs/0001-arquitetura-do-crm-abr.md
 
 | Item | O que precisa | Desde |
 |------|---------------|-------|
-| **Aprovar a Política de Privacidade** | Audrey ler `/politica-de-privacidade/` e aprovar. O texto compromete a ABR a apagar lead parado em 365 dias, responder titular em 15 dias pelo WhatsApp (11) 92612-0656 e não mandar contato para o Google. É obrigação da corretora, não da agência | 2026-08-26 |
+| **Confirmar a Política de Privacidade (já no ar)** | Audrey ler `https://amilspsaude.com.br/politica-de-privacidade/` e confirmar que cumpre os três compromissos: apagar lead parado em 365 dias, atender pedido de exclusão pelo WhatsApp (11) 92612-0656 e não mandar contato para o Google. Discordando de algum, o texto vira versão 1.1 | 2026-08-26 |
 | Registro SUSEP | Confirmar se `232146144` é registro da **pessoa jurídica** (ABR) ou do **corretor** (Audrey). `_memoria/empresa.md` afirma as duas coisas, e o site publica o número ao lado do CNPJ | 2026-08-25 |
 | Titularidade do domínio | Audrey recuperar a senha do Registro.br para a transferência do `amilspsaude.com.br` (hoje no CNPJ da Rocha Digital, temporário) | 2026-08-25 |
 | Respostas do briefing Amil | Produto exato, verba, praças, código de corretor, número de destino | 2026-08-22 |

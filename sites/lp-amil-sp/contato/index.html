@@ -53,7 +53,7 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --yelum-yellow: #fec810;
+      --amil-blue: #0077c8; --amil-blue-lt: #38bdf8;
       --yelum-yellow-hover: #e5b30a;
       --yelum-yellow-light: #fff5cc;
       --yelum-dark: #17181c;
@@ -81,23 +81,23 @@
     .y-header { background: var(--yelum-dark); color: #ffffff; position: sticky; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
     .y-header-inner { display: flex; align-items: center; justify-content: space-between; height: 78px; }
     .y-brand { display: flex; flex-direction: column; text-decoration: none; }
-    .y-brand-title { font-size: 2.2rem; font-weight: 900; color: var(--yelum-yellow); letter-spacing: -0.04em; line-height: 0.95; }
+    .y-brand-title { font-size: 2.2rem; font-weight: 900; color: var(--amil-blue); letter-spacing: -0.04em; line-height: 0.95; }
     .y-brand-sub { font-size: 0.64rem; font-weight: 700; color: #ffffff; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 3px; }
     .y-nav-container { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
     .y-top-pills { display: flex; align-items: center; gap: 8px; }
-    .y-pill-btn { background: var(--yelum-yellow); color: var(--yelum-dark); font-size: 0.72rem; font-weight: 700; font-family: 'Sora', sans-serif; padding: 4px 14px; border-radius: var(--radius-pill); transition: var(--transition); border: none; cursor: pointer; }
+    .y-pill-btn { background: #0077c8; color: #ffffff; font-size: 0.72rem; font-weight: 700; font-family: 'Sora', sans-serif; padding: 4px 14px; border-radius: var(--radius-pill); transition: var(--transition); border: none; cursor: pointer; }
     .y-pill-btn.susep-tag { background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.9); cursor: default; }
     .y-nav-menu { display: flex; align-items: center; gap: 22px; }
     .y-nav-link { font-size: 0.88rem; font-weight: 600; color: #ffffff; transition: var(--transition); }
-    .y-nav-link:hover, .y-nav-link.active { color: var(--yelum-yellow); }
+    .y-nav-link:hover, .y-nav-link.active { color: var(--amil-blue); }
     .y-nav-btn-zap { background: var(--green); color: #ffffff; font-size: 0.80rem; font-weight: 700; font-family: 'Sora', sans-serif; padding: 7px 16px; border-radius: var(--radius-pill); border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--transition); }
 
     /* Page Banner */
-    .page-hero { background: var(--yelum-dark); color: #ffffff; padding: 50px 0 55px; border-bottom: 3px solid var(--yelum-yellow); }
+    .page-hero { background: var(--yelum-dark); color: #ffffff; padding: 50px 0 55px; border-bottom: 3px solid var(--amil-blue); }
     .breadcrumb { font-size: 0.78rem; color: rgba(255, 255, 255, 0.6); margin-bottom: 14px; display: flex; gap: 6px; align-items: center; }
-    .breadcrumb a { color: var(--yelum-yellow); }
+    .breadcrumb a { color: var(--amil-blue); }
     .page-title { font-size: 2.5rem; font-weight: 800; color: #ffffff; margin-bottom: 12px; }
-    .page-title span { color: var(--yelum-yellow); }
+    .page-title span { color: var(--amil-blue); }
     .page-sub { font-size: 1.05rem; color: rgba(255, 255, 255, 0.8); max-width: 760px; line-height: 1.6; }
 
     /* Contact Grid */
@@ -124,13 +124,13 @@
     .btn-c-submit:hover { background: var(--green-dark); transform: translateY(-2px); }
 
     /* Footer */
-    .y-footer { background: var(--yelum-dark); color: rgba(255, 255, 255, 0.7); padding: 50px 0 24px; border-top: 3px solid var(--yelum-yellow); }
+    .y-footer { background: var(--yelum-dark); color: rgba(255, 255, 255, 0.7); padding: 50px 0 24px; border-top: 3px solid var(--amil-blue); }
     .y-foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 36px; margin-bottom: 36px; }
     .y-foot-col h4 { font-size: 0.92rem; font-weight: 800; color: #ffffff; margin-bottom: 14px; }
     .y-foot-col p { font-size: 0.80rem; line-height: 1.65; color: rgba(255, 255, 255, 0.65); }
     .y-foot-links { list-style: none; display: flex; flex-direction: column; gap: 8px; }
     .y-foot-links a { font-size: 0.80rem; color: rgba(255, 255, 255, 0.7); }
-    .y-foot-links a:hover { color: var(--yelum-yellow); }
+    .y-foot-links a:hover { color: var(--amil-blue); }
     .y-foot-bot { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 20px; text-align: center; font-size: 0.74rem; color: rgba(255, 255, 255, 0.5); }
 
     /* WhatsApp Floating */

@@ -347,3 +347,21 @@ necessidade; para o Google, sobem so as paginas pedidas.
   canal do titular seria publicar um endereço que não entrega.
 - **Pendente com a Audrey:** ela precisa **ler e aprovar** o texto. É compromisso
   jurídico da corretora, não da agência.
+
+### 2026-08-26 · Política publicada sem a aprovação prévia da Audrey
+
+- **Decisão do José:** subir a política de privacidade para produção agora, sem
+  esperar a Audrey ler e aprovar. Publicada em 26/08/2026, versão 1.0.
+- **A recomendação era outra.** Eu havia dito que política de privacidade é
+  compromisso jurídico da corretora, não da agência: o texto obriga a ABR a apagar
+  lead parado em 365 dias, a atender pedido de exclusão pelo WhatsApp
+  (11) 92612-0656 e a não mandar nome, telefone e e-mail para o Google.
+- **Por que executar mesmo assim faz sentido:** o site já coletava contato em 7
+  páginas **sem política nenhuma**, e o aviso do modal apontava para uma âncora da
+  própria página. O risco de publicar o texto é menor que o de continuar coletando
+  sem ele. Publicar primeiro e ajustar depois, se a Audrey pedir, é reversível: é
+  editar uma página.
+- **O que fica pendente mesmo com a página no ar:** a Audrey precisa ler e
+  confirmar que consegue cumprir os três compromissos. Discordando de algum, o
+  texto muda e a versão vira 1.1, com data nova. O aceite dos leads captados até lá
+  fica guardado com a redação da versão 1.0, que é o certo.
