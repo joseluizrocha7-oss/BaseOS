@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { lerConfig, papel, hasRealContent } = require('./lib/baseos');
+const { contarPendentes } = require('./lib/governance');
 const {
   extrairZip,
   executarSmokeDistribuicao,
@@ -82,6 +83,21 @@ if (preenchidos.length) {
     '\n     Esvazie antes de empacotar — isso iria para todos os compradores.');
 }
 
+const filaPath = path.join(rootDir, '_memoria', 'pendentes.md');
+if (!fs.existsSync(filaPath)) {
+  problemas.push('_memoria/pendentes.md não existe — o pacote sairia sem quarentena de memória.');
+} else {
+  try {
+    const count = contarPendentes(fs.readFileSync(filaPath, 'utf8'));
+    if (count > 0) {
+      problemas.push(`há ${count} aprendizado(s) pendente(s) na memória do template. ` +
+        'Aprove, rejeite ou remova antes de distribuir para compradores.');
+    }
+  } catch (error) {
+    problemas.push(`_memoria/pendentes.md está corrompido: ${error.message}`);
+  }
+}
+
 let sujo = '';
 try {
   sujo = git(['status', '--porcelain']).trim();
@@ -94,6 +110,12 @@ if (sujo) {
 }
 
 if (!passou(process.execPath, ['--test'])) problemas.push('os testes não estão passando (npm test).');
+if (!passou(process.execPath, ['scripts/seguranca.js'])) {
+  problemas.push('o scanner de segurança encontrou alerta. Rode npm run seguranca.');
+}
+if (!passou(process.execPath, ['scripts/contexto.js'])) {
+  problemas.push('o contexto base excede o limite de alerta. Rode npm run contexto.');
+}
 if (!passou(process.execPath, ['scripts/verificar.js'])) {
   problemas.push('o verificar acusa alerta de integridade. Rode npm run verificar.');
 }

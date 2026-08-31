@@ -11,6 +11,35 @@
 > **Memória da rodada atual:** implementação, evidências e bloqueadores comerciais estão em
 > `specs/memoria-implementacoes-e-prontidao-comercial-2026-08-23.md`.
 
+### 2026-08-31 — Blueprints universais sem stack universal
+- **Decisão:** ADR 0007. O BaseOS passa a iniciar `site`, `landing-page`, `saas`, `erp` e
+  `automation` por um catálogo versionado e pela CLI `npm run projeto`. O núcleo exige objetivo,
+  atores, escopo, dados, fluxos, segurança, observabilidade, aceite, gates e rollback; o complemento
+  acrescenta apenas as perguntas do domínio.
+- **Implementado:** catálogo em `templates/project-blueprints/`, composição e criação com validação prévia,
+  registro de `projects[].blueprint`, integração no `/novo-projeto`, sync, distribuição e verificador.
+- **Limite deliberado:** blueprint não escolhe framework, banco, autenticação ou deploy. Node tem
+  autodetecção; outras stacks usam comandos declarados no manifesto até ganharem adapters próprios.
+- **White label:** referências fixas ao fornecedor e a repositório pessoal saíram dos arquivos
+  distribuídos; o canal de suporte passa a vir da configuração ou do canal oficial da compra.
+- **Status:** ativa.
+
+### 2026-08-27 — vibe-coding-toolkit revisitado e buscandomilhao: dois mecanismos entram, a prospecção automatizada não
+- **Decisão:** ADR 0006 (proposta) + spec
+  `specs/enforcement-por-hook-e-alegacoes-verificadas-2026-08-27.md`. Absorver (1) hooks de
+  enforcement no `.claude/settings.json` para a quarentena de memória e o checkpoint de
+  publicação, e (2) registro de alegações comprovadas por cliente (`_memoria/alegacoes.md`),
+  mecanismo vindo do `PROMPT.md` do buscandomilhao.
+- **O que mudou desde 21/08:** a quarentena `_memoria/pendentes.md`, o scanner e o checkpoint de
+  publicação nasceram em 23/08 (ADR 0005) e vivem em prosa + `permissions`; o doc de hooks só
+  tinha sido conferido contra o `.githooks/pre-commit`. O toolkit cresceu de 21 para 31
+  arquivos sem trazer item novo além do que já tinha motivo.
+- **Fora, com motivo:** o buscandomilhao (agente de DM fria pelo Chrome do operador) viola termos
+  do Instagram e arrisca conta de cliente — não entra nem como referência de fluxo;
+  teto/migração de memória (doc 09) segue descartado até um cliente cruzar o AVISO do
+  `npm run contexto`.
+- **Status:** proposta, aguardando aceite do dono.
+
 ### 2026-08-23 — Núcleo + capabilities e App Adapter executável
 - **Decisão:** `profile` deixa de ser contrato operacional. O manifesto v2 usa capabilities
   combináveis (`marketing`, `engineering`) e lista `projects`. Aplicações novas ficam por padrão em

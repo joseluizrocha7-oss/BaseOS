@@ -229,9 +229,9 @@ respeitam o tom de voz, propostas usam números reais.</p>
 <div class="card">
   <strong>O que você recebe:</strong>
   <ul>
-    <li><strong>Estrutura de memória</strong> — 7 arquivos que ensinam a IA quem é o negócio</li>
-    <li><strong>22 skills prontas</strong> — comandos como <code>/diagnostico</code>, <code>/carrossel</code>, <code>/seo</code>, <code>/proposta</code></li>
-    <li><strong>2 agentes</strong> — <code>produtor</code> e <code>pesquisador</code>, para delegar produção em volume</li>
+    <li><strong>Estrutura de memória</strong> — 7 referências autoritativas e uma fila segura de aprendizados propostos</li>
+    <li><strong>27 skills prontas</strong> — comandos como <code>/diagnostico</code>, <code>/carrossel</code>, <code>/seo</code>, <code>/proposta</code></li>
+    <li><strong>4 agentes</strong> — <code>produtor</code>, <code>pesquisador</code>, <code>implementador</code> e <code>revisor</code>, para delegar produção e revisão</li>
     <li><strong>Template de site</strong> — HTML/CSS responsivo pronto para Cloudflare Pages</li>
     <li><strong>Atualizações</strong> — o template evolui e o <code>/atualizar-baseos</code> leva as melhorias até cada cliente</li>
   </ul>
@@ -276,10 +276,14 @@ ou Git faltarem, o launcher mostra os links oficiais e não instala nada silenci
   o <strong>histórico local</strong> — é isso que permite desfazer qualquer alteração depois — e instala
   o <strong>método de desenvolvimento</strong> no assistente. Nada sai do
   seu computador e você não precisa de conta em lugar nenhum.
-  <p style="margin-top:10px">O método faz o assistente <strong>testar antes de escrever código, investigar a causa
-  antes de consertar e revisar o próprio trabalho</strong> — sem você precisar pedir. É o que separa um
-  projeto feito com IA de um projeto feito com IA <em>e</em> disciplina. Você não precisa saber que
-  ele existe para se beneficiar; ele age sozinho.</p></li>
+  <p style="margin-top:10px">O método é o <code>superpowers</code>, plugin oficial do Claude Code. Ele faz o
+  assistente <strong>testar antes de escrever código, investigar a causa antes de consertar e revisar o
+  próprio trabalho</strong> — sem você precisar pedir. É o que separa um projeto feito com IA de um projeto
+  feito com IA <em>e</em> disciplina. Você não precisa saber que ele existe para se beneficiar; ele age sozinho.</p>
+  <p style="margin-top:10px">Ele traz skills próprias, em inglês, que também disparam sozinhas. Onde uma
+  delas cobre o mesmo assunto de uma skill do BaseOS, <strong>a do BaseOS manda</strong> — ela lê a memória do
+  cliente e responde em português. Sem o Claude Code na máquina, o passo é pulado com aviso e todo o
+  resto funciona igual.</p></li>
   <li><strong>Chame o assistente e rode o setup:</strong>
   <pre><code>claude</code></pre>
   Dentro do Claude Code, digite:
@@ -292,8 +296,10 @@ ou Git faltarem, o launcher mostra os links oficiais e não instala nada silenci
 </ol>
 
 <h2 id="memoria"><span class="num">04</span>Como funciona a memória</h2>
-<p>A pasta <code>_memoria/</code> é o coração do sistema. São 7 arquivos Markdown — você pode editá-los
-direto ou deixar que as skills os atualizem:</p>
+<p>A pasta <code>_memoria/</code> é o coração do sistema: seis referências autoritativas e uma fila de
+quarentena. A sétima referência, o <code>design-guide.md</code>, fica em <code>identidade/</code> para
+ficar junto do material visual. Você pode editar as referências direto ou deixar que as skills as
+atualizem:</p>
 <div class="table-scroll"><table>
   <tr><th>Arquivo</th><th>O que guarda</th><th>A IA usa para</th></tr>
   <tr><td><code>empresa.md</code></td><td>O negócio: produto, público, diferenciais</td><td>Nunca descrever o cliente errado</td></tr>
@@ -303,23 +309,34 @@ direto ou deixar que as skills os atualizem:</p>
   <tr><td><code>decisoes.md</code></td><td>O que já foi decidido ou descartado</td><td>Não sugerir de novo o que foi vetado</td></tr>
   <tr><td><code>stack.md</code></td><td>Ferramentas, integrações, hospedagem</td><td>Trabalhar com o que existe de verdade</td></tr>
   <tr><td><code>identidade/design-guide.md</code></td><td>Cores, fontes, estilo visual</td><td>Todo material visual sair na identidade</td></tr>
+  <tr><td><code>pendentes.md</code></td><td>Aprendizados propostos, ainda não confirmados</td><td>Não usa como contexto até aprovação humana</td></tr>
 </table></div>
 <h3>Como a memória cresce sozinha</h3>
 <ul>
   <li><strong>Reuniões</strong> — depois de cada call, rode <code>/reuniao</code> e cole suas anotações. Decisões e pendências ficam registradas em <code>reunioes/</code>.</li>
-  <li><strong>Correções</strong> — quando você corrige o assistente ("esse cliente não usa emoji"), ele oferece gravar a regra na memória. Aceite.</li>
+  <li><strong>Correções</strong> — uma correção aprovada por você entra na memória. Inferências e materiais externos ficam citados em <code>pendentes.md</code> até você aprovar ou rejeitar.</li>
   <li><strong>Varredura</strong> — de tempos em tempos, rode <code>/atualizar</code> para reconciliar a memória com o que mudou no workspace.</li>
 </ul>
 <div class="nota"><strong>Regra de ouro:</strong> tudo que você explicaria de novo em um chat novo
 pertence à memória. Se você se pegou re-explicando, grave.</div>
+<h3>Revisar aprendizados e o próprio harness</h3>
+<pre><code>npm run memoria -- listar
+npm run memoria -- aprovar &lt;id&gt;
+npm run memoria -- rejeitar &lt;id&gt;
+npm run seguranca
+npm run contexto</code></pre>
+<p><code>seguranca</code> faz uma auditoria somente leitura de permissões, segredos, hooks e sinais de
+injeção. <code>contexto</code> estima a carga base separadamente para Codex, Claude e Gemini; skills,
+agentes e MCPs aparecem à parte porque são carregados sob demanda.</p>
 
 <h2 id="estrutura"><span class="num">05</span>Estrutura de pastas</h2>
 <div class="table-scroll"><table>
   <tr><th>Pasta</th><th>O que vai aqui</th></tr>
-  <tr><td><code>_memoria/</code></td><td>Quem é o cliente — os 7 arquivos acima</td></tr>
+  <tr><td><code>_memoria/</code></td><td>Quem é o cliente e a fila não autoritativa de aprendizados propostos</td></tr>
   <tr><td><code>identidade/</code></td><td>Marca, logo e guia visual</td></tr>
   <tr><td><code>sites/</code></td><td>Sites e landing pages (cada subpasta = um deploy)</td></tr>
   <tr><td><code>templates/site-base/</code></td><td>Template de site pronto — copie, nunca edite direto</td></tr>
+  <tr><td><code>templates/project-blueprints/</code></td><td>Specs-base para site, landing page, SaaS, ERP e automação</td></tr>
   <tr><td><code>conteudo/</code></td><td>Posts, carrosséis e textos produzidos</td></tr>
   <tr><td><code>ads/</code></td><td>Campanhas pagas e exports de performance</td></tr>
   <tr><td><code>seo/</code></td><td>Palavras-chave, auditorias, estratégia</td></tr>
@@ -327,10 +344,18 @@ pertence à memória. Se você se pegou re-explicando, grave.</div>
   <tr><td><code>reunioes/</code></td><td>Notas de reunião (<code>2026-08-06.md</code>)</td></tr>
   <tr><td><code>saidas/</code></td><td>Diagnósticos e análises pontuais</td></tr>
   <tr><td><code>dados/</code></td><td>Arquivos brutos para analisar (CSV, XLSX, PDF)</td></tr>
+  <tr><td><code>apps/</code></td><td>Aplicações do cliente — uma subpasta por app</td></tr>
+  <tr><td><code>specs/</code></td><td>O que construir e como saber que ficou pronto, antes de construir</td></tr>
+  <tr><td><code>adrs/</code></td><td>Decisões de arquitetura numeradas — por que foi feito assim</td></tr>
+  <tr><td><code>releases/</code></td><td>Nota de versão e checklist do que foi ao ar</td></tr>
   <tr><td><code>scripts/</code></td><td>Automações específicas do cliente</td></tr>
   <tr><td><code>tarefas.md</code></td><td>Entregas em andamento e próximas ações</td></tr>
   <tr><td><code>baseos.config.json</code></td><td>Branding da sua agência (white label)</td></tr>
 </table></div>
+<div class="nota"><strong>Só de marketing?</strong> As quatro pastas de produto digital —
+<code>apps/</code>, <code>specs/</code>, <code>adrs/</code> e <code>releases/</code> — chegam vazias e
+podem ser ignoradas. O <code>/instalar</code> pergunta se o workspace cuida de marketing, de software
+ou dos dois, e só ativa o que você usar.</div>
 <div class="nota"><strong>White label:</strong> edite o <code>baseos.config.json</code> uma vez com o nome
 da sua agência, e-mail de suporte e cores — propostas e relatórios saem com a sua marca, não com a nossa.</div>
 
@@ -386,7 +411,9 @@ da sua agência, e-mail de suporte e cores — propostas e relatórios saem com 
 </div>
 
 <div class="cat-label">Produto digital</div>
-<p>Aplicações novas podem viver em <code>apps/&lt;nome&gt;/</code>. O BaseOS detecta os gates Node sem
+<p>Comece com <code>npm run projeto -- listar</code> e crie pelo blueprint adequado. O BaseOS gera
+briefing, contexto local, spec e manifesto sem impor framework, banco ou deploy. Aplicações novas
+podem viver em <code>apps/&lt;nome&gt;/</code>. O BaseOS detecta os gates Node sem
 executar nada com <code>npm run engenharia:doctor</code>; para rodar lint, testes e build e guardar
 a prova, use <code>npm run engenharia:verify</code>.</p>
 <div class="skill-grid">
@@ -402,16 +429,22 @@ a prova, use <code>npm run engenharia:verify</code>.</p>
   <div class="skill"><code>/proposta</code><p>Proposta comercial em HTML responsivo com a sua marca, a partir de uma entrevista curta.</p></div>
   <div class="skill"><code>/analisar-dados</code><p>Analisa CSV, Excel ou PDF e devolve resumo executivo com insights e recomendações.</p></div>
   <div class="skill"><code>/email-profissional</code><p>Rascunho de email calibrado ao destinatário e ao objetivo.</p></div>
-  <div class="skill"><code>/novo-projeto</code><p>Cria pasta de projeto com contexto dedicado para trabalhos avulsos.</p></div>
+  <div class="skill"><code>/novo-projeto</code><p>Inicia site, landing page, SaaS, ERP ou automação com blueprint, briefing e spec.</p></div>
 </div>
 
 <!-- BASEOS:SKILLS:FIM -->
 
-<h3 id="agentes">Agentes: produtor e pesquisador</h3>
-<p>Duas "pessoas" extras da equipe, em <code>.claude/agents/</code>. O <strong>produtor</strong> executa
-peça já decidida (carrossel, CSV de campanha, relatório) e o <strong>pesquisador</strong> faz levantamento
-na web devolvendo só a síntese. As skills os acionam sozinhas nos pontos certos — você não precisa
-gerenciar nada. O ganho: produção em volume sem entupir a conversa principal.</p>
+<h3 id="agentes">Os quatro agentes</h3>
+<p>Quatro "pessoas" extras da equipe, em <code>.claude/agents/</code>. As skills as acionam sozinhas nos
+pontos certos — você não precisa gerenciar nada. O ganho: produção em volume e revisão independente sem
+entupir a conversa principal.</p>
+<div class="table-scroll"><table>
+  <tr><th>Agente</th><th>Para que serve</th></tr>
+  <tr><td><code>produtor</code></td><td>Executa peça já decidida: carrossel, CSV de campanha, relatório, proposta</td></tr>
+  <tr><td><code>pesquisador</code></td><td>Levantamento na web devolvendo só a síntese: palavra-chave, concorrência</td></tr>
+  <tr><td><code>implementador</code></td><td>Tarefa de código com escopo fechado e critério de aceite escrito</td></tr>
+  <tr><td><code>revisor</code></td><td>Revisa o que não escreveu e devolve o cenário de falha. Não corrige o que acha — quem corrige a própria descoberta perde a independência que faz a revisão valer</td></tr>
+</table></div>
 
 <h2 id="sites"><span class="num">08</span>Sites e landing pages</h2>
 <ol class="passos">
@@ -437,7 +470,9 @@ nunca fica exposto — só a subpasta do site é publicada.</div>
   Um backup de <code>.claude/</code> é criado antes, em <code>.baseos-backup/</code>.</li>
 </ol>
 <p>Ou simplesmente rode <code>/atualizar-baseos</code> no Claude Code e deixe ele conduzir o fluxo.
-A memória e a produção do cliente <strong>nunca</strong> são tocadas — por construção.</p>
+A memória e a produção existentes do cliente <strong>nunca</strong> são sobrescritas — por construção.
+Em clientes antigos, a atualização pode apenas criar <code>_memoria/pendentes.md</code> quando esse
+arquivo ainda não existe; depois disso, ele pertence integralmente ao cliente.</p>
 
 <h2 id="desfazer"><span class="num">10</span>Desfazer: a máquina do tempo</h2>
 <p>Toda vez que você roda <code>/salvar</code>, o BaseOS grava um ponto de retorno no seu computador.
@@ -447,7 +482,7 @@ irreversível se você salvar com frequência.</strong></p>
 
 <div class="nota"><strong>Você não precisa decorar comando nenhum.</strong> Peça ao assistente em
 português: <em>"desfaz a última alteração"</em>, <em>"volta o arquivo de estratégia como estava ontem"</em>,
-<em>"o que mudou desde ontem?"</em>. Ele conhece o histórico e resolve.</p>
+<em>"o que mudou desde ontem?"</em>. Ele conhece o histórico e resolve.</div>
 
 <div class="table-scroll"><table>
   <tr><th>O que aconteceu</th><th>O que pedir ao assistente</th></tr>
@@ -485,13 +520,14 @@ resolve — na maioria das vezes é mais rápido que procurar aqui. Ver
 </table></div>
 
 <h2 id="suporte"><span class="num">12</span>Suporte e licença</h2>
-<p>Dúvidas, problemas ou sugestões: <strong>contato@rochadigitalstudio.com.br</strong>.</p>
+<p>Dúvidas, problemas ou sugestões: use o canal oficial da compra ou o
+<code>suporteEmail</code> configurado nesta distribuição.</p>
 <p>Sua licença permite usar o BaseOS com quantos clientes quiser (white label total) e proíbe
 revender ou redistribuir o template. Detalhes em <code>LICENCA.md</code> na raiz do sistema.</p>
 
 <footer>
   <div class="brand" style="margin-bottom:8px">&lt;BASE<span class="grad-text">OS</span>/&gt;</div>
-  BaseOS v2.5.0 · um produto <strong>Rocha Digital Studio</strong> · rochadigitalstudio.com.br<br>
+  BaseOS v2.5.0 · distribuição white label<br>
   © 2026 — Todos os direitos reservados.
 </footer>
 

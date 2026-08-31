@@ -28,9 +28,13 @@ Esta skill implementa a **regra de ouro de verificação pré-entrega**: a IA é
    ```
 
    O script separa dois níveis: **ALERTA** é integridade quebrada (arquivo ausente, JSON
-   inválido, skill fora do índice, versão divergente) e sempre faz o comando sair com
-   código 1. **PENDENTE** é campo de memória ainda em branco — normal num template recém-copiado,
-   só vira falha com `--estrito`. Alerta não se contorna: corrigir antes de seguir.
+   inválido, skill fora do índice, versão divergente ou alerta de segurança) e sempre faz o comando
+   sair com código 1. **PENDENTE** é campo de memória em branco, aprendizado aguardando decisão ou
+   aviso heurístico — normal num template recém-copiado, só vira falha com `--estrito`. Alerta não
+   se contorna: corrigir antes de seguir.
+
+   A varredura inclui `npm run seguranca`, a integridade de `_memoria/pendentes.md` e o orçamento
+   aproximado de `npm run contexto`. Segredo encontrado nunca deve ser repetido na resposta.
 
 2. **Checagem de Entregas Recentes:**
    - **Aplicações (`projects`):** Rodar `npm run engenharia:doctor` para conferir a descoberta e

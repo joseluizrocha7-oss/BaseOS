@@ -20,6 +20,20 @@ const REQUIRED_FILES = [
   'scripts/bootstrap-windows.ps1',
   'scripts/init-cliente.js',
   'scripts/verificar.js',
+  'scripts/seguranca.js',
+  'scripts/contexto.js',
+  'scripts/memoria.js',
+  'scripts/projeto.js',
+  'scripts/lib/governance.js',
+  'scripts/lib/blueprints.js',
+  'templates/project-blueprints/registry.json',
+  'templates/project-blueprints/base.md',
+  'templates/project-blueprints/site.md',
+  'templates/project-blueprints/landing-page.md',
+  'templates/project-blueprints/saas.md',
+  'templates/project-blueprints/erp.md',
+  'templates/project-blueprints/automation.md',
+  '_memoria/pendentes.md',
   '.claude/skills/instalar/SKILL.md',
 ];
 
@@ -83,6 +97,8 @@ function executarSmokeDistribuicao(root, runner = spawnSync, platform = process.
 
   const steps = [
     executar(runner, process.execPath, ['--test'], root, 'testes'),
+    executar(runner, process.execPath, ['scripts/seguranca.js'], root, 'seguranca'),
+    executar(runner, process.execPath, ['scripts/contexto.js'], root, 'contexto'),
     executar(runner, process.execPath, ['scripts/verificar.js'], root, 'verificador'),
   ];
 
@@ -129,8 +145,10 @@ function executarJornadaComprador(root, runner = spawnSync) {
       try {
         const config = JSON.parse(fs.readFileSync(path.join(journeyRoot, 'baseos.config.json'), 'utf8'));
         const empresa = fs.readFileSync(path.join(journeyRoot, '_memoria', 'empresa.md'), 'utf8');
+        const pendentes = path.join(journeyRoot, '_memoria', 'pendentes.md');
         if (config.role !== 'client') errors.push('init-cliente não mudou role para client.');
         if (!/Nome:\*{0,2}\s*Cliente Smoke/.test(empresa)) errors.push('init-cliente não registrou o nome de teste.');
+        if (!fs.existsSync(pendentes)) errors.push('init-cliente não preservou a fila de memória pendente.');
       } catch (err) {
         errors.push(`não foi possível validar a inicialização: ${err.message}`);
       }

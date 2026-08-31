@@ -38,6 +38,35 @@ npm run engenharia:verify
 `doctor` só inspeciona. `verify` executa os gates e grava a evidência local em
 `saidas/evidencias/`.
 
+### Comece pelo tipo de projeto, não pela stack
+
+O BaseOS traz blueprints versionados para site, landing page, SaaS, ERP e automação. Eles criam o
+briefing, o contexto local, a spec e o registro no manifesto sem escolher framework, banco ou deploy
+antes de entender o problema:
+
+```bash
+npm run projeto -- listar
+npm run projeto -- criar --tipo saas --nome meu-produto --objetivo "Resolver um problema mensurável"
+```
+
+Depois da spec, decisões caras viram ADR e a implementação declara gates executáveis. Assim, o
+mesmo método atende desde uma página simples até um sistema com módulos e auditoria sem fingir que
+todos precisam da mesma arquitetura.
+
+### Governança do harness
+
+Três comandos nativos mantêm o sistema legível e seguro, sem instalar dependência externa:
+
+```bash
+npm run seguranca                 # permissões, segredos, hooks e sinais de injeção
+npm run contexto                  # contexto base estimado por assistente
+npm run memoria -- listar         # aprendizados em quarentena
+```
+
+Um aprendizado inferido entra com `npm run memoria -- propor ...` e só vira memória autoritativa
+depois de `npm run memoria -- aprovar <id>`. Rejeições continuam registradas para auditoria. O
+scanner é somente leitura e nunca imprime o valor completo de um segredo encontrado.
+
 ### Segurança no auto mode
 
 O BaseOS não altera `~/.claude/settings.json` durante a instalação. Regras globais afetariam todos
@@ -104,6 +133,7 @@ fizer parte do workspace; o `/instalar` verifica as ferramentas conforme as capa
 | Foco atual | `_memoria/estrategia.md` | Prioridades, metas, prazos |
 | Decisões tomadas | `_memoria/decisoes.md` | O que já foi decidido ou descartado — evita repetir sugestão |
 | Infraestrutura | `_memoria/stack.md` | Ferramentas, integrações e hospedagem |
+| Aprendizados propostos | `_memoria/pendentes.md` | Quarentena não autoritativa até aprovação humana |
 | Identidade Visual | `identidade/design-guide.md` | Cores, tipografia e guia visual |
 | Reuniões | `reunioes/` | Decisões tomadas, direções combinadas |
 | Resultados | `relatorios/` | O que funcionou, ROI e performance |
@@ -149,7 +179,7 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 - `/atualizar-baseos` — Sincroniza um workspace de cliente com a versão atual do template
 
 ### Clientes & Projetos
-- `/novo-projeto` — Abre uma frente de trabalho com pasta, briefing e contexto próprio
+- `/novo-projeto` — Inicia uma frente com blueprint, briefing, spec e contexto próprio
 
 ### Conteúdo & Estratégia
 - `/diagnostico` — Leitura completa do histórico e diagnóstico estratégico
@@ -181,8 +211,7 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 
 ## 📜 Licença
 
-O BaseOS é um produto comercial da Rocha Digital Studio. O uso é regido pela
-[LICENCA.md](LICENCA.md): white label liberado para os seus clientes, revenda e
+O uso do BaseOS é regido pela [LICENCA.md](LICENCA.md): white label liberado para os seus clientes, revenda e
 redistribuição do template proibidas. Suporte e atualizações estão descritos em
 [SUPORTE-E-ATUALIZACOES.md](SUPORTE-E-ATUALIZACOES.md). O manual completo está em
 [manual.html](manual.html).

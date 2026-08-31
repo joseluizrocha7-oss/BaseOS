@@ -24,6 +24,22 @@ function distributionFixture() {
   return root;
 }
 
+test('distribuição exige as três governanças e a fila de memória', () => {
+  for (const file of [
+    '_memoria/pendentes.md',
+    'scripts/seguranca.js',
+    'scripts/contexto.js',
+    'scripts/memoria.js',
+    'scripts/lib/governance.js',
+    'scripts/projeto.js',
+    'scripts/lib/blueprints.js',
+    'templates/project-blueprints/registry.json',
+    'templates/project-blueprints/base.md',
+  ]) {
+    assert.ok(REQUIRED_FILES.includes(file), `${file} precisa viajar no pacote`);
+  }
+});
+
 test('validador aceita distribuição mínima e rejeita material interno', () => {
   const root = distributionFixture();
   assert.deepEqual(validarConteudoDistribuicao(root), []);
@@ -38,7 +54,7 @@ test('validador aceita distribuição mínima e rejeita material interno', () =>
   assert.ok(erros.some(erro => erro.includes('.git/config')));
 });
 
-test('smoke executa testes, verificador e preflight usando a cópia extraída', () => {
+test('smoke executa testes, governanças, verificador e preflight usando a cópia extraída', () => {
   const root = distributionFixture();
   const calls = [];
   const runner = (command, args, options) => {
@@ -48,11 +64,13 @@ test('smoke executa testes, verificador e preflight usando a cópia extraída', 
 
   const result = executarSmokeDistribuicao(root, runner, 'win32');
   assert.equal(result.ok, true);
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 5);
   assert.ok(calls.every(call => call.cwd === root));
   assert.deepEqual(calls[0].args, ['--test']);
-  assert.deepEqual(calls[1].args, ['scripts/verificar.js']);
-  assert.match(calls[2].args.join(' '), /bootstrap-windows\.ps1.*-CheckOnly.*-Json/);
+  assert.deepEqual(calls[1].args, ['scripts/seguranca.js']);
+  assert.deepEqual(calls[2].args, ['scripts/contexto.js']);
+  assert.deepEqual(calls[3].args, ['scripts/verificar.js']);
+  assert.match(calls[4].args.join(' '), /bootstrap-windows\.ps1.*-CheckOnly.*-Json/);
 });
 
 test('smoke interrompe aprovação quando qualquer etapa falha', () => {
@@ -72,6 +90,7 @@ test('jornada do comprador inicializa uma cópia descartável sem tocar o pacote
   fs.mkdirSync(path.join(source, '_memoria'));
   fs.writeFileSync(path.join(source, 'baseos.config.json'), JSON.stringify({ role: 'template' }));
   fs.writeFileSync(path.join(source, '_memoria', 'empresa.md'), '- **Nome:**\n- **Setor:**\n');
+  fs.writeFileSync(path.join(source, '_memoria', 'pendentes.md'), '# Memória pendente\n');
   const calls = [];
   const runner = (command, args, options) => {
     calls.push({ command, args, cwd: options.cwd, input: options.input, env: options.env });

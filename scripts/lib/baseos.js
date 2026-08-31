@@ -94,6 +94,7 @@ function projetos(config) {
     const id = typeof bruto.id === 'string' ? bruto.id.trim() : '';
     const type = bruto.type || 'software';
     const root = typeof bruto.root === 'string' ? bruto.root.trim() : '';
+    const blueprint = typeof bruto.blueprint === 'string' ? bruto.blueprint.trim() : '';
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) erros.push(`id de projeto inválido: ${id || '(vazio)'}`);
     else if (ids.has(id)) erros.push(`id de projeto duplicado: ${id}`);
     else ids.add(id);
@@ -108,7 +109,7 @@ function projetos(config) {
         commands[gate] = [...comando];
       }
     }
-    itens.push({ id, type, root, commands });
+    itens.push({ id, type, root, ...(blueprint ? { blueprint } : {}), commands });
   }
   return { itens, erros, origem: 'projects' };
 }

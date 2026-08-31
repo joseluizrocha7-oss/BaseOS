@@ -64,10 +64,10 @@ está ativa; não havendo, parar e corrigir a inicialização antes da entrevist
 git config core.hooksPath .githooks 2>/dev/null
 ```
 
-Ler `baseos.config.json`. Se os campos ainda estiverem com valores de exemplo
-(`nomeAgencia`, `suporteEmail`, `repositorioTemplate`), esta é a primeira instalação —
-perguntar os dados da agência e preencher antes de seguir. Esses valores valem para todos
-os clientes futuros.
+Ler `baseos.config.json`. Se `nomeAgencia` ou `suporteEmail` estiverem vazios, esta é a primeira
+instalação — perguntar os dados da agência e preencher antes de seguir. `repositorioTemplate` é
+opcional e só deve ser preenchido quando o operador tiver um canal Git próprio para atualizações;
+nunca inventar nem presumir uma conta. Esses valores valem para todos os clientes futuros.
 
 Perguntar quais capabilities estarão ativas: `marketing`, `engineering` ou ambas. Gravar em
 `capabilities`. `profile` é legado e não governa mais o verificador.
@@ -88,6 +88,9 @@ Havendo conteúdo, perguntar antes de tocar em qualquer coisa:
 > "Encontrei memória preenchida aqui. Recomeço do zero ou completo o que está faltando?"
 
 Estando tudo em branco, seguir direto.
+
+Conferir também se `_memoria/pendentes.md` existe. Se faltar, criar a partir do template. Se já
+existir, preservar integralmente: a entrevista inicial não aprova nem apaga entradas anteriores.
 
 ---
 
@@ -145,6 +148,9 @@ Distribuir o que foi levantado:
 
 `_memoria/decisoes.md` nasce vazio de propósito — vai sendo alimentado pelo `/reuniao`
 conforme decisões forem tomadas.
+
+`_memoria/pendentes.md` também não recebe respostas da entrevista. É uma quarentena operacional,
+não uma fonte de verdade; só os comandos `memoria aprovar` e `memoria rejeitar` decidem entradas.
 
 Sobre a identidade: preencher mesmo quando o cliente não tiver nada definido. Propor um
 padrão sóbrio e registrar que está pendente de validação. Skill visual sem direção produz

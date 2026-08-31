@@ -9,6 +9,10 @@
     "sincronizar": "node scripts/sincronizar.js",
     "engenharia:doctor": "node scripts/engenharia.js --doctor",
     "engenharia:verify": "node scripts/engenharia.js --verify",
+    "seguranca": "node scripts/seguranca.js",
+    "contexto": "node scripts/contexto.js",
+    "memoria": "node scripts/memoria.js",
+    "projeto": "node scripts/projeto.js",
     "test": "node --test",
     "empacotar": "node scripts/empacotar.js"
   },
@@ -20,6 +24,5 @@
     "antigravity",
     "gemini"
   ],
-  "author": "Rocha Digital Studio",
   "license": "SEE LICENSE IN LICENCA.md"
 }

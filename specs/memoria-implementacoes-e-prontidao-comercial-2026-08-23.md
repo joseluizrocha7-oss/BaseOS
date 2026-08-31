@@ -54,7 +54,7 @@ arquivo e canal oficial usado para distribuir atualizações.
 3. Confirmar qual canal oficial avisa sobre versões novas; o procedimento técnico de atualização já
    está documentado em `SUPORTE-E-ATUALIZACOES.md`.
 4. Se a oferta prometer prazo de suporte, escrever o SLA no checkout ou contrato. O produto já
-   informa o canal `contato@rochadigitalstudio.com.br`, mas não inventa prazo de resposta.
+   informa o canal `suporteEmail` da distribuição, mas não inventa prazo de resposta.
 
 A publicação Meta continua condicional a adaptadores e credenciais configurados. A promessa correta
 é geração + aprovação + checkpoint seguro; não integração turnkey sem configuração.

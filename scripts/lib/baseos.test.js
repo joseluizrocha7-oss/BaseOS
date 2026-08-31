@@ -443,11 +443,11 @@ test('capabilities: valor desconhecido é erro, não fallback silencioso', () =>
 
 test('projetos: lista v2 preserva projeto local e comandos em arrays', () => {
   const result = projetos({ projects: [{
-    id: 'app', type: 'software', root: 'apps/app', commands: { test: ['npm', 'test'] },
+    id: 'app', type: 'software', root: 'apps/app', blueprint: 'saas', commands: { test: ['npm', 'test'] },
   }] });
   assert.equal(result.erros.length, 0);
   assert.deepEqual(result.itens[0], {
-    id: 'app', type: 'software', root: 'apps/app', commands: { test: ['npm', 'test'] },
+    id: 'app', type: 'software', root: 'apps/app', blueprint: 'saas', commands: { test: ['npm', 'test'] },
   });
 });
 

@@ -16,8 +16,8 @@ longa, um site novo. Coisa pequena não precisa disso — vai direto na pasta co
 ### 1. Entender o que é
 
 1. "Como esse projeto se chama?"
-2. "O que ele precisa alcançar? (uma frase)"
-3. "O que vai sair dele? (site, campanha paga, série de conteúdo, automação — pode ser mais de um)"
+2. "O que ele precisa alcançar? (uma frase verificável)"
+3. "Qual é a entrega principal? (`site`, `landing-page`, `saas`, `erp`, `automation`, campanha ou conteúdo)"
 
 ### 2. Escolher o endereço
 
@@ -25,25 +25,36 @@ A natureza da entrega define onde a pasta nasce:
 
 | Entrega | Vai em |
 |---|---|
-| Site ou landing page | `sites/<nome>/` (partindo de `templates/site-base/`) |
+| Site | blueprint `site` → `sites/<nome>/` |
+| Landing page | blueprint `landing-page` → `sites/<nome>/` |
 | Campanha paga | `ads/<nome>/` |
 | Série de conteúdo | `conteudo/<nome>/` |
-| Automação | `scripts/<nome>/` |
-| Aplicação, sistema, produto digital | `apps/<nome>/` + `specs/<nome>/` — ver abaixo |
+| Automação | blueprint `automation` → `scripts/<nome>/` |
+| SaaS | blueprint `saas` → `apps/<nome>/` + `specs/<nome>/` |
+| ERP | blueprint `erp` → `apps/<nome>/` + `specs/<nome>/` |
+| Outra aplicação ou sistema | escolher o blueprint mais próximo e registrar as diferenças na spec |
 | Mistura de várias | perguntar qual é a entrega principal e usar a pasta dela |
 
-**Aplicação é diferente das outras:** por padrão, código e inteligência ficam no mesmo workspace.
-Criar ou anexar `apps/<nome>/`, criar a spec em `specs/<nome>/` e registrar um item em `projects`
-no `baseos.config.json`. Produto já existente pode usar caminho absoluto ou URL, mas avisar quando o
-ambiente não permitir executar os gates. Antes de fechar, rodar `npm run engenharia:doctor`.
-Se for uma aplicação Node nova e ainda vazia, copiar `templates/app-node-base/` para `apps/<nome>/`
-em vez de inventar a estrutura. O template já traz gates reais de lint, teste e build; adaptar o
-domínio depois. Não usar esse template quando outra stack tiver sido escolhida.
+Para os cinco tipos com blueprint, conferir o catálogo e criar pela CLI — ela valida todos os
+destinos antes de materializar briefing, `AGENTS.md`, spec e manifesto:
 
-### 3. Montar
+```bash
+npm run projeto -- listar
+npm run projeto -- criar --tipo <tipo> --nome <nome> --objetivo "<objetivo>"
+```
 
-Dentro da pasta escolhida, criar `briefing.md` com o que saiu da entrevista e um
-`AGENTS.md` local com o conteúdo abaixo.
+O blueprint **não escolhe stack**. Sendo software ou automação, levantar framework, banco,
+autenticação, deploy e integrações depois da spec; escolha cara de reverter vira `/adr`. Se a decisão
+for uma aplicação Node nova, só então copiar `templates/app-node-base/` para dentro da pasta criada,
+preservando `briefing.md` e `AGENTS.md`. Outra stack não usa esse template.
+
+Produto já existente pode ser anexado manualmente em `projects` com caminho absoluto ou URL. Avisar
+quando o ambiente não permitir executar os gates. Antes de fechar, rodar `npm run engenharia:doctor`.
+
+### 3. Montar entregas sem blueprint
+
+Campanha e série de conteúdo continuam sendo montadas manualmente. Dentro da pasta escolhida, criar
+`briefing.md` com o que saiu da entrevista e um `AGENTS.md` local com o conteúdo abaixo.
 
 O arquivo local é `AGENTS.md`, não `CLAUDE.md`: Codex e Antigravity leem o primeiro, e
 um projeto cujo contexto só o Claude enxerga contradiz o índice de gatilhos da raiz.
@@ -91,3 +102,4 @@ Próximo passo: <a primeira entrega mencionada>
 - Pasta já existente com esse nome: mostrar o que tem dentro e perguntar se é pra continuar
   aquilo ou abrir outra frente
 - Registrar o projeto novo em `tarefas.md` antes de encerrar
+- Nunca completar placeholders da spec por suposição; lacuna vira pergunta ou decisão em aberto

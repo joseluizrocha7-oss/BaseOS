@@ -25,6 +25,12 @@ const {
   projetos,
   validarRegistry,
 } = require('./lib/baseos');
+const {
+  analisarSeguranca,
+  analisarContexto,
+  contarPendentes,
+} = require('./lib/governance');
+const { lerCatalogo, validarCatalogo } = require('./lib/blueprints');
 
 const rootDir = path.resolve(__dirname, '..');
 const estrito = process.argv.includes('--estrito');
@@ -59,6 +65,69 @@ function ler(relPath) {
   return fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null;
 }
 
+function checarMemoriaPendente() {
+  const content = ler('_memoria/pendentes.md');
+  if (content === null) {
+    registrar('ALERTA', 'Fila de memória (_memoria/pendentes.md) não encontrada.',
+      'recupere o arquivo pelo /atualizar-baseos; ele impede inferências de entrarem direto na memória.');
+    return;
+  }
+  try {
+    const count = contarPendentes(content);
+    if (count > 0) {
+      registrar('PENDENTE', `${count} aprendizado(s) aguardando aprovação humana.`,
+        'rode "npm run memoria -- listar" e aprove ou rejeite cada entrada.');
+    } else {
+      ok('Fila de memória existe e não tem aprendizados aguardando decisão.');
+    }
+  } catch (error) {
+    registrar('ALERTA', `Fila de memória está corrompida: ${error.message}`,
+      'não promova entradas; restaure o formato a partir do template e revise o histórico.');
+  }
+}
+
+function checarGovernanca() {
+  const security = analisarSeguranca(rootDir);
+  if (security.findings.length === 0) {
+    ok(`scanner de segurança auditou ${security.scannedFiles} arquivo(s) sem achados.`);
+  } else {
+    for (const finding of security.findings) {
+      const level = finding.severity === 'ALERTA' ? 'ALERTA' : 'PENDENTE';
+      registrar(level, `${finding.id} em ${finding.file}:${finding.line} — ${finding.message}`,
+        finding.remediation);
+    }
+  }
+
+  const context = analisarContexto(rootDir);
+  for (const [name, budget] of Object.entries(context.harnesses)) {
+    if (budget.status === 'OK') {
+      ok(`contexto ${name}: ~${budget.estimatedTokens} tokens (${context.formula}).`);
+    } else {
+      registrar(budget.status === 'ALERTA' ? 'ALERTA' : 'PENDENTE',
+        `contexto ${name}: ~${budget.estimatedTokens} tokens, acima do limite de ${budget.status.toLowerCase()}.`,
+        'reduza instruções sempre carregadas ou mova procedimentos específicos para skills sob demanda.');
+    }
+  }
+  console.log(`  [INFO] Sob demanda: ${context.onDemand.skills} skill(s), ` +
+    `${context.onDemand.agents} agente(s), ${context.onDemand.mcpServers} MCP(s); não somados ao contexto base.`);
+}
+
+function checarBlueprints() {
+  try {
+    const catalogo = lerCatalogo(rootDir);
+    const resultado = validarCatalogo(catalogo, rootDir);
+    if (!resultado.ok) {
+      resultado.erros.forEach(erro => registrar('ALERTA', `catálogo de projetos: ${erro}`,
+        'restaure templates/project-blueprints a partir do template BaseOS.'));
+      return;
+    }
+    ok(`catálogo de projetos: ${Object.keys(catalogo.blueprints).join(', ')}.`);
+  } catch (error) {
+    registrar('ALERTA', `catálogo de projetos indisponível: ${error.message}`,
+      'restaure templates/project-blueprints e scripts/lib/blueprints.js.');
+  }
+}
+
 // nivelSeVazio permite marcar um arquivo cujo estado vazio é legítimo: o
 // _memoria/decisoes.md nasce em branco por decisão do /instalar e só cresce
 // quando o /reuniao registra a primeira decisão. Cobrá-lo faria uma instalação
@@ -81,11 +150,10 @@ function checkFile(relPath, label, nivelSeVazio = 'PENDENTE') {
     }
     if (relPath === 'baseos.config.json') {
       const placeholders = [
-        ['nomeAgencia', 'Sua Agência / Estúdio Digital'],
-        ['suporteEmail', 'contato@suaagencia.com'],
-        ['repositorioTemplate', 'https://github.com/seu-usuario/BaseOS'],
+        ['nomeAgencia', parsed.nomeAgencia],
+        ['suporteEmail', parsed.suporteEmail],
       ];
-      const naoConfigurado = placeholders.filter(([campo, valor]) => parsed[campo] === valor);
+      const naoConfigurado = placeholders.filter(([, valor]) => typeof valor !== 'string' || !valor.trim());
       if (naoConfigurado.length > 0) {
         registrar('PENDENTE', `${label} (${relPath}) ainda com valor(es) de exemplo: ${naoConfigurado.map(([campo]) => campo).join(', ')}.`,
           'são os dados da sua agência. Rode /instalar, que ele pergunta e preenche.');
@@ -331,9 +399,11 @@ checkFile('_memoria/estrategia.md', 'Estratégia & Foco Atual');
 checkFile('_memoria/decisoes.md', 'Decisões Registradas', 'INFO');
 checkFile('_memoria/stack.md', 'Stack & Ferramentas');
 checkFile('identidade/design-guide.md', 'Guia Visual');
+checarMemoriaPendente();
 
 console.log('\n2. Configuração e instruções de agente:');
 checkFile('baseos.config.json', 'Configuração White Label');
+checarBlueprints();
 checkFile('baseos.schema.json', 'Schema do manifesto');
 checarContextoDeAgentes();
 
@@ -357,12 +427,15 @@ checarVersao();
 console.log('\n6. Higiene do repositório:');
 checarHigiene();
 
+console.log('\n7. Governança do harness:');
+checarGovernanca();
+
 // Um workspace pode ser marketing e produto digital ao mesmo tempo — a agência que
 // cuida da campanha do cliente e também constrói a aplicação dele. Por isso a checagem
 // olha o que existe em vez de olhar o perfil: pasta com conteúdo é cobrada, pasta vazia
 // não vira alerta sobre algo que aquele cliente não faz.
 {
-  console.log('\n7. Projetos web em sites/:');
+  console.log('\n8. Projetos web em sites/:');
   const sitesDir = path.join(rootDir, 'sites');
   if (fs.existsSync(sitesDir)) {
     const sites = fs.readdirSync(sitesDir).filter(f => fs.statSync(path.join(sitesDir, f)).isDirectory());
@@ -389,7 +462,7 @@ checarHigiene();
 // continuam ligados: workspace apontando para repositório que não existe mais é o
 // jeito mais comum de a memória virar ficção.
 {
-  console.log('\n8. Produto digital:');
+  console.log('\n9. Produto digital:');
   const conta = (pasta) => {
     const dir = path.join(rootDir, pasta);
     if (!fs.existsSync(dir)) return 0;

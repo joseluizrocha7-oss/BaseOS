@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "base": "base.md",
+  "blueprints": {
+    "site": {
+      "label": "Site institucional",
+      "description": "Presença digital com páginas, navegação, conteúdo, SEO e conversão.",
+      "projectType": "site",
+      "root": "sites",
+      "template": "site.md"
+    },
+    "landing-page": {
+      "label": "Landing page",
+      "description": "Página focada em uma oferta e uma conversão mensurável.",
+      "projectType": "site",
+      "root": "sites",
+      "template": "landing-page.md"
+    },
+    "saas": {
+      "label": "SaaS",
+      "description": "Produto de software operado continuamente para usuários ou organizações.",
+      "projectType": "software",
+      "root": "apps",
+      "template": "saas.md"
+    },
+    "erp": {
+      "label": "ERP",
+      "description": "Sistema operacional com módulos, permissões, processos e auditoria.",
+      "projectType": "software",
+      "root": "apps",
+      "template": "erp.md"
+    },
+    "automation": {
+      "label": "Automação",
+      "description": "Fluxo acionado por evento ou agenda, com integrações e recuperação.",
+      "projectType": "automation",
+      "root": "scripts",
+      "template": "automation.md"
+    }
+  }
+}

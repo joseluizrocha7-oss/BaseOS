@@ -1,6 +1,6 @@
 # Licença Comercial — BaseOS
 
-Copyright (c) 2026 Rocha Digital Studio — rochadigitalstudio.com.br
+Copyright (c) 2026 — titular dos direitos do BaseOS.
 
 O BaseOS é um produto comercial. A compra concede uma licença de uso — não a
 propriedade do software nem o direito de redistribuí-lo.
@@ -30,9 +30,10 @@ entregar o template limpo pra alguém montar a própria operação sem comprar.
 ## Garantia e responsabilidade
 
 O BaseOS é fornecido "como está", sem garantia de resultado comercial. Em nenhuma
-hipótese a Rocha Digital Studio responde por danos decorrentes do uso do sistema.
+hipótese o titular dos direitos responde por danos decorrentes do uso do sistema.
 Compras pelo checkout oficial têm direito de arrependimento de 7 dias (art. 49 do CDC).
 
 ## Contato
 
-Dúvidas sobre licenciamento: contato@rochadigitalstudio.com.br
+Dúvidas sobre licenciamento devem ser enviadas pelo canal oficial da compra ou pelo suporte
+configurado para esta distribuição.

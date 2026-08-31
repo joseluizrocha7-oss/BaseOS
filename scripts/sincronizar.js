@@ -15,10 +15,11 @@
  *
  * Sincroniza: .claude/skills/, .claude/agents/, o núcleo listado em NUCLEO,
  *             o AGENTS.md (mesclado, nunca sobrescrito), a lista de skills dentro
- *             dos marcadores do CLAUDE.md e baseos.config.json.
+ *             dos marcadores do CLAUDE.md, baseos.config.json e arquivos aditivos
+ *             de governança que ainda não existem.
  * Preserva:   skills que só existem no cliente, arquivos extras dentro das skills
  *             padrão e as linhas de skill própria nos índices.
- * Nunca toca: _memoria/, identidade/, conteudo/, ads/, seo/, sites/, relatorios/,
+ * Nunca toca: conteúdo existente em _memoria/, identidade/, conteudo/, ads/, seo/, sites/, relatorios/,
  *             reunioes/, saidas/, dados/, tarefas.md, o CLAUDE.md fora do bloco
  *             marcado, e os scripts que não são do BaseOS.
  */
@@ -48,6 +49,11 @@ const {
 // Só cria o que falta; pasta com conteúdo nunca é tocada.
 const PASTAS = ['specs', 'adrs', 'releases', 'apps'];
 
+// Exceção estritamente aditiva à proteção de _memoria/: clientes antigos precisam
+// receber a quarentena, mas uma fila existente pertence ao cliente e nunca é
+// comparada, sobrescrita nem recebe .baseos-novo.
+const ADITIVOS = ['_memoria/pendentes.md'];
+
 const NUCLEO = [
   'package.json',
   'GEMINI.md',
@@ -55,14 +61,29 @@ const NUCLEO = [
   '.geminiignore',
   '.githooks/pre-commit',
   'scripts/verificar.js',
+  'scripts/seguranca.js',
+  'scripts/contexto.js',
+  'scripts/memoria.js',
+  'scripts/projeto.js',
   'scripts/lib/baseos.js',
   'scripts/lib/baseos.test.js',
+  'scripts/lib/blueprints.js',
+  'scripts/lib/blueprints.test.js',
+  'scripts/lib/governance.js',
+  'scripts/lib/governance.test.js',
   'scripts/lib/engineering.js',
   'scripts/lib/engineering.test.js',
   'scripts/engenharia.js',
   'scripts/engenharia.test.js',
   'baseos.schema.json',
   'baseos.registry.json',
+  'templates/project-blueprints/registry.json',
+  'templates/project-blueprints/base.md',
+  'templates/project-blueprints/site.md',
+  'templates/project-blueprints/landing-page.md',
+  'templates/project-blueprints/saas.md',
+  'templates/project-blueprints/erp.md',
+  'templates/project-blueprints/automation.md',
 ];
 
 const template = path.resolve(__dirname, '..');
@@ -167,6 +188,10 @@ const nucleo = NUCLEO.filter(rel => fs.existsSync(path.join(template, rel)))
     return { rel, estado: 'em-dia' };
   })
   .filter(a => a.estado !== 'em-dia');
+
+const aditivos = ADITIVOS.filter(rel =>
+  fs.existsSync(path.join(template, rel)) && !fs.existsSync(path.join(alvo, rel))
+);
 
 // AGENTS.md é mesclado: o índice de skills do cliente pode ter linhas que só
 // ele tem, registradas pelo /mapear-rotinas. Sobrescrever apagaria as skills
@@ -300,6 +325,10 @@ const nucleoAlterados = nucleo.filter(a => a.estado === 'alterado').map(a => a.r
 console.log('  + adicionar   ' + (nucleoNovos.join(', ') || 'nenhum'));
 console.log('  ~ atualizar   ' + (nucleoAlterados.join(', ') || 'nenhum'));
 
+console.log('\nGovernança aditiva');
+console.log('  + criar se ausente ' + (aditivos.join(', ') || 'nenhum'));
+console.log('  = arquivos existentes são sempre preservados');
+
 console.log('\nAGENTS.md');
 if (planoDoAgents.acao === 'nada') {
   console.log('  = já está em dia');
@@ -328,7 +357,7 @@ console.log(configExiste
   ? '  = baseos.config.json existe — conteúdo mantido' + (aplicar && versaoTemplate ? ', versaoBaseOS vira ' + versaoTemplate : '')
   : '  + criar baseos.config.json a partir do template');
 
-console.log('\nFora do escopo (nunca tocados): _memoria/, identidade/, conteudo/, ads/, seo/,');
+console.log('\nFora do escopo (nunca tocados): conteúdo existente em _memoria/, identidade/, conteudo/, ads/, seo/,');
 console.log('sites/, relatorios/, reunioes/, saidas/, dados/, tarefas.md, o CLAUDE.md fora');
 console.log('da lista de skills, .claude/settings.json e os scripts que não são do BaseOS.');
 
@@ -362,7 +391,7 @@ if (sujo) {
 const nadaAFazer =
   !skills.novos.length && !skills.alterados.length &&
   !agents.novos.length && !agents.alterados.length &&
-  !nucleo.length && ['nada', 'manual'].includes(planoDoAgents.acao) && configExiste;
+  !nucleo.length && !aditivos.length && ['nada', 'manual'].includes(planoDoAgents.acao) && configExiste;
 
 if (nadaAFazer) {
   console.log('\nWorkspace já está em dia com o template. Nada a fazer.\n');
@@ -429,6 +458,15 @@ for (const [rel, plano] of [['.claude/skills', skills], ['.claude/agents', agent
 
 for (const { rel, estado } of nucleo) {
   escrever(path.join(alvo, rel), fs.readFileSync(path.join(template, rel)), estado === 'alterado');
+}
+
+for (const rel of aditivos) {
+  // O plano só inclui caminho ausente. Não usar escrever() com estado alterado:
+  // esta área não admite sobrescrita nem arquivo paralelo.
+  const destination = path.join(alvo, rel);
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.copyFileSync(path.join(template, rel), destination);
+  copiados++;
 }
 
 const pastasCriadas = PASTAS.filter(p => !fs.existsSync(path.join(alvo, p)));

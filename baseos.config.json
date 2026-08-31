@@ -1,6 +1,6 @@
 {
   "$schema": "./baseos.schema.json",
-  "nomeAgencia": "Sua Agência / Estúdio Digital",
+  "nomeAgencia": "",
   "whiteLabel": true,
   "versaoBaseOS": "2.5.0",
   "schemaVersion": 2,
@@ -13,8 +13,8 @@
   "projects": [],
   "repositorio": "",
   "dominioStagingPadrao": "seu-staging.com",
-  "suporteEmail": "contato@suaagencia.com",
-  "repositorioTemplate": "https://github.com/seu-usuario/BaseOS",
+  "suporteEmail": "",
+  "repositorioTemplate": "",
   "designSystem": {
     "theme": "modern-dark-glass",
     "primaryColor": "#6366f1",

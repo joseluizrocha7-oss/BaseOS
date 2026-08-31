@@ -4,8 +4,8 @@ Este documento acompanha o produto para deixar claro o que acontece depois da co
 
 ## Canal de suporte
 
-Dúvidas de licença, instalação e integridade do BaseOS podem ser enviadas para
-**contato@rochadigitalstudio.com.br**. Ao escrever, informe:
+Dúvidas de licença, instalação e integridade do BaseOS devem ser enviadas ao canal oficial usado na
+compra ou ao endereço `suporteEmail` configurado em `baseos.config.json`. Ao escrever, informe:
 
 - versão exibida em `baseos.config.json`;
 - sistema operacional;
@@ -42,4 +42,3 @@ fica ao lado com sufixo `.baseos-novo` para comparação humana.
 - Publicação externa, pagamentos e mudanças destrutivas continuam dependendo de aprovação humana.
 - Antes de uma atualização, mantenha o histórico Git local íntegro para que alterações possam ser
   desfeitas.
-
