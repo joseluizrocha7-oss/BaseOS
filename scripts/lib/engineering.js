@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const GATE_ORDER = ['lint', 'typecheck', 'test', 'build', 'e2e'];
+const GATE_ORDER = ['lint', 'typecheck', 'test', 'build', 'e2e', 'audit'];
 
 function detectarGatesNode(packageJson, npmExecutable = 'npm') {
   const scripts = packageJson && packageJson.scripts || {};
@@ -14,6 +14,18 @@ function detectarGatesNode(packageJson, npmExecutable = 'npm') {
     if (typeof scripts[gate] === 'string') gates[gate] = [...prefix, 'run', gate];
   }
   return gates;
+}
+
+function detectarAuditNode(packageJson, projectDir, npmExecutable = 'npm') {
+  const pkg = packageJson || {};
+  const totalDeps = Object.keys(pkg.dependencies || {}).length
+    + Object.keys(pkg.devDependencies || {}).length;
+  if (totalDeps === 0) return null;
+  const temLockfile = ['package-lock.json', 'npm-shrinkwrap.json']
+    .some(nome => fs.existsSync(path.join(projectDir, nome)));
+  if (!temLockfile) return null;
+  const prefix = Array.isArray(npmExecutable) ? npmExecutable : [npmExecutable];
+  return [...prefix, 'audit', '--audit-level=high'];
 }
 
 function resolverRoot(workspaceRoot, projectRoot) {
@@ -46,6 +58,10 @@ function montarPlanoProjeto(workspaceRoot, project, platform = process.platform)
         ? [process.execPath, path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')]
         : ['npm'];
       detectados = detectarGatesNode(pkg, npmCommand);
+      if (!detectados.audit) {
+        const auditPadrao = detectarAuditNode(pkg, root.path, npmCommand);
+        if (auditPadrao) detectados.audit = auditPadrao;
+      }
     } catch (err) {
       return { id: project.id, type: project.type, root: project.root, cwd: root.path, stack, gates: {}, executable: false, error: `package.json inválido: ${err.message}` };
     }
@@ -100,6 +116,7 @@ function executarPlano(plano, runner = spawnSync, now = () => Date.now()) {
 module.exports = {
   GATE_ORDER,
   detectarGatesNode,
+  detectarAuditNode,
   resolverRoot,
   montarPlanoProjeto,
   executarPlano,

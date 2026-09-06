@@ -33,4 +33,4 @@
 
 | Entrega | Concluída em |
 |---------|-------------|
-| — | — |
+| Segurança de lançamento: referência de 20 itens, checklist no /release e blueprint, gate `audit` no engenharia:verify (spec + ADR 0008) | 2026-09-06 |

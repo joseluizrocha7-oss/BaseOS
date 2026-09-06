@@ -56,7 +56,15 @@
 - typecheck quando a stack oferecer tipos estáticos;
 - testes automatizados das regras críticas;
 - build ou empacotamento reproduzível;
-- fluxo ponta a ponta dos critérios de maior risco.
+- fluxo ponta a ponta dos critérios de maior risco;
+- auditoria de dependências quando houver lockfile (automática na stack Node; outras
+  stacks declaram `commands.audit` no `baseos.config.json`).
+
+## Segurança de lançamento
+
+<!-- Percorrer templates/referencias/seguranca-app.md antes do primeiro deploy e registrar
+     aqui o resultado: item que não se aplica fica ~~riscado~~ com o motivo; item crítico
+     para este projeto sobe para os critérios de aceite. -->
 
 ## Decisões de arquitetura em aberto
 

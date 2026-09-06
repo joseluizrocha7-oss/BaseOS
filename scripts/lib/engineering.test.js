@@ -51,6 +51,53 @@ test('plano Node detecta package scripts e comando declarado prevalece', () => {
   assert.deepEqual(plano.gates.build, ['npm', 'run', 'build']);
 });
 
+test('projeto com dependências e lockfile ganha gate audit padrão, por último', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-eng-'));
+  fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({
+    dependencies: { express: '^4.19.0' },
+    scripts: { test: 'node --test', build: 'vite build' },
+  }));
+  fs.writeFileSync(path.join(tmp, 'package-lock.json'), '{}');
+  const plano = montarPlanoProjeto(tmp, { id: 'app', type: 'software', root: '.' }, 'linux');
+  assert.deepEqual(plano.gates.audit, ['npm', 'audit', '--audit-level=high']);
+  const nomes = Object.keys(plano.gates);
+  assert.equal(nomes[nomes.length - 1], 'audit');
+});
+
+test('sem lockfile ou sem dependências não há gate audit', () => {
+  const semLock = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-eng-'));
+  fs.writeFileSync(path.join(semLock, 'package.json'), JSON.stringify({
+    dependencies: { express: '^4.19.0' }, scripts: { test: 'node --test' },
+  }));
+  assert.equal(montarPlanoProjeto(semLock, { id: 'a', type: 'software', root: '.' }, 'linux').gates.audit, undefined);
+
+  const semDeps = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-eng-'));
+  fs.writeFileSync(path.join(semDeps, 'package.json'), JSON.stringify({ scripts: { test: 'node --test' } }));
+  fs.writeFileSync(path.join(semDeps, 'package-lock.json'), '{}');
+  assert.equal(montarPlanoProjeto(semDeps, { id: 'b', type: 'software', root: '.' }, 'linux').gates.audit, undefined);
+});
+
+test('script npm audit do projeto e commands.audit prevalecem sobre o padrão', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-eng-'));
+  fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({
+    dependencies: { express: '^4.19.0' },
+    scripts: { audit: 'melhor-auditor', test: 'node --test' },
+  }));
+  fs.writeFileSync(path.join(tmp, 'package-lock.json'), '{}');
+  const porScript = montarPlanoProjeto(tmp, { id: 'app', type: 'software', root: '.' }, 'linux');
+  assert.deepEqual(porScript.gates.audit, ['npm', 'run', 'audit']);
+
+  const porCommand = montarPlanoProjeto(tmp, {
+    id: 'app', type: 'software', root: '.', commands: { audit: ['node', 'auditoria.js'] },
+  }, 'linux');
+  assert.deepEqual(porCommand.gates.audit, ['node', 'auditoria.js']);
+});
+
+test('GATE_ORDER termina em audit', () => {
+  const { GATE_ORDER } = require('./engineering');
+  assert.equal(GATE_ORDER[GATE_ORDER.length - 1], 'audit');
+});
+
 test('execução registra falha e não chama shell', () => {
   const chamadas = [];
   const runner = (cmd, args, options) => {

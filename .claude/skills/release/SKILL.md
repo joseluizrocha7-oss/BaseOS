@@ -64,6 +64,8 @@ Criar `releases/<versao>-<YYYY-MM-DD>.md`:
 ## Antes de subir
 
 - [ ] Testes passando localmente
+- [ ] Checklist de segurança percorrido (`templates/referencias/seguranca-app.md`) —
+      item que não se aplica, ~~riscado~~ com o motivo
 - [ ] Variáveis de ambiente novas configuradas no destino
 - [ ] Migration aplicada, e testada com dado parecido com o real
 - [ ] Backup do banco feito e **restauração conferida** — backup não testado não é backup
