@@ -10,8 +10,10 @@
       "Bash(git checkout -- .:*)",
       "Read(**/.env)",
       "Read(**/.env.*)",
-      "Read(**/*secret*)",
-      "Read(**/*credentials*)"
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/credentials.json)",
+      "Read(**/secrets.json)"
     ],
     "ask": [
       "Bash(git push:*)",

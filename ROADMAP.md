@@ -442,7 +442,7 @@ Depende de `scripts/` estar visível para o agente (feito) e, para vídeo, do `y
   nada. O `.geminiignore` continua real: o Gemini CLI documenta e respeita o dele.
   **Ainda não removido, e a remoção não é de uma linha:** a checagem 6 do `verificar.js` exige que os
   dois arquivos sejam idênticos, então apagar um quebra o verificador. O que de fato protege leitura
-  hoje é o `deny` do `.claude/settings.json` (`.env`, `*secret*`, `*credentials*`).
+  hoje é o `deny` do `.claude/settings.json` (`.env`, `*.pem`, `*.key`, `credentials.json`, `secrets.json`).
 
 ### Próximas frentes acordadas
 
