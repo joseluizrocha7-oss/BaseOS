@@ -253,7 +253,10 @@ function analisarSeguranca(root) {
     ...walkFiles(absoluteRoot, '.agents/skills', file => /SKILL\.md$/i.test(file)),
   ];
   const auditedFiles = [...new Set([...settingsFiles, ...mcpFiles])];
-  const contentFiles = [...new Set([...auditedFiles, ...instructionFiles])];
+  // _memoria/ é versionada; segredo ali viaja no git. Entra só na varredura de
+  // segredos — padrão de injeção em quarentena é o esperado, não um achado.
+  const memoryFiles = walkFiles(absoluteRoot, '_memoria', file => /\.md$/i.test(file));
+  const contentFiles = [...new Set([...auditedFiles, ...instructionFiles, ...memoryFiles])];
   const findings = [
     ...encontrarSegredos(absoluteRoot, contentFiles),
     ...encontrarPermissoes(absoluteRoot, settingsFiles),
@@ -367,6 +370,10 @@ function criarEntradaPendente({ id, destino, texto, fonte, agora = new Date().to
   const cleanText = String(texto || '').trim();
   if (!cleanText) throw new Error('Texto é obrigatório.');
   if (cleanText.length > 12000) throw new Error('Texto excede o limite de 12.000 caracteres.');
+  // Sanitização na fronteira: segredo barrado aqui não chega ao arquivo versionado.
+  if (SECRET_PATTERNS.some(pattern => { pattern.lastIndex = 0; return pattern.test(cleanText); })) {
+    throw new Error('Texto contém padrão de segredo literal. Revogue o valor se necessário e proponha a memória sem ele.');
+  }
   return {
     id: cleanMetadata(id, 'ID'),
     status: 'pendente',

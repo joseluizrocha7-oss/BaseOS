@@ -241,3 +241,29 @@ test('contexto ignora import que aponta para fora do workspace', () => {
   assert.equal(result.harnesses.gemini.characters, 200);
   assert.equal(result.harnesses.gemini.files.length, 1);
 });
+
+test('entrada pendente recusa padrão de segredo na fronteira, sem repetir o valor', () => {
+  const secret = 'sk-ant-' + 'a'.repeat(24);
+  assert.throws(() => governance().criarEntradaPendente({
+    id: 'mem-seg-1', destino: 'stack', texto: `a chave é ${secret}`, fonte: 'conversa',
+  }), err => /segredo/i.test(err.message) && !err.message.includes(secret));
+});
+
+test('entrada pendente mantém o backstop de 12.000 caracteres', () => {
+  assert.throws(() => governance().criarEntradaPendente({
+    id: 'mem-seg-2', destino: 'stack', texto: 'x'.repeat(12001), fonte: 'conversa',
+  }), /12\.000/);
+});
+
+test('segredo plantado em _memoria é achado pelo scanner sem ser repetido', () => {
+  const root = fixture();
+  const secret = 'AKIA' + 'A'.repeat(16);
+  write(root, '_memoria/pendentes.md', `# Memória pendente\n> chave ${secret}\n`);
+
+  const result = governance().analisarSeguranca(root);
+  const finding = result.findings.find(item =>
+    item.id === 'SEG_LITERAL_SECRET' && item.file.includes('pendentes'));
+  assert.ok(finding, 'segredo em _memoria/pendentes.md deveria gerar achado');
+  assert.equal(finding.severity, 'ALERTA');
+  assert.equal(JSON.stringify(finding).includes(secret), false, 'relatório não pode repetir o segredo');
+});

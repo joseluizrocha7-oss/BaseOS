@@ -39,6 +39,16 @@ Onde costumam aparecer:
 - **Estrutura descrita errado.** `CLAUDE.md` citando pasta que não existe mais
 - **Aprendizado perdido.** Relatório mostra o que funcionou, mas isso não voltou pra estratégia
 
+Além do descompasso com o workspace, lintar a memória **contra ela mesma**, com três lentes:
+
+- **Contradição interna.** Dois arquivos de memória afirmando coisas incompatíveis —
+  `estrategia.md` focando no que `decisoes.md` descartou, `preferencias.md` vetando o que
+  `empresa.md` promete
+- **Alegação obsoleta.** Afirmação superada por decisão ou resultado posterior que continua
+  de pé como se fosse atual — o equivalente a uma entrada sem a marcação de revertida
+- **Referência quebrada.** Memória citando arquivo, pasta, skill, ferramenta ou comando que
+  não existe mais no workspace — conferir cada caminho citado antes de dar por bom
+
 ### 3. Apresentar antes de mexer
 
 ```
