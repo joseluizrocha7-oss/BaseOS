@@ -10,8 +10,8 @@ const skill = fs.readFileSync(
 
 test('instalar diferencia requisitos do core e dependencias condicionais', () => {
   assert.match(skill, /Node\.js LTS \+ npm — obrigatórios para o núcleo/);
-  assert.match(skill, /Git — obrigatório na instalação comercial/);
-  assert.match(skill, /INICIAR-BASEOS\.cmd/);
+  assert.match(skill, /Git — obrigatório/);
+  assert.match(skill, /npm run init:cliente/);
   assert.match(skill, /Python e pip — condicionais, nunca requisito do BaseOS Core/);
   assert.match(skill, /Nunca instalar ferramenta global silenciosamente/);
 });

@@ -304,10 +304,9 @@ function checarMetodo() {
 
 // ---------- versão ----------
 
-// package.json e manual.html são material do produto e só o template responde por
-// eles. Num workspace de cliente o sync atualiza a versão do config sem tocar no
-// manual — de propósito — e comparar os dois acusaria divergência em todo cliente
-// atualizado. Ausência não basta como critério: o arquivo costuma estar lá, velho.
+// package.json é material do produto e só o template responde por ele. Num
+// workspace de cliente o sync atualiza a versão do config sem tocar no pacote —
+// de propósito — e comparar os dois acusaria divergência em todo cliente atualizado.
 function checarVersao() {
   const versao = config.versaoBaseOS;
   if (!versao) {
@@ -335,12 +334,6 @@ function checarVersao() {
         `abra o arquivo e procure vírgula sobrando ou aspas faltando. Detalhe técnico: ${err.message}`);
       return;
     }
-  }
-
-  const manual = ler('manual.html');
-  if (manual !== null) {
-    fontes.push('manual.html');
-    if (!manual.includes(`v${versao}`)) divergente = 'o manual cita outra';
   }
 
   if (divergente) {
@@ -414,11 +407,10 @@ checarManifestoV2();
 console.log('\n4. Índice de skills por arquivo de contexto:');
 checarIndice('AGENTS.md', /\.claude\/skills\/([a-z0-9-]+)\/SKILL\.md/g, 'ALERTA');
 checarIndice('CLAUDE.md', /`\/([a-z0-9-]+)`/g, 'ALERTA');
-// README e manual são material do produto — o /instalar os remove do workspace
-// do cliente. Conferir a lista deles só faz sentido no template.
+// README é material do produto — o /instalar o remove do workspace do cliente.
+// Conferir a lista dele só faz sentido no template.
 if (ehTemplate) {
   checarIndice('README.md', /`\/([a-z0-9-]+)`/g, 'PENDENTE');
-  checarIndice('manual.html', /<code>\/([a-z0-9-]+)<\/code>/g, 'PENDENTE');
 }
 
 console.log('\n5. Versão:');

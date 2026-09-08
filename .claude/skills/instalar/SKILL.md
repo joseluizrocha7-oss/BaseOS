@@ -29,13 +29,13 @@ git --version
 Classificar o resultado sem jargão:
 
 - **Node.js LTS + npm — obrigatórios para o núcleo.** Sem eles, os scripts `init:cliente`,
-  `verificar`, `sincronizar`, `engenharia` e `empacotar` não funcionam. Se estiverem ausentes,
+  `verificar`, `sincronizar` e `engenharia` não funcionam. Se estiverem ausentes,
   interromper e orientar a instalação pelo site oficial `https://nodejs.org`, pedir para reabrir
   o terminal e então rodar `npm run init:cliente`. Não fingir que o `/instalar` consegue reparar
   isso: ele próprio acontece depois do bootstrap.
-- **Git — obrigatório na instalação comercial.** É o que cria histórico, desfazer, diff, branches
-  e rastreabilidade. O núcleo até executa sem Git, mas não iniciar um workspace de comprador sem a
-  rede de segurança prometida pelo produto. Parar e orientar `https://git-scm.com/downloads`.
+- **Git — obrigatório.** É o que cria histórico, desfazer, diff, branches e rastreabilidade;
+  na V4 o operador é técnico e o workspace nasce clonado. Ausente, parar e orientar
+  `https://git-scm.com/downloads`.
 - **Python e pip — condicionais, nunca requisito do BaseOS Core.** Só conferir `python --version`
   (ou `py --version` no Windows) e `python -m pip --version` quando um projeto declarado usar Python,
   por exemplo com `pyproject.toml`, `requirements.txt` ou arquivos `.py`. Projeto Node não precisa
@@ -54,8 +54,8 @@ ausente aceito pelo usuário.
 Conferir se o `npm run init:cliente` já rodou: `baseos.config.json` deve ter
 `"role": "client"`. Ainda estando como `template`, avisar e parar:
 
-> "Essa pasta ainda é a cópia-modelo. No Windows, execute `INICIAR-BASEOS.cmd`; no macOS/Linux,
-> rode `sh INICIAR-BASEOS.sh`. O launcher confere Node, npm e Git antes de preparar a pasta."
+> "Essa pasta ainda é a cópia-modelo. Rode `npm run init:cliente` para prepará-la
+> como workspace de cliente antes da entrevista."
 
 Havendo histórico (`git rev-parse --is-inside-work-tree`), confirmar que a proteção
 está ativa; não havendo, parar e corrigir a inicialização antes da entrevista.

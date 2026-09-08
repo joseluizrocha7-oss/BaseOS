@@ -178,7 +178,7 @@ As skills que geram volume bruto (`/seo`, `/publicar-tema`, `/anuncio-google`,
 - Publicação em rede social, envio a cliente ou outra ação externa em nome da marca exige aprovação explícita do conteúdo e dos canais na mesma conversa. Autorização genérica como “pode seguir” ou “faça as melhorias” não aprova publicação
 - Quando houver comando automatizado de publicação, manter também um checkpoint em `.claude/settings.json` com `permissions.ask`; a regra conversacional define a intenção e o checkpoint impede execução silenciosa
 - Atualizar `tarefas.md` sempre que uma entrega mudar de status
-- Antes de entregar ou empacotar o harness, `npm run seguranca` precisa terminar sem ALERTA
+- Antes de entregar o harness, `npm run seguranca` precisa terminar sem ALERTA
 - `npm run contexto` mede aproximadamente a carga base por assistente; skills, agentes e MCPs são
   informados à parte porque entram sob demanda
 
