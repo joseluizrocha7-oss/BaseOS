@@ -6,6 +6,8 @@ BaseOS transforma um repositório Git em um cérebro digital dedicado a um clien
 
 100% **White Label**, compatível com múltiplos agentes (**Claude Code, Gemini CLI, Antigravity, Cursor e Codex**). Setup em menos de 10 minutos.
 
+A partir da V4, o BaseOS assume **operador técnico**: alguém que trabalha com IA, CLI, git e MCP no dia a dia. A última versão pensada para operador não técnico é a V3 (tag `v3-final`).
+
 ---
 
 ## ⚡ Por que usar o BaseOS?
@@ -22,7 +24,7 @@ BaseOS transforma um repositório Git em um cérebro digital dedicado a um clien
 ## 🚀 Como Funciona
 
 ```
-Novo cliente → descompacte → INICIAR-BASEOS → /instalar → trabalha
+Novo cliente → git clone → npm run init:cliente → /instalar → trabalha
 ```
 
 Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, conteúdo, sites. A IA lê esse histórico antes de responder.
@@ -64,8 +66,13 @@ npm run memoria -- listar         # aprendizados em quarentena
 ```
 
 Um aprendizado inferido entra com `npm run memoria -- propor ...` e só vira memória autoritativa
-depois de `npm run memoria -- aprovar <id>`. Rejeições continuam registradas para auditoria. O
-scanner é somente leitura e nunca imprime o valor completo de um segredo encontrado.
+depois de `npm run memoria -- aprovar <id>`. Rejeições continuam registradas para auditoria. A
+fronteira do `propor` recusa padrão de segredo e texto acima de 12.000 caracteres; o scanner é
+somente leitura, varre também `_memoria/` e nunca imprime o valor completo de um segredo encontrado.
+
+Para memória **episódica** de sessão (o que aconteceu dentro das conversas, entre harnesses e
+máquinas), existe integração opcional com o ai-memory via MCP — receita e limites em
+[templates/referencias/memoria-episodica.md](templates/referencias/memoria-episodica.md).
 
 ### Segurança no auto mode
 
@@ -78,44 +85,29 @@ publicação. Regras pessoais ou corporativas de `autoMode` são uma configuraç
 
 ## 💻 Instalação & Setup
 
-> **O passo a passo completo, com telas e solução de problemas, está no
-> [manual.html](manual.html)** — abra no navegador. O resumo abaixo é para quem já conhece.
+### Pré-requisitos
 
-### Primeiro clique e pré-requisitos
-
-- `INICIAR-BASEOS.cmd` no Windows ou `sh INICIAR-BASEOS.sh` no macOS/Linux faz o diagnóstico antes
-  de qualquer script e explica o que falta.
 - [Node.js LTS](https://nodejs.org) + npm — rodam os scripts do BaseOS
-- [VS Code](https://code.visualstudio.com/) ou [Antigravity IDE](https://antigravity.google.com)
-- Um assistente de IA: [Claude Code](https://claude.com/claude-code) (`npm install -g @anthropic-ai/claude-code`), Gemini CLI ou Antigravity
-- [Git](https://git-scm.com/downloads) — obrigatório na instalação comercial para histórico, diff e "desfazer"
+- [Git](https://git-scm.com/downloads) — o workspace nasce clonado; histórico é parte do produto
+- Um assistente de IA: [Claude Code](https://claude.com/claude-code), Gemini CLI, Antigravity, Cursor ou Codex
+- `gh` (GitHub CLI) — opcional, encurta o `/salvar` para a nuvem
 
 Python e pip não são requisitos do núcleo. Instale-os somente quando uma aplicação Python realmente
 fizer parte do workspace; o `/instalar` verifica as ferramentas conforme as capabilities escolhidas.
 
 ### Criando um workspace para um cliente novo
 
-1. **Descompacte o ZIP e renomeie a pasta** (`BaseOS`) com o nome do cliente — cada cliente é
-   uma cópia independente.
-
-2. **Execute `INICIAR-BASEOS.cmd`** com duplo clique no Windows. No macOS/Linux, abra o terminal
-   na pasta e rode `sh INICIAR-BASEOS.sh`. O launcher confere Node, npm e Git antes de alterar
-   qualquer arquivo, mostra os links oficiais se algo faltar e só abre páginas com consentimento.
-
-   Quando o computador estiver pronto, ele chama `npm run init:cliente` automaticamente.
-   Pergunta o nome e o segmento, marca a pasta como workspace de cliente, cria o
-   histórico local — que é o que permite desfazer qualquer alteração depois — e
-   instala o método de desenvolvimento no assistente. Nada sai do seu computador.
-
-   O método (plugin `superpowers`) faz o assistente testar antes de codar,
-   investigar a causa antes de consertar e revisar o próprio trabalho. Sem Claude
-   Code na máquina o passo é pulado com aviso, e o resto funciona igual.
-
-3. **Abra a pasta no editor e, no assistente de IA, rode:**
+1. **Clone o template e renomeie** — cada cliente é uma cópia independente:
+   ```bash
+   git clone <url-do-seu-template> <nome-do-cliente> && cd <nome-do-cliente>
    ```
-   /instalar
-   ```
-   ~10 minutos de entrevista sobre o negócio, público, tom de voz e stack.
+
+2. **Rode `npm run init:cliente`.** Pergunta nome e segmento, marca a pasta como workspace
+   de cliente, reinicia o histórico git local e instala o método de desenvolvimento no
+   assistente (plugin `superpowers`; sem Claude Code na máquina o passo é pulado com aviso).
+
+3. **No assistente de IA, rode `/instalar`** — ~10 minutos de entrevista sobre o negócio,
+   público, tom de voz e stack.
 
 4. **Confira:** abra uma conversa nova e digite `/abrir`. O sistema deve devolver um
    resumo do cliente sem você explicar nada.
@@ -212,6 +204,5 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 ## 📜 Licença
 
 O uso do BaseOS é regido pela [LICENCA.md](LICENCA.md): white label liberado para os seus clientes, revenda e
-redistribuição do template proibidas. Suporte e atualizações estão descritos em
-[SUPORTE-E-ATUALIZACOES.md](SUPORTE-E-ATUALIZACOES.md). O manual completo está em
-[manual.html](manual.html).
+redistribuição do template proibidas. Suporte e atualizações pelo canal informado na compra ou em
+`baseos.config.json`.

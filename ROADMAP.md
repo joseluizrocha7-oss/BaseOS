@@ -11,6 +11,22 @@
 > **Memória da rodada atual:** implementação, evidências e bloqueadores comerciais estão em
 > `specs/memoria-implementacoes-e-prontidao-comercial-2026-08-23.md`.
 
+### 2026-09-08 — V4: operador técnico; ai-memory entra por princípio e por receita, não por substituição
+- **Decisão:** ADR 0009 + spec `specs/v4-operador-tecnico-2026-09-08.md`. A V4 assume operador
+  que entende IA, MCP, API e CLI. Cai o aparato-leigo (manual.html, lançadores, bootstrap
+  guiado, distribuição por ZIP); distribuição volta a ser `git clone`; dependência externa
+  passa a ser permitida com critério (pinagem, publicador, motivo em ADR).
+- **ai-memory (akitaonrails):** três princípios viram código — sanitização na fronteira do
+  `propor`, backstop de 16 KiB por entrada, lint de memória no `/atualizar` — e a integração
+  como camada de memória episódica vira receita opcional via MCP em
+  `templates/referencias/memoria-episodica.md`. Substituir o BaseOS por ele foi descartado
+  (erro de categoria: cobre um subsistema e nenhuma das verticais).
+- **Reafirmado:** quarentena como portão único de `_memoria/` (ADR 0005) e o descarte de
+  decaimento/busca vetorial (ADR 0006, gatilho de reconsideração inalterado).
+- **Pendências do dono:** aceite do ADR 0006 (hooks + alegações) e reavaliar a instalação
+  automática do superpowers para audiência técnica.
+- **Status:** ativa; em implementação.
+
 ### 2026-08-31 — Blueprints universais sem stack universal
 - **Decisão:** ADR 0007. O BaseOS passa a iniciar `site`, `landing-page`, `saas`, `erp` e
   `automation` por um catálogo versionado e pela CLI `npm run projeto`. O núcleo exige objetivo,

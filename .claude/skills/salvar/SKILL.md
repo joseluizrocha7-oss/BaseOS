@@ -65,8 +65,7 @@ Falhando por identidade não configurada, definir só nesta pasta e seguir:
 git config user.name "BaseOS" && git config user.email "baseos@local"
 ```
 
-Git não instalado: dizer que o histórico não pôde ser criado, apontar git-scm.com, e
-não repetir o aviso a cada `/salvar`.
+Git é pré-requisito da V4; ausente, parar e apontar a instalação antes de qualquer coisa.
 
 ---
 
@@ -102,7 +101,6 @@ Nesse momento vale trocar a identidade genérica pela real, se ainda estiver
   é falha de verdade; não conseguir enviar pra nuvem é aviso
 - Reescrita de histórico (`--force`, `--amend` em commit já enviado) só com pedido explícito
 - Nada de `reset --hard`, `clean -fd` ou equivalente dentro dessa skill
-- Push rejeitado por divergência → explicar em uma frase que a nuvem tem algo que o
-  computador não tem, propor trazer antes de enviar, e resolver sem expor o usuário a
-  comando de git
+- Push rejeitado por divergência → explicar em uma frase o que o remoto tem a mais,
+  propor `git pull --rebase` (ou merge, se houver conflito real) e só então reenviar
 - Oferta de nuvem recusada é decisão registrada: não reaparece a cada `/salvar`

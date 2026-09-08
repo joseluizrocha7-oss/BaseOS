@@ -2,7 +2,7 @@
   "$schema": "./baseos.schema.json",
   "nomeAgencia": "",
   "whiteLabel": true,
-  "versaoBaseOS": "2.5.0",
+  "versaoBaseOS": "4.0.0",
   "schemaVersion": 2,
   "role": "template",
   "profile": "marketing",

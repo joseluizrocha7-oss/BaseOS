@@ -1,6 +1,6 @@
 {
   "name": "baseos-template",
-  "version": "2.5.0",
+  "version": "4.0.0",
   "description": "Sistema Operacional de IA para negócios e agências digitais (White Label)",
   "main": "scripts/init-cliente.js",
   "scripts": {
@@ -13,8 +13,7 @@
     "contexto": "node scripts/contexto.js",
     "memoria": "node scripts/memoria.js",
     "projeto": "node scripts/projeto.js",
-    "test": "node --test",
-    "empacotar": "node scripts/empacotar.js"
+    "test": "node --test"
   },
   "keywords": [
     "baseos",

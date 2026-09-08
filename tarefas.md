@@ -33,4 +33,5 @@
 
 | Entrega | Concluída em |
 |---------|-------------|
+| V4: premissa de operador técnico, teardown do aparato-leigo, memória endurecida (fronteira anti-segredo, scanner em _memoria/), lint no /atualizar, receita ai-memory, versão 4.0.0 (spec + ADR 0009) | 2026-09-08 |
 | Segurança de lançamento: referência de 20 itens, checklist no /release e blueprint, gate `audit` no engenharia:verify (spec + ADR 0008) | 2026-09-06 |
