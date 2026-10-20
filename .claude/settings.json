@@ -22,5 +22,29 @@
       "Bash(node --env-file=.env scripts/postar-instagram.js:*)",
       "Bash(node --env-file=.env scripts/postar-facebook.js:*)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/proteger-quarentena.js\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/checkpoint-publicacao.js\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

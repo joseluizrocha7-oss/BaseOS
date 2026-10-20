@@ -57,6 +57,28 @@ Para cada skill aprovada, criar `.claude/skills/<nome>/SKILL.md` contendo:
 
 Calibrar o texto pelo que está em `_memoria/preferencias.md` e `_memoria/empresa.md`.
 
+**Como escrever** (padrão absorvido de `mattpocock/skills`, MIT) — vale também ao mexer no
+`CLAUDE.md` e no `AGENTS.md`, que entram em toda sessão:
+
+- **A `description` fica carregada em toda conversa**, então cada palavra custa sempre. A
+  primeira palavra faz o trabalho de disparo; cada frase-gatilho cobre um jeito *diferente*
+  de pedir — três sinônimos do mesmo pedido são um gatilho escrito três vezes
+- **Cada passo termina num critério de pronto que dá para conferir.** "Todo arquivo listado
+  foi lido" fecha o passo; "entender o contexto" convida a encerrar cedo
+- **Escrever o comportamento desejado, não a proibição.** "Comentário de uma linha" em vez
+  de "não escrever comentário longo" — proibição põe em evidência justamente o que se quer
+  evitar. Ela só entra como trava que não dá para dizer em positivo, e com o alvo ao lado
+- **Cortar a frase que não muda nada.** Se a IA já faria aquilo sem instrução, a frase é
+  custo sem efeito. Cortar a frase inteira, não aparar palavras
+- **Não copiar o que o ambiente já diz** — scripts do `package.json`, estrutura de pastas,
+  saída do `--help`: cópia envelhece calada. Registrar o que não se descobre olhando: a
+  convenção não escrita, o motivo de uma escolha, a armadilha
+- **Cada regra num lugar só.** A mesma regra em dois arquivos diverge na primeira edição
+- **Conceito que se repete ganha um nome curto, usado sempre igual**, em vez de ser
+  reexplicado a cada vez
+- **Material que só alguns casos usam vai para arquivo à parte** na pasta da skill, com uma
+  linha dizendo quando ler; o que todo caso usa fica no `SKILL.md`
+
 ### 4.5. Registrar cada skill nos índices
 
 Skill fora do índice do `AGENTS.md` não existe para o Codex, o Gemini nem o Antigravity —

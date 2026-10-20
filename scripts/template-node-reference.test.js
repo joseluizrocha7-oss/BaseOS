@@ -28,14 +28,13 @@ test('template Node representativo passa pelos gates reais do engineering harnes
   });
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /lint, test, build/);
+  assert.match(result.stdout, /lint, test, build, e2e/);
   assert.equal(fs.existsSync(path.join(app, 'dist', 'index.js')), true);
   const evidenceDir = path.join(workspace, 'saidas', 'evidencias');
   const evidence = JSON.parse(fs.readFileSync(
     path.join(evidenceDir, fs.readdirSync(evidenceDir)[0]),
     'utf8',
   ));
-  assert.deepEqual(evidence.results[0].gates.map(gate => gate.name), ['lint', 'test', 'build']);
+  assert.deepEqual(evidence.results[0].gates.map(gate => gate.name), ['lint', 'test', 'build', 'e2e']);
   assert.equal(evidence.results[0].ok, true);
 });
-

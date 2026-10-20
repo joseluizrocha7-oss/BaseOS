@@ -2,8 +2,8 @@
   "$schema": "./baseos.schema.json",
   "nomeAgencia": "",
   "whiteLabel": true,
-  "versaoBaseOS": "4.0.0",
-  "schemaVersion": 2,
+  "versaoBaseOS": "5.1.0",
+  "schemaVersion": 3,
   "role": "template",
   "profile": "marketing",
   "capabilities": [
@@ -12,9 +12,13 @@
   ],
   "projects": [],
   "repositorio": "",
-  "dominioStagingPadrao": "seu-staging.com",
+  "dominioStagingPadrao": "",
   "suporteEmail": "",
   "repositorioTemplate": "",
+  "workspace": {
+    "name": "",
+    "kind": ""
+  },
   "designSystem": {
     "theme": "modern-dark-glass",
     "primaryColor": "#6366f1",

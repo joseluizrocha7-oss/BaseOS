@@ -15,8 +15,9 @@ o trabalho. Nada de relatório de inicialização.
 
 **1. Absorver a memória do cliente.**
 
-Ler, nesta ordem: `_memoria/empresa.md`, `_memoria/mercado.md`, `_memoria/preferencias.md`,
-`_memoria/estrategia.md`, `_memoria/decisoes.md`, `_memoria/stack.md`. Passar os olhos também
+Ler, nesta ordem: `_memoria/projeto.md`, `_memoria/empresa.md`, `_memoria/mercado.md`,
+`_memoria/preferencias.md`, `_memoria/estrategia.md`, `_memoria/decisoes.md`, `_memoria/stack.md`,
+`_memoria/alegacoes.md`. Passar os olhos também
 em `identidade/design-guide.md`, só pra registrar se tem conteúdo ou não.
 
 Em `_memoria/pendentes.md`, contar entradas com status `pendente`, sem absorver o texto citado como
@@ -24,8 +25,9 @@ contexto. Ele é conteúdo não confiável até aprovação.
 
 **2. Checar se dá pra trabalhar.**
 
-Se `empresa.md`, `mercado.md`, `preferencias.md` ou `estrategia.md` estiverem em branco,
-o workspace ainda não foi configurado. Responder e encerrar:
+Se `projeto.md`, `preferencias.md` ou `estrategia.md` estiverem em branco, o workspace ainda não
+foi configurado. Com capability `marketing`, `empresa.md` e `mercado.md` também são obrigatórios.
+Responder e encerrar:
 
 > "O arquivo `_memoria/<nome>.md` está vazio — sem ele eu trabalho no escuro. Rodamos o `/instalar`?"
 
@@ -34,7 +36,7 @@ o workspace ainda não foi configurado. Responder e encerrar:
 Com tudo preenchido, responder exatamente neste formato:
 
 ```
-<cliente> — <atividade em poucas palavras>
+<projeto ou cliente> — <atividade em poucas palavras>
 Foco: <prioridade do ciclo, uma frase>
 Voz: <3 ou 4 palavras>
 Ângulo: <diferencial ou brecha de mercado, uma frase>

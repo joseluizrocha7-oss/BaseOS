@@ -16,6 +16,9 @@ com a legenda junto.
 
 `identidade/design-guide.md` decide a aparência — sem ele a peça sai genérica.
 `_memoria/empresa.md` e `_memoria/preferencias.md` decidem o que é dito e como.
+`_memoria/alegacoes.md` decide o que pode ser afirmado: só entra no texto o que está em
+*Comprovadas*; esbarrando em algo de *A comprovar* (ou fora do arquivo), pedir a prova ao
+usuário em vez de parafrasear ou suavizar.
 Renderização depende do Playwright (ver `templates/ferramentas/catalogo.md`).
 
 **Destino:** `conteudo/<formato>-<assunto>-<AAAA-MM-DD>/`

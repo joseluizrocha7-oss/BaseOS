@@ -9,7 +9,8 @@ description: >
 
 # Skill: `/depurar` — Causa Raiz Antes de Correção
 
-> Padrão absorvido de `obra/superpowers` (MIT), adaptado ao BaseOS.
+> Padrão absorvido de `obra/superpowers` (MIT), adaptado ao BaseOS. O comando que falha, a
+> redução ao mínimo e a lista de hipóteses vêm de `mattpocock/skills` (MIT).
 
 ## A lei
 
@@ -48,13 +49,29 @@ Antes de mexer em qualquer coisa:
 1. **Ler a mensagem de erro inteira.** Não passar por cima. Ela costuma conter a resposta:
    arquivo, linha, código do erro. Ler o rastro de pilha até o fim, não só a primeira linha.
 
-2. **Reproduzir de propósito.** Acontece sempre? Quais são os passos exatos? Não conseguindo
-   reproduzir, **juntar mais dado — não chutar**.
+2. **Montar o comando que falha.** Um comando só — teste, script, `curl`, consulta — que
+   reproduz **o sintoma exato que o usuário descreveu**, não um erro vizinho. Bug errado
+   reproduzido dá conserto errado. Tentar nesta ordem: teste na fronteira que alcança o
+   bug → script ou `curl` contra o servidor de desenvolvimento → linha de comando com entrada
+   fixa comparando a saída com uma saída boa conhecida → navegador automatizado → requisição
+   ou evento capturado e reenviado. Fora de código, é a consulta ou a conta que mostra o
+   número divergente ao lado do painel.
 
-3. **Ver o que mudou.** `git log`, `git diff`, dependência nova, configuração alterada,
+   Com um comando na mão, **apertar**: mais rápido (cortar preparação que não importa),
+   sinal mais afiado (afirmar o sintoma, não "não travou"), mais determinístico (fixar data,
+   semente, rede). Bug intermitente pede **taxa de reprodução**, não reprodução limpa:
+   repetir 100 vezes, em paralelo, sob carga, até falhar com frequência suficiente para
+   depurar. Não conseguindo reproduzir, **juntar mais dado — não chutar**.
+
+3. **Reduzir ao mínimo.** Com o comando falhando, cortar entrada, etapa, configuração e
+   dado **um de cada vez**, rodando de novo a cada corte. Pronto quando tirar qualquer
+   elemento que sobrou faz o comando passar. Caso mínimo encolhe a lista de suspeitos da
+   Fase 3 e vira o teste de regressão da Fase 4.
+
+4. **Ver o que mudou.** `git log`, `git diff`, dependência nova, configuração alterada,
    ambiente diferente. Quase sempre a resposta está aqui.
 
-4. **Instrumentar as fronteiras, quando há mais de uma peça.** Sistema com camadas — API →
+5. **Instrumentar as fronteiras, quando há mais de uma peça.** Sistema com camadas — API →
    serviço → banco, ou formulário → automação → CRM — não se depura por dedução. Antes de
    propor conserto, colocar registro em **cada fronteira**: o que entra na peça, o que sai,
    qual configuração chegou lá. Rodar **uma vez** só para descobrir **onde** quebra. Depois
@@ -63,8 +80,24 @@ Antes de mexer em qualquer coisa:
    Isso troca "eu acho que é o banco" por "os dados chegam certos no serviço e saem errados
    dele".
 
-5. **Seguir o dado para trás.** Onde o valor errado nasceu? Quem chamou com esse valor?
+   Todo registro temporário leva uma etiqueta única, como `[DEBUG-a4f2]`: na limpeza, um
+   grep acha todos. Registro sem etiqueta sobrevive à limpeza e vai para produção.
+
+6. **Seguir o dado para trás.** Onde o valor errado nasceu? Quem chamou com esse valor?
    Subir até a origem. Consertar na origem, não onde o erro apareceu.
+
+**A Fase 1 termina quando existe o comando**, já rodado pelo menos uma vez, com a chamada e
+a saída mostradas (segredo trocado por `<REDACTED>`), e ele:
+
+- fica vermelho com o sintoma exato do usuário e vai ficar verde quando estiver consertado
+- dá o mesmo veredito a cada execução (no intermitente, uma taxa alta e estável)
+- roda em segundos, não em minutos
+- roda sem ninguém clicar
+
+Sem esse comando, não há Fase 3 — ler código para montar teoria antes dele é exatamente o
+chute que esta skill existe para impedir. Não dando para montar: parar, dizer o que foi
+tentado e pedir ao usuário acesso ao ambiente onde acontece, um registro capturado (log,
+export, print com horário) ou permissão para instrumentação temporária.
 
 ---
 
@@ -77,27 +110,46 @@ Antes de mexer em qualquer coisa:
 
 ---
 
-## Fase 3 — Hipótese, uma por vez
+## Fase 3 — Várias hipóteses, testadas uma por vez
 
-1. **Escrever a hipótese**, específica: *"acho que é X, porque Y"*. Vaga não serve
-2. **Testar com a menor mudança possível.** Uma variável de cada vez. Nunca consertar duas
-   coisas na mesma tentativa — dando certo, não se sabe qual das duas resolveu
-3. **Conferir antes de continuar.** Não resolveu? **Nova hipótese** — não empilhar mais
-   correção em cima da anterior
-4. **Não saber é resposta válida.** Dizer "não entendi X" e ir buscar, em vez de fingir
+1. **Listar de 3 a 5 hipóteses, em ordem de probabilidade, antes de testar qualquer uma.**
+   Uma só ancora na primeira ideia plausível. Cada uma vem com a previsão que a derruba:
+   *"se a causa é X, mudar Y faz o sintoma sumir"*. Hipótese sem previsão é palpite —
+   afiar ou descartar
+2. **Mostrar a lista ao usuário antes de testar.** Quem conhece o negócio reordena na hora
+   ("o #3 mudou ontem") ou risca o que já foi descartado. Sem resposta, seguir a própria
+   ordem — a lista é checkpoint, não trava
+3. **Testar com a menor mudança possível**, do topo da lista. Uma variável de cada vez.
+   Nunca consertar duas coisas na mesma tentativa — dando certo, não se sabe qual das duas
+   resolveu
+4. **Conferir antes de continuar.** Não resolveu? **Próxima hipótese da lista** — não
+   empilhar mais correção em cima da anterior
+5. **Não saber é resposta válida.** Dizer "não entendi X" e ir buscar, em vez de fingir
 
 ---
 
 ## Fase 4 — Corrigir a causa
 
-1. **Criar o caso que falha primeiro.** Teste automatizado havendo suíte; script solto se
-   não houver. Isso é o que prova que a correção funcionou e impede o bug de voltar sem
-   ninguém notar. Havendo suíte, usar o `/tdd`
+1. **Criar o caso que falha primeiro**, a partir do caso mínimo da Fase 1. Teste
+   automatizado havendo suíte; script solto se não houver. Isso é o que prova que a correção
+   funcionou e impede o bug de voltar sem ninguém notar. Havendo suíte, usar o `/tdd`.
+   O teste precisa reproduzir o padrão real do bug: se o único lugar testável é raso demais
+   para isso, teste ali dá falsa segurança — registrar a falta como achado, em vez de
+   escrever o teste raso
 2. **Uma correção só.** Nada de "já que estou aqui" — melhoria adjacente não pedida é a que
    quebra o que funcionava, e a Regra de Ouro #5 já diz isso
-3. **Verificar rodando**, não lendo. Regra de Ouro #1
+3. **Verificar rodando**, não lendo: o comando da Fase 1 passa contra o caso original, não
+   só contra o reduzido. Regra de Ouro #1
 4. **Não resolveu? Contar as tentativas.** Menos de 3: voltar à Fase 1 com a informação
    nova. **Três ou mais: parar** — ver abaixo
+
+**Resolveu? Limpar antes de declarar pronto:**
+
+- [ ] o comando da Fase 1 não reproduz mais o sintoma
+- [ ] o teste de regressão passa (ou a falta de lugar para ele está registrada)
+- [ ] grep pela etiqueta `[DEBUG-` não acha nada
+- [ ] script e protótipo descartáveis apagados
+- [ ] a hipótese que se confirmou está na mensagem do commit — o próximo a depurar aprende
 
 ---
 

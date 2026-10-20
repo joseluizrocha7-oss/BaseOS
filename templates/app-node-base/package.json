@@ -2,11 +2,13 @@
   "name": "baseos-app-node",
   "version": "1.0.0",
   "private": true,
-  "description": "Aplicação Node mínima para o engineering harness do BaseOS",
+  "description": "Referência HTTP sem dependências para o engineering harness do BaseOS",
+  "engines": { "node": ">=24 <25" },
   "scripts": {
     "lint": "node scripts/lint.js",
     "test": "node --test",
-    "build": "node scripts/build.js"
+    "build": "node scripts/build.js",
+    "e2e": "node --test checks/http.test.js",
+    "start": "node src/index.js"
   }
 }
-

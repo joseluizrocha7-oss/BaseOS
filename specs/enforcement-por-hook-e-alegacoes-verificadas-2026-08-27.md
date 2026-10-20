@@ -176,3 +176,83 @@ cópia do `vibe-coding-toolkit` nem do `buscandomilhao`:
 - `npm.cmd run memoria -- listar` e um ciclo `propor → rejeitar` pelo CLI;
 - `npm.cmd run verificar`;
 - smoke test e jornada de comprador da distribuição.
+
+## Revisão de 2026-09-19 — abertura do V6.0
+
+ADR 0006 aceita pelo proprietário. Antes de executar, o plano foi relido contra o V5 e
+corrigido onde o código mudou depois de 27/08:
+
+- `scripts/lib/distribution.js` e `scripts/empacotar.js` não existem mais (a V4 trocou a
+  distribuição por ZIP por `git clone`). T07 passa a tocar só `scripts/sincronizar.js` e
+  `scripts/sincronizar-governance.test.js`; o critério 8 lê "obrigatório no template
+  (`verificar`)" em vez de "obrigatório na distribuição".
+- `manual.html` também saiu na V4. T08 cobre `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`
+  e a skill `/verificar`.
+- O sync hoje nunca toca `.claude/settings.json`. Para os hooks chegarem ao cliente, T07 ganha
+  uma mescla restrita: acrescenta ao `settings.json` do cliente as entradas de hook do produto
+  que faltam, sem alterar `permissions` nem hooks próprios, com backup como o resto do sync.
+- Critério 11 resolvido pela documentação oficial em vez de teste empírico de mesclagem: o
+  desligamento consciente é `"disableAllHooks": true` em `.claude/settings.local.json`, que o
+  scanner acusa como AVISO. T02 continua conferindo o formato real do evento no Windows.
+
+### T09 — Sensor de sintaxe sem dependência
+
+- **Objetivo:** erro de sintaxe em JavaScript é pego por `node --check`, que já vem no Node —
+  sem Biome, ESLint nem lockfile, preservando o núcleo sem dependências.
+- **Arquivos:** `scripts/lib/engineering.js`, `scripts/lib/engineering.test.js`,
+  `scripts/verificar.js`
+- **Depende de:** nada
+- **Critérios de aceite:**
+  13. `engenharia:verify` roda o gate `syntax` em todo projeto de stack Node ou perfil
+      `static` que tenha arquivo `.js`, `.mjs` ou `.cjs` fora de `node_modules`, `.git`,
+      `dist` e `build`; arquivo com erro de sintaxe reprova o gate e o nome dele aparece na
+      saída.
+  14. `npm run verificar` confere a sintaxe de todo `.js` em `scripts/` do núcleo e registra
+      ALERTA nomeando o arquivo quebrado.
+  15. Teste cobre arquivo válido, arquivo quebrado e pasta ignorada.
+
+## Fechamento — 2026-09-19
+
+| # | Critério | Como foi verificado | Resultado |
+|---|---|---|---|
+| 1 | Escrita na quarentena negada em toda forma de caminho | `scripts/lib/hooks.test.js` (8 formas) + `claude -p` real | ✅ |
+| 2 | Resto de `_memoria/` e do workspace livre | `hooks.test.js` | ✅ |
+| 3 | Publicação em qualquer forma → `ask` | `hooks.test.js` (10 formas) + `claude -p` real com `Bash(node:*)` liberado | ✅ |
+| 4 | stdin vazio/`null`/inválido → deny / ask com instrução de desligar | `hooks.test.js` via CLI | ✅ |
+| 5 | < 1 s e stdout só com o JSON | `hooks.test.js` | ✅ |
+| 6 | `seguranca` sem ALERTA; hook ausente = AVISO nomeado | `governance.test.js` + `npm run seguranca` (0/0) | ✅ |
+| 7 | CLI de memória segue funcionando | jornada em cópia: `propor → listar → rejeitar` | ✅ |
+| 8 | `alegacoes.md` no template, aditivo no sync, sobrevive ao `init:cliente` | `sincronizar-governance.test.js` + jornada | ✅ |
+| 9 | Skills, `revisor` e instruções com a regra | `scripts/politica-alegacoes.test.js` | ✅ |
+| 10 | `/instalar` pergunta e grava alegações | leitura do SKILL.md (instrução, não código) | ✅ por leitura |
+| 11 | Mesclagem e desligamento conferidos | `saidas/evidencias/hooks-claude-code-2026-09-19.md` | ✅ |
+| 12 | test, verificar, seguranca, jornada | `npm test` 205/205; `verificar` exit 0 com e sem superpowers; jornada verde | ✅ |
+| 13 | Gate `syntax` no `engenharia:verify` | `engineering.test.js`. O nome do arquivo quebrado sai no CLI `--syntax-check` e no `verificar`; a evidência do `engenharia:verify` guarda só o tamanho da saída, por política já existente | ✅ |
+| 14 | `verificar` alerta sintaxe quebrada em `scripts/` | arquivo quebrado de propósito → ALERTA nomeado, exit 1 | ✅ |
+| 15 | Teste de válido, quebrado e pasta ignorada | `engineering.test.js` | ✅ |
+
+**Achado fora do plano, corrigido:** `scripts/verificar.js` chamava `info()` sem defini-la. Sem o
+plugin superpowers — o caso padrão do comprador — o `verificar` abortava na seção 3 com
+`ReferenceError` e as seções 4 a 9 nunca rodavam, embora o processo saísse com código 0.
+
+### Revisão independente (agente `revisor`, lente correção + segurança)
+
+Onze achados, todos reproduzidos em pasta descartável. Nove corrigidos, cada um com teste:
+
+| Achado | Correção |
+|---|---|
+| `echo >> _memoria/pendentes.md` pelo Bash não era barrado | hook do Bash passou a recusar redirecionamento, `tee`, `cp`/`mv`/`rm`, `sed -i`, cmdlets e `fs.write*`/`append*` que citem a fila; leitura segue livre. Confirmado ao vivo: o hook recusou um comando desta própria sessão |
+| Nome curto 8.3 (`DOCUME~1\AVIRAD~2\BASEOS~4`) e junção NTFS escapavam | `ehQuarentena` compara também o caminho real (`fs.realpathSync.native`, subindo até o ancestral existente) |
+| `node scripts/postar-x` sem extensão não pedia confirmação | regra não exige mais extensão |
+| Gate `syntax` derrubava projeto de outra stack e reprovava JSX em `.js` | só entra em perfil `static` ou Node sem `build`; havendo build, o compilador responde pela sintaxe |
+| Sync apagava `hooks.PreToolUse` fora do padrão e duplicava hook equivalente | estrutura estranha vira conflito reportado e intocado; identidade do hook é o script chamado |
+| Pastas geradas (`.next`, `out`, `coverage`…) entravam na varredura | ignoradas |
+
+**Limites declarados (aceitos):** o hook lê o texto do comando. Script de postagem renomeado,
+chamado por variável ou caminho montado em runtime não é reconhecido, nem escrita na fila por
+caminho ofuscado — o hook é trava contra atalho, não contra agente adversarial; ali valem a regra
+em prosa e a integridade da fila no `npm run verificar`. O sync regrava o `settings.json` com
+formatação de 2 espaços (cosmético; backup cobre). Codex e Gemini seguem sem hooks.
+
+Verificação final: `npm test` 210/210, `npm run seguranca` 0/0, `verificar` exit 0 com e sem
+superpowers, jornada do comprador verde.

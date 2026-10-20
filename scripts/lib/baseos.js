@@ -24,10 +24,24 @@ const CAPABILITIES = ['marketing', 'engineering'];
 
 // Config ausente ou inválida não derruba o script: quem chama decide o que fazer
 // com um objeto vazio, e papel()/perfil() caem no padrão.
-function lerConfig(rootDir) {
+function lerConfig(rootDir, options = {}) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(rootDir, 'baseos.config.json'), 'utf8'));
+    const config = JSON.parse(fs.readFileSync(path.join(rootDir, 'baseos.config.json'), 'utf8'));
+    if (options.strict && (!config || typeof config !== 'object' || Array.isArray(config))) throw new Error('objeto obrigatório');
+    if (options.strict) {
+      if (config.schemaVersion !== undefined && (!Number.isInteger(config.schemaVersion) || config.schemaVersion < 1 || config.schemaVersion > 3)) throw new Error('schemaVersion inválido');
+      if (config.schemaVersion >= 2 && (!Array.isArray(config.capabilities) || !Array.isArray(config.projects))) throw new Error('manifesto v2+ incompleto');
+      if (config.role !== undefined && !PAPEIS.includes(config.role)) throw new Error('role inválido');
+      if (config.profile !== undefined && !PERFIS.includes(config.profile)) throw new Error('profile inválido');
+      if (config.versaoBaseOS !== undefined && (typeof config.versaoBaseOS !== 'string' || !config.versaoBaseOS.trim())) throw new Error('versaoBaseOS inválido');
+      if (config.capabilities !== undefined && !Array.isArray(config.capabilities)) throw new Error('capabilities precisa ser array');
+      if (config.projects !== undefined && !Array.isArray(config.projects)) throw new Error('projects precisa ser array');
+      if (config.repositorio !== undefined && typeof config.repositorio !== 'string') throw new Error('repositorio precisa ser string');
+      if (config.workspace !== undefined && (!config.workspace || typeof config.workspace !== 'object' || Array.isArray(config.workspace))) throw new Error('workspace precisa ser objeto');
+    }
+    return config;
   } catch (err) {
+    if (options.strict) throw new Error('baseos.config.json ausente ou inválido');
     return {};
   }
 }
@@ -70,7 +84,8 @@ function capacidades(config) {
   return { ativas, erros, origem: 'capabilities' };
 }
 
-// Normaliza o manifesto v2 e migra o campo repositorio do v1 para um projeto.
+// Normaliza projetos de qualquer domínio. `type` é um slug operacional aberto;
+// `kind` guarda a descrição humana. Blueprint é só um acelerador opcional.
 // Comando é vetor de argumentos de propósito: evita shell e preserva espaços.
 function projetos(config) {
   const declarados = config && Array.isArray(config.projects) ? config.projects : null;
@@ -92,24 +107,38 @@ function projetos(config) {
       continue;
     }
     const id = typeof bruto.id === 'string' ? bruto.id.trim() : '';
-    const type = bruto.type || 'software';
+    const type = typeof bruto.type === 'string' ? bruto.type.trim() : 'project';
+    const kind = typeof bruto.kind === 'string' ? bruto.kind.trim() : '';
     const root = typeof bruto.root === 'string' ? bruto.root.trim() : '';
     const blueprint = typeof bruto.blueprint === 'string' ? bruto.blueprint.trim() : '';
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) erros.push(`id de projeto inválido: ${id || '(vazio)'}`);
     else if (ids.has(id)) erros.push(`id de projeto duplicado: ${id}`);
     else ids.add(id);
-    if (!['software', 'site', 'automation'].includes(type)) erros.push(`tipo inválido no projeto ${id || '(sem id)'}`);
+    if (!/^[a-z][a-z0-9-]*$/.test(type)) erros.push(`tipo inválido no projeto ${id || '(sem id)'}`);
+    if (bruto.kind !== undefined && !kind) erros.push(`natureza inválida no projeto ${id || '(sem id)'}`);
     if (!root) erros.push(`root vazio no projeto ${id || '(sem id)'}`);
 
     const commands = {};
     for (const [gate, comando] of Object.entries(bruto.commands || {})) {
-      if (!Array.isArray(comando) || comando.length === 0 || comando.some(a => typeof a !== 'string')) {
+      if (!Array.isArray(comando) || comando.length === 0 || comando.some(a => typeof a !== 'string' || a.includes('\0')) || !comando[0].trim()) {
         erros.push(`comando ${gate} do projeto ${id || '(sem id)'} precisa ser array de strings`);
       } else {
         commands[gate] = [...comando];
       }
     }
-    itens.push({ id, type, root, ...(blueprint ? { blueprint } : {}), commands });
+    if (bruto.commands !== undefined && (!bruto.commands || typeof bruto.commands !== 'object' || Array.isArray(bruto.commands))) erros.push(`commands inválido: ${id}`);
+    const validation = bruto.validation;
+    if (validation !== undefined) {
+      if (!validation || typeof validation !== 'object' || Array.isArray(validation) || !['node','backend','frontend','static','custom'].includes(validation.profile)) erros.push(`validation profile inválido: ${id}`);
+      if (validation?.requiredGates !== undefined && (!Array.isArray(validation.requiredGates) || validation.requiredGates.some(g => typeof g !== 'string' || !/^[a-z][a-z0-9:-]*$/.test(g)))) erros.push(`requiredGates inválido: ${id}`);
+    }
+    const execution = bruto.execution;
+    if (execution !== undefined) {
+      if (!execution || typeof execution !== 'object' || Array.isArray(execution)) erros.push(`execution inválido: ${id}`);
+      for (const [key, max] of [['timeoutMs',3600000],['maxOutputBytes',16777216]]) if (execution?.[key] !== undefined && (!Number.isInteger(execution[key]) || execution[key] < 1 || execution[key] > max)) erros.push(`${key} inválido: ${id}`);
+      if (execution?.env !== undefined && (!Array.isArray(execution.env) || execution.env.some(n => typeof n !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)))) erros.push(`execution.env inválido: ${id}`);
+    }
+    itens.push({ id, type, ...(kind ? { kind } : {}), root, ...(blueprint ? { blueprint } : {}), commands, ...(validation !== undefined ? {validation} : {}), ...(execution !== undefined ? {execution} : {}) });
   }
   return { itens, erros, origem: 'projects' };
 }
@@ -148,6 +177,16 @@ function migrarConfigV2(config) {
   migrated.schemaVersion = 2;
   if (!Array.isArray(migrated.capabilities)) migrated.capabilities = capacidades(atual).ativas;
   if (!Array.isArray(migrated.projects)) migrated.projects = projetos(atual).itens;
+  return migrated;
+}
+
+function migrarConfigV3(config) {
+  const migrated = migrarConfigV2(config);
+  migrated.schemaVersion = 3;
+  migrated.projects = migrated.projects.map(project => ({
+    ...project,
+    kind: typeof project.kind === 'string' && project.kind.trim() ? project.kind.trim() : project.type || 'project',
+  }));
   return migrated;
 }
 
@@ -309,7 +348,7 @@ function checarDirecaoSync(configOrigem, configDestino) {
       motivo:
         'A pasta de destino é outra cópia-modelo do BaseOS, não um cliente.\n\n' +
         '→ o que fazer: confira o caminho. O destino tem que ser a pasta de um\n' +
-        '  cliente, criada com o npm run init:cliente.',
+        '  projeto, convertido pelo fluxo /instalar.',
     };
   }
   return { ok: true };
@@ -386,6 +425,7 @@ module.exports = {
   projetos,
   validarRegistry,
   migrarConfigV2,
+  migrarConfigV3,
   checarDirecaoSync,
   classificarRepositorio,
   pluginAtivo,

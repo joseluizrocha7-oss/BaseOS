@@ -15,7 +15,9 @@ Google Ads Editor importa de uma vez.
 ## Lê antes
 
 `_memoria/empresa.md` (o que se vende e pra quem), `_memoria/preferencias.md` (como o texto
-pode soar) e, quando existirem, `seo/01-pesquisa-demanda.md` e `seo/06-google-ads.md` —
+pode soar), `_memoria/alegacoes.md` (o que pode entrar no anúncio: só o que está em
+*Comprovadas*; algo de *A comprovar* ou fora do arquivo pede a prova ao usuário em vez de
+suavizar) e, quando existirem, `seo/01-pesquisa-demanda.md` e `seo/06-google-ads.md` —
 pesquisa já feita evita refazer trabalho.
 
 **Destino:** `ads/google-ads-<AAAA-MM-DD>/`
@@ -76,7 +78,8 @@ Três anúncios responsivos por grupo. Cada um com:
 - **4 descrições**, até 90 caracteres — o que é, o que diferencia, por que agora, quem confia
 
 Texto obedece `_memoria/preferencias.md`. Sem caixa alta, sem emoji, sem superlativo que
-não possa ser comprovado.
+não possa ser comprovado — número ou diferencial só entra se estiver em *Comprovadas* de
+`_memoria/alegacoes.md`; sem isso, pedir a prova em vez de amenizar a frase.
 
 ### 5. Extensões
 

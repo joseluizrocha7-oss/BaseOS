@@ -17,6 +17,9 @@ Gera proposta comercial em HTML, estilizada com a identidade da agência, pronta
 - **Contexto da agência:** `_memoria/empresa.md`
 - **Tom de voz:** `_memoria/preferencias.md`
 - **Contexto do negócio (se instalado):** `_memoria/empresa.md`
+- **O que pode ser afirmado:** `_memoria/alegacoes.md` — só entra na proposta o que está em
+  *Comprovadas*; algo de *A comprovar* ou fora do arquivo, pedir a prova ao usuário em vez de
+  parafrasear ou suavizar
 - **Output:** `saidas/proposta-<Nome-do-cliente>-<YYYY-MM-DD>.html`
 
 ---

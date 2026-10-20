@@ -17,7 +17,8 @@ longa, um site novo. Coisa pequena não precisa disso — vai direto na pasta co
 
 1. "Como esse projeto se chama?"
 2. "O que ele precisa alcançar? (uma frase verificável)"
-3. "Qual é a entrega principal? (`site`, `landing-page`, `saas`, `erp`, `automation`, campanha ou conteúdo)"
+3. "Que tipo de entrega parece mais próximo? Pode responder livremente; os exemplos são `site`,
+   `landing-page`, `saas`, `erp`, `automation`, campanha e conteúdo."
 
 ### 2. Escolher o endereço
 
@@ -32,7 +33,7 @@ A natureza da entrega define onde a pasta nasce:
 | Automação | blueprint `automation` → `scripts/<nome>/` |
 | SaaS | blueprint `saas` → `apps/<nome>/` + `specs/<nome>/` |
 | ERP | blueprint `erp` → `apps/<nome>/` + `specs/<nome>/` |
-| Outra aplicação ou sistema | escolher o blueprint mais próximo e registrar as diferenças na spec |
+| Qualquer outra entrega | plano universal → `projects/<nome>/` + `specs/<nome>/` |
 | Mistura de várias | perguntar qual é a entrega principal e usar a pasta dela |
 
 Para os cinco tipos com blueprint, conferir o catálogo e criar pela CLI — ela valida todos os
@@ -41,6 +42,12 @@ destinos antes de materializar briefing, `AGENTS.md`, spec e manifesto:
 ```bash
 npm run projeto -- listar
 npm run projeto -- criar --tipo <tipo> --nome <nome> --objetivo "<objetivo>"
+```
+
+Sem correspondência, não force adaptação. Use:
+
+```bash
+npm run projeto -- criar --nome <nome> --natureza "<descrição livre>" --objetivo "<objetivo>"
 ```
 
 O blueprint **não escolhe stack**. Sendo software ou automação, levantar framework, banco,

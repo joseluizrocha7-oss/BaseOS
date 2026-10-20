@@ -22,7 +22,7 @@ function copiarBlueprints(destino) {
   );
 }
 
-test('catálogo oferece os cinco blueprints prometidos e todos os templates existem', () => {
+test('catálogo oferece aceleradores e um plano universal sem limitar domínios', () => {
   const { lerCatalogo, validarCatalogo } = carregarModulo();
   const catalogo = lerCatalogo(productRoot);
   const resultado = validarCatalogo(catalogo, productRoot);
@@ -31,6 +31,26 @@ test('catálogo oferece os cinco blueprints prometidos e todos os templates exis
   assert.deepEqual(Object.keys(catalogo.blueprints).sort(), [
     'automation', 'erp', 'landing-page', 'saas', 'site',
   ]);
+  assert.equal(catalogo.default.projectType, 'project');
+  assert.equal(catalogo.default.root, 'projects');
+});
+
+test('plano universal nasce sem blueprint e preserva a descrição livre', () => {
+  const { lerCatalogo, montarPlanoCriacao } = carregarModulo();
+  const plano = montarPlanoCriacao({
+    workspaceRoot: productRoot,
+    catalogo: lerCatalogo(productRoot),
+    nome: 'aventura-cooperativa',
+    natureza: 'Jogo cooperativo de exploração espacial',
+    objetivo: 'Publicar uma demo jogável para quatro pessoas.',
+    data: '2026-09-12',
+  });
+  assert.equal(plano.project.type, 'project');
+  assert.equal(plano.project.kind, 'Jogo cooperativo de exploração espacial');
+  assert.equal(Object.hasOwn(plano.project, 'blueprint'), false);
+  assert.equal(plano.project.root, 'projects/aventura-cooperativa');
+  assert.match(plano.contents.spec, /Jogo cooperativo de exploração espacial/);
+  assert.doesNotMatch(plano.contents.spec, /Next\.js|Unity|Godot|\.NET/);
 });
 
 test('plano de criação separa código, briefing e spec sem escolher stack', () => {

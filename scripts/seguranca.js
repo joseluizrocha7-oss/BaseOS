@@ -11,7 +11,7 @@ function valueAfter(args, flag) {
 
 function main(args = process.argv.slice(2)) {
   const root = path.resolve(valueAfter(args, '--root') || process.cwd());
-  const result = analisarSeguranca(root);
+  const result = analisarSeguranca(root, { history: args.includes('--history') });
 
   if (args.includes('--json')) {
     console.log(JSON.stringify(result, null, 2));

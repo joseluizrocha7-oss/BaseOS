@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const VALID_PROJECT_TYPES = new Set(['software', 'site', 'automation']);
+const validProjectType = value => typeof value === 'string' && /^[a-z][a-z0-9-]*$/.test(value);
 
 function posix(...parts) {
   return parts.filter(Boolean).join('/').replace(/\\/g, '/').replace(/\/+/g, '/');
@@ -23,6 +23,11 @@ function validarCatalogo(catalogo, root) {
   if (!catalogo || typeof catalogo.base !== 'string' || !fs.existsSync(path.join(baseDir, catalogo.base || ''))) {
     erros.push('template base do catálogo não existe');
   }
+  const fallback = catalogo && catalogo.default;
+  if (!fallback || !validProjectType(fallback.projectType) || fallback.root !== 'projects'
+      || typeof fallback.template !== 'string' || !fs.existsSync(path.join(baseDir, fallback.template || ''))) {
+    erros.push('plano universal padrão inválido');
+  }
   const blueprints = catalogo && catalogo.blueprints;
   if (!blueprints || typeof blueprints !== 'object' || Array.isArray(blueprints)) {
     erros.push('catálogo sem objeto blueprints');
@@ -30,7 +35,7 @@ function validarCatalogo(catalogo, root) {
   }
   for (const [id, item] of Object.entries(blueprints)) {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) erros.push(`id de blueprint inválido: ${id}`);
-    if (!item || !VALID_PROJECT_TYPES.has(item.projectType)) erros.push(`projectType inválido no blueprint ${id}`);
+    if (!item || !validProjectType(item.projectType)) erros.push(`projectType inválido no blueprint ${id}`);
     if (!item || !['apps', 'sites', 'scripts'].includes(item.root)) erros.push(`root inválido no blueprint ${id}`);
     if (!item || typeof item.template !== 'string' || !fs.existsSync(path.join(baseDir, item.template || ''))) {
       erros.push(`template ausente no blueprint ${id}`);
@@ -46,13 +51,17 @@ function interpolar(texto, dados) {
   ));
 }
 
-function montarPlanoCriacao({ workspaceRoot, catalogo, blueprint, nome, objetivo, data }) {
+function montarPlanoCriacao({ workspaceRoot, catalogo, blueprint, nome, natureza, objetivo, data }) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(nome || '')) {
     throw new Error('nome inválido: use minúsculas, números e hífen');
   }
-  const item = catalogo && catalogo.blueprints && catalogo.blueprints[blueprint];
-  if (!item) throw new Error(`blueprint desconhecido: ${blueprint}`);
+  const item = blueprint ? catalogo && catalogo.blueprints && catalogo.blueprints[blueprint] : catalogo && catalogo.default;
+  if (!item) throw new Error(blueprint ? `blueprint desconhecido: ${blueprint}` : 'plano universal ausente');
   if (typeof objetivo !== 'string' || !objetivo.trim()) throw new Error('objetivo é obrigatório');
+  const kind = typeof natureza === 'string' && natureza.trim()
+    ? natureza.trim()
+    : blueprint ? item.label : '';
+  if (!kind) throw new Error('natureza é obrigatória quando não há blueprint');
 
   const templateRoot = catalogo.__root || workspaceRoot;
   const baseDir = path.join(templateRoot, 'templates', 'project-blueprints');
@@ -64,12 +73,13 @@ function montarPlanoCriacao({ workspaceRoot, catalogo, blueprint, nome, objetivo
   const dados = {
     PROJECT_NAME: nome,
     BLUEPRINT_LABEL: item.label,
+    PROJECT_KIND: kind,
     OBJECTIVE: objetivo.trim(),
     DATE: openedAt,
   };
 
   return {
-    project: { id: nome, type: item.projectType, root: projectRoot, blueprint, commands: {} },
+    project: { id: nome, type: item.projectType, kind, root: projectRoot, ...(blueprint ? { blueprint } : {}), commands: {} },
     files: {
       briefing: posix(projectRoot, 'briefing.md'),
       agents: posix(projectRoot, 'AGENTS.md'),

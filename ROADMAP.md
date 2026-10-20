@@ -8,6 +8,81 @@
 
 ## Decisões tomadas
 
+### 2026-10-20 — Modelo por tarefa: não adotado; ruflo avaliado e não instalado
+- **Decisão do dono, contra recomendação:** o `/paralelizar` não escolhe modelo por tarefa. Fica
+  como está: a conversa principal no modelo mais capaz, os quatro agentes com o modelo fixo no
+  cabeçalho (`model: sonnet`).
+- **O que foi recomendado:** quatro níveis escolhidos pela conversa principal ao preencher
+  `Responsável:` — script sem modelo, haiku para tarefa curta sem decisão, sonnet como padrão,
+  opus para erro caro (segurança, autenticação, pagamento, dado pessoal) — e subir um nível
+  quando a tarefa falha na verificação.
+- **ruflo (`ruvnet/ruflo`, antigo claude-flow, MIT):** é de onde veio a ideia dos níveis. Não
+  instalar: o `init` grava hooks próprios no `.claude/settings.json`, ao lado dos hooks do
+  ADR 0006; o classificador de complexidade é uma lista de palavras em inglês e não reconhece
+  pedido em português; a memória aprende sozinha, sem passar pela quarentena; e um plugin de
+  federação troca trabalho com agentes de outras máquinas, risco de LGPD para cliente de saúde.
+- **Reconsiderar quando:** o custo dos agentes pesar para o cliente, ou o Claude Code passar a
+  escolher modelo por tarefa sozinho.
+- **Status:** ativa
+
+### 2026-10-19 — mattpocock/skills: absorvido o que cobria buraco, o plugin não entra
+- **Decisão:** absorver quatro padrões, reescritos em português, nas skills e no agente que já
+  existiam. Nenhuma skill nova, nada instalado. `mattpocock/skills`, MIT, 27 skills (20 de
+  engenharia, 7 de produtividade).
+- **Por que não instalar:** o mesmo motivo do superpowers, agravado. As skills de modelo
+  (`tdd`, `diagnosing-bugs`, `code-review`, `research`) disparam sozinhas e brigariam com
+  `/tdd`, `/depurar`, `revisor` e `pesquisador` — e o superpowers já está no produto, então
+  seriam três métodos na mesma tarefa. O `/setup-matt-pocock-skills` escreve uma seção no
+  `CLAUDE.md`, cria `docs/agents/`, usa `GLOSSARY.md` e põe ADR em `docs/adr/` (o BaseOS usa
+  `adrs/`). Metade do pacote pressupõe issue tracker.
+- **O mapeamento:**
+  | mattpocock/skills | no BaseOS |
+  |---|---|
+  | code-review (dois eixos: padrão e spec) | **absorvido** — lente "Aderência à spec" no `revisor` e no painel do `/paralelizar`; doze cheiros do Fowler como base da lente Qualidade |
+  | diagnosing-bugs | **absorvido** no `/depurar` — comando que falha como critério de saída da Fase 1, redução ao mínimo, 3–5 hipóteses ranqueadas mostradas antes de testar, etiqueta `[DEBUG-…]` e lista de limpeza |
+  | grilling, grill-me | **absorvido** no passo 1 do `/planejar` — rodadas pela fronteira, resposta recomendada em cada pergunta, fato se busca e decisão se pergunta |
+  | writing-for-agents | **absorvido** no passo 4 do `/mapear-rotinas` ("Como escrever") |
+  | to-questionnaire | **não absorvido ainda** — candidata a skill própria: questionário para o cliente final responder sem reunião |
+  | tdd | o `/tdd` já cobre; sobra a ideia do teste tautológico, não incorporada |
+  | retro | parcialmente coberto por "Aprender com Correções" |
+  | handoff | não — grava em `%TEMP%`; no BaseOS a passagem de bastão é a memória em disco |
+  | setup, triage, to-tickets, implement, implement-spec, wayfinder | não — dependem de issue tracker; `/planejar` + `/paralelizar` cobrem |
+  | domain-modeling, codebase-design, prototype, wizard, research, pr, teach, wait-what, ask-matt | não |
+- **A ideia que sozinha paga a leitura:** o `/depurar` dizia "reproduzir de propósito" sem
+  dizer quando a reprodução estava boa. Agora tem critério de saída: um comando, já rodado,
+  que fica vermelho com o sintoma exato do usuário — sem ele, não se levanta hipótese.
+- **Status:** ativa
+
+### 2026-09-19 — 5.1.0: enforcement portátil começa pelos hooks
+- **Decisão:** aceita a ADR 0006. Implementação pela spec
+  `specs/enforcement-por-hook-e-alegacoes-verificadas-2026-08-27.md` (revisada em 19/09) mais o
+  sensor de sintaxe `node --check` (T09), sem nenhuma dependência nova.
+- **Origem:** revisão cruzada Gemini × Codex com Harness Score 46/108 (L1). Aceito: CI e
+  enforcement são as lacunas reais. Descartado: Biome/formatter (quebra o núcleo sem
+  dependências) e `npm run harness` no contrato (scanner com falsos negativos conhecidos —
+  `LICENCA.md`, lockfile inexistente por design, `.githooks/` não reconhecido); fica como
+  auditoria avulsa.
+- **Ordem:** hooks antes de CI. A falha dominante é o agente declarar pronto sem verificar, e
+  isso acontece dentro da sessão; CI só pega depois do push e nem todo workspace tem remoto.
+- **Próximo (V6.1):** CI do produto + CI opcional gerada para projetos, rodando o mesmo
+  `engenharia:verify`; E2E real estendido a sites e landing pages.
+- **Status:** implementada e verificada em 2026-09-19 (fechamento e revisão independente na spec).
+  Publicada como **5.1.0** (`releases/5.1.0-2026-09-19.md`): o nome V6 fica reservado para quando
+  CI e E2E de sites entrarem no contrato, conforme o critério desta decisão.
+
+### 2026-09-12 — V5 Final: workspace universal orientado ao que será criado
+- **Decisão:** ADR 0010 + spec `specs/v5-sistema-operacional-universal-2026-09-12.md`.
+  O BaseOS deixa de presumir ERP, SaaS, marketing ou qualquer stack. A primeira pergunta
+  de `/instalar` é aberta; requisitos vêm antes de tecnologia e os blueprints são atalhos
+  opcionais, nunca limites.
+- **Bootstrap:** copiar, colar, renomear, abrir no Claude Code, Codex ou Gemini e executar
+  `/instalar`. A conversão limpa documentos internos, remotos e histórico do template,
+  mantendo apenas o sistema operacional e o novo contexto.
+- **Extensões:** Caveman e superpowers são opcionais e não entram na instalação padrão.
+- **Contrato:** manifesto `schemaVersion: 3`, BaseOS `5.0.0`, tipos de projeto abertos e
+  `projects/` como destino universal quando não houver pasta especializada.
+- **Status:** concluída e verificada; pronta para empacotamento ou commit pelo proprietário.
+
 > **Memória da rodada atual:** implementação, evidências e bloqueadores comerciais estão em
 > `specs/memoria-implementacoes-e-prontidao-comercial-2026-08-23.md`.
 
@@ -23,7 +98,7 @@
   (erro de categoria: cobre um subsistema e nenhuma das verticais).
 - **Reafirmado:** quarentena como portão único de `_memoria/` (ADR 0005) e o descarte de
   decaimento/busca vetorial (ADR 0006, gatilho de reconsideração inalterado).
-- **Pendências do dono:** aceite do ADR 0006 (hooks + alegações) e reavaliar a instalação
+- **Pendências do dono:** ~~aceite do ADR 0006~~ (aceito em 2026-09-19) e reavaliar a instalação
   automática do superpowers para audiência técnica.
 - **Status:** ativa; em implementação.
 
@@ -41,7 +116,7 @@
 - **Status:** ativa.
 
 ### 2026-08-27 — vibe-coding-toolkit revisitado e buscandomilhao: dois mecanismos entram, a prospecção automatizada não
-- **Decisão:** ADR 0006 (proposta) + spec
+- **Decisão:** ADR 0006 (aceita em 2026-09-19) + spec
   `specs/enforcement-por-hook-e-alegacoes-verificadas-2026-08-27.md`. Absorver (1) hooks de
   enforcement no `.claude/settings.json` para a quarentena de memória e o checkpoint de
   publicação, e (2) registro de alegações comprovadas por cliente (`_memoria/alegacoes.md`),
@@ -54,7 +129,7 @@
   do Instagram e arrisca conta de cliente — não entra nem como referência de fluxo;
   teto/migração de memória (doc 09) segue descartado até um cliente cruzar o AVISO do
   `npm run contexto`.
-- **Status:** proposta, aguardando aceite do dono.
+- **Status:** aceita em 2026-09-19 e implementada na 5.1.0.
 
 ### 2026-08-23 — Núcleo + capabilities e App Adapter executável
 - **Decisão:** `profile` deixa de ser contrato operacional. O manifesto v2 usa capabilities
@@ -384,8 +459,8 @@
 
 ### 2026-08-17 — Distribuição é só ZIP
 - **Decisão:** o `git clone` sai do README; o manual passa a ser a fonte do caminho de instalação.
-- **Motivo:** o README mandava clonar `github.com/seu-usuario/BaseOS`, URL de exemplo que não
-  existe — quem copiava e colava recebia `repository not found`. Os dois documentos descreviam
+- **Motivo:** o README mandava clonar uma URL ilustrativa que não existia — quem copiava e
+  colava recebia `repository not found`. Os dois documentos descreviam
   produtos diferentes, e só o do manual é operável por quem não é técnico.
 - **Status:** ativa
 

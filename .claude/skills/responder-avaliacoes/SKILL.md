@@ -14,8 +14,10 @@ O trabalho aqui é soar como a segunda coisa nunca.
 
 ## Lê antes
 
-`_memoria/preferencias.md` (voz da marca) e `_memoria/empresa.md` (o que o negócio entrega,
-pra conseguir ser concreto).
+`_memoria/preferencias.md` (voz da marca), `_memoria/empresa.md` (o que o negócio entrega,
+pra conseguir ser concreto) e `_memoria/alegacoes.md` (o que pode ser afirmado na resposta:
+só o que está em *Comprovadas*; algo de *A comprovar* ou fora do arquivo, pedir a prova ao
+usuário em vez de parafrasear).
 
 ---
 

@@ -1,0 +1,13 @@
+{
+  "name": "baseos-app-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend de referência sem dependências com build e teste de navegador",
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "lint": "node scripts/build.js --check",
+    "test": "node --test test",
+    "build": "node scripts/build.js",
+    "e2e": "node scripts/browser-check.js"
+  }
+}

@@ -33,8 +33,10 @@ Esta skill implementa a **regra de ouro de verificação pré-entrega**: a IA é
    aviso heurístico — normal num template recém-copiado, só vira falha com `--estrito`. Alerta não
    se contorna: corrigir antes de seguir.
 
-   A varredura inclui `npm run seguranca`, a integridade de `_memoria/pendentes.md` e o orçamento
-   aproximado de `npm run contexto`. Segredo encontrado nunca deve ser repetido na resposta.
+   A varredura inclui `npm run seguranca`, a integridade de `_memoria/pendentes.md`, o estado dos
+   hooks de enforcement (ausente ou desligado vira PENDENTE), a sintaxe de todo `.js` em `scripts/`
+   e o orçamento aproximado de `npm run contexto`. Segredo encontrado nunca deve ser repetido na
+   resposta.
 
 2. **Checagem de Entregas Recentes:**
    - **Aplicações (`projects`):** Rodar `npm run engenharia:doctor` para conferir a descoberta e

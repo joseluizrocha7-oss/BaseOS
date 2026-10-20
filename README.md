@@ -1,30 +1,33 @@
 # BaseOS — Sistema Operacional de IA (White Label)
 
-**Engineering harness e sistema operacional de IA para produto e marketing.**
+**Sistema operacional universal de projetos com IA — engenharia, marketing ou qualquer combinação.**
 
-BaseOS transforma um repositório Git em um cérebro digital dedicado a um cliente ou projeto. Cada instalação acumula memória, histórico e contexto — quanto mais é usado, mais preciso se torna o diagnóstico, a estratégia e as entregas da IA.
+BaseOS transforma uma pasta em um cérebro digital dedicado ao que você quer realizar. Jogo, SaaS,
+CRM, site, campanha, pesquisa e automação são exemplos, não limites. Cada instalação acumula
+memória, histórico e contexto próprio.
 
 100% **White Label**, compatível com múltiplos agentes (**Claude Code, Gemini CLI, Antigravity, Cursor e Codex**). Setup em menos de 10 minutos.
 
-A partir da V4, o BaseOS assume **operador técnico**: alguém que trabalha com IA, CLI, git e MCP no dia a dia. A última versão pensada para operador não técnico é a V3 (tag `v3-final`).
+A V5 começa por uma única ação no agente: `/instalar`. O operador pode ser guiado nos pré-requisitos;
+stack e ferramentas do projeto só são propostas depois da descoberta.
 
 ---
 
 ## ⚡ Por que usar o BaseOS?
 
-- **Cérebro Único por Cliente:** Nunca mais re-explique o negócio, tom de voz ou objetivos do cliente a cada novo chat de IA.
+- **Cérebro Único por Projeto:** Não reexplique objetivo, usuários, restrições ou decisões a cada conversa.
 - **Estrutura Pronta para Produção:** Pastas organizadas para sites/LPs, campanhas pagas, SEO, posts, relatórios e reuniões.
 - **Gates de Engenharia Executáveis:** Projetos locais podem declarar ou detectar lint, typecheck, testes, build e E2E, com evidência em JSON.
 - **Multi-Agente & Agênte-Agnóstico:** Funciona nativamente com [AGENTS.md](AGENTS.md) e [CLAUDE.md](CLAUDE.md).
 - **Práticas do Criador do Claude Code:** Incorpora verificação automática de entregas, planejamento obrigatório (spec-first) e foco na qualidade máxima ("slow is fast").
-- **White Label Total:** Personalizável via [baseos.config.json](baseos.config.json) para a sua agência ou estúdio.
+- **White Label Total:** a cópia nasce sem conta, remoto, domínio, autoria ou documento interno do modelo.
 
 ---
 
 ## 🚀 Como Funciona
 
 ```
-Novo cliente → git clone → npm run init:cliente → /instalar → trabalha
+Copiar pasta → renomear → abrir no agente → /instalar → descobrir → construir
 ```
 
 Tudo que você produz fica registrado: reuniões, relatórios, campanhas, SEO, conteúdo, sites. A IA lê esse histórico antes de responder.
@@ -40,15 +43,17 @@ npm run engenharia:verify
 `doctor` só inspeciona. `verify` executa os gates e grava a evidência local em
 `saidas/evidencias/`.
 
-### Comece pelo tipo de projeto, não pela stack
+### Comece pelo problema, não pelo tipo nem pela stack
 
-O BaseOS traz blueprints versionados para site, landing page, SaaS, ERP e automação. Eles criam o
+O BaseOS aceita descrição livre e traz blueprints opcionais para site, landing page, SaaS, ERP e
+automação. Eles criam o
 briefing, o contexto local, a spec e o registro no manifesto sem escolher framework, banco ou deploy
 antes de entender o problema:
 
 ```bash
 npm run projeto -- listar
 npm run projeto -- criar --tipo saas --nome meu-produto --objetivo "Resolver um problema mensurável"
+npm run projeto -- criar --nome meu-jogo --natureza "Jogo cooperativo" --objetivo "Publicar uma demo jogável"
 ```
 
 Depois da spec, decisões caras viram ADR e a implementação declara gates executáveis. Assim, o
@@ -70,6 +75,16 @@ depois de `npm run memoria -- aprovar <id>`. Rejeições continuam registradas p
 fronteira do `propor` recusa padrão de segredo e texto acima de 12.000 caracteres; o scanner é
 somente leitura, varre também `_memoria/` e nunca imprime o valor completo de um segredo encontrado.
 
+No Claude Code, duas regras deixam de depender só de instrução (ADR 0006): um hook recusa escrita
+direta em `_memoria/pendentes.md` e outro pede confirmação para qualquer forma de chamar
+`scripts/postar-*.js`. Os dois falham fechado: se não conseguem ler o evento, recusam ou perguntam.
+Para desligar de propósito, `{"disableAllHooks": true}` em `.claude/settings.local.json` — o
+`npm run seguranca` avisa enquanto estiver assim. Codex e Gemini seguem só com a regra em prosa.
+
+O `npm run verificar` também confere a sintaxe de todo JavaScript em `scripts/` com `node --check`,
+e o `npm run engenharia:verify` roda o mesmo gate `syntax` em projeto com JavaScript — sem instalar
+linter.
+
 Para memória **episódica** de sessão (o que aconteceu dentro das conversas, entre harnesses e
 máquinas), existe integração opcional com o ai-memory via MCP — receita e limites em
 [templates/referencias/memoria-episodica.md](templates/referencias/memoria-episodica.md).
@@ -87,30 +102,27 @@ publicação. Regras pessoais ou corporativas de `autoMode` são uma configuraç
 
 ### Pré-requisitos
 
-- [Node.js LTS](https://nodejs.org) + npm — rodam os scripts do BaseOS
-- [Git](https://git-scm.com/downloads) — o workspace nasce clonado; histórico é parte do produto
+- [Node.js LTS](https://nodejs.org) + npm — rodam os scripts do núcleo; não definem a stack do projeto
+- [Git](https://git-scm.com/downloads) — cria o histórico local limpo da nova cópia
 - Um assistente de IA: [Claude Code](https://claude.com/claude-code), Gemini CLI, Antigravity, Cursor ou Codex
 - `gh` (GitHub CLI) — opcional, encurta o `/salvar` para a nuvem
 
 Python e pip não são requisitos do núcleo. Instale-os somente quando uma aplicação Python realmente
 fizer parte do workspace; o `/instalar` verifica as ferramentas conforme as capabilities escolhidas.
 
-### Criando um workspace para um cliente novo
+### Criando um workspace para qualquer projeto
 
-1. **Clone o template e renomeie** — cada cliente é uma cópia independente:
+1. **Copie a pasta do BaseOS e renomeie** — cada projeto é uma cópia independente:
    ```bash
-   git clone <url-do-seu-template> <nome-do-cliente> && cd <nome-do-cliente>
+   Copy-Item -Recurse <pasta-baseos> <nome-do-projeto>
    ```
 
-2. **Rode `npm run init:cliente`.** Pergunta nome e segmento, marca a pasta como workspace
-   de cliente, reinicia o histórico git local e instala o método de desenvolvimento no
-   assistente (plugin `superpowers`; sem Claude Code na máquina o passo é pulado com aviso).
+2. **Abra a pasta no Claude Code, Codex, Gemini ou agente compatível e rode `/instalar`.** O agente
+   confere Node/npm/Git, pergunta o que você quer criar, limpa a identidade do modelo, conduz a
+   entrevista e só então propõe stack, ferramentas e próximos passos.
 
-3. **No assistente de IA, rode `/instalar`** — ~10 minutos de entrevista sobre o negócio,
-   público, tom de voz e stack.
-
-4. **Confira:** abra uma conversa nova e digite `/abrir`. O sistema deve devolver um
-   resumo do cliente sem você explicar nada.
+3. **Confira:** abra uma conversa nova e digite `/abrir`. O sistema deve devolver um resumo do
+   projeto sem você explicar novamente.
 
 ---
 
@@ -119,12 +131,14 @@ fizer parte do workspace; o `/instalar` verifica as ferramentas conforme as capa
 | O que você registra | Onde | O que a IA aprende |
 |---|---|---|
 | Configurações da Agência | `baseos.config.json` | Branding da agência e regras White Label |
+| Projeto e resultado | `_memoria/projeto.md` | O que será criado, para quem, restrições e sucesso |
 | Negócio e público | `_memoria/empresa.md` | Produto, diferenciais, perfil de cliente |
 | Concorrência | `_memoria/mercado.md` | Posicionamento, oportunidades, ameaças |
 | Tom de voz | `_memoria/preferencias.md` | Como comunicar, o que evitar |
 | Foco atual | `_memoria/estrategia.md` | Prioridades, metas, prazos |
 | Decisões tomadas | `_memoria/decisoes.md` | O que já foi decidido ou descartado — evita repetir sugestão |
 | Infraestrutura | `_memoria/stack.md` | Ferramentas, integrações e hospedagem |
+| Alegações | `_memoria/alegacoes.md` | O que o negócio pode afirmar com prova e o que ainda não |
 | Aprendizados propostos | `_memoria/pendentes.md` | Quarentena não autoritativa até aprovação humana |
 | Identidade Visual | `identidade/design-guide.md` | Cores, tipografia e guia visual |
 | Reuniões | `reunioes/` | Decisões tomadas, direções combinadas |
@@ -161,7 +175,7 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 <!-- BASEOS:SKILLS:INICIO -->
 
 ### Núcleo & Qualidade
-- `/instalar` — Setup inicial do cliente e parametrização
+- `/instalar` — Entrada universal: descobre o projeto, prepara a cópia e propõe a stack
 - `/abrir` — Carrega o contexto antes de sessões estratégicas
 - `/atualizar` — Varre o workspace e atualiza os arquivos de memória
 - `/salvar` — Commit + push no repositório do cliente
@@ -171,7 +185,7 @@ Ao criar um site novo, copie `templates/site-base/` para dentro de `sites/<nome>
 - `/atualizar-baseos` — Sincroniza um workspace de cliente com a versão atual do template
 
 ### Clientes & Projetos
-- `/novo-projeto` — Inicia uma frente com blueprint, briefing, spec e contexto próprio
+- `/novo-projeto` — Inicia uma frente livre ou acelerada por blueprint
 
 ### Conteúdo & Estratégia
 - `/diagnostico` — Leitura completa do histórico e diagnóstico estratégico

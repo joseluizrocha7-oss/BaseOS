@@ -112,6 +112,7 @@ Lentes, descartando as que não se aplicam à mudança:
 | Qualidade | legibilidade, estrutura, tratamento de erro, código morto, teste faltando |
 | Segurança | segredo no código, injeção, autenticação quebrada, dependência vulnerável |
 | Correção | erro de lógica, caso de borda, concorrência, entrada não validada |
+| Aderência à spec | requisito que faltou ou ficou pela metade, o que entrou sem ter sido pedido, o que parece feito mas foi feito errado — citando a linha da spec |
 | Entrega ao cliente | promessa que o cliente não cumpre, dado errado, tom fora do `preferencias.md` |
 
 Formato obrigatório de cada achado:

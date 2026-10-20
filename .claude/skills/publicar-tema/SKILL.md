@@ -15,6 +15,8 @@ o resto existe pra levar tráfego até ele.
 ## Lê antes
 
 `_memoria/empresa.md` e `_memoria/preferencias.md` (o que dizer e como dizer),
+`_memoria/alegacoes.md` (o que pode ser afirmado: só o que está em *Comprovadas*; algo de
+*A comprovar* ou ausente do arquivo, pedir a prova ao usuário em vez de parafrasear),
 `identidade/design-guide.md` (visual do carrossel) e, quando existir,
 `seo/05-estrategia-conteudo.md` — de onde os temas costumam sair.
 

@@ -488,3 +488,57 @@ test('manifesto v2: migra profile e repositorio sem apagar campos próprios', ()
   assert.equal(migrated.projects[0].root, 'apps/app');
   assert.equal(migrated.nomeAgencia, 'Acme');
 });
+
+test('config strict rejeita JSON inválido preservando leitura permissiva', () => {
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'baseos-strict-'));
+ fs.writeFileSync(path.join(tmp,'baseos.config.json'),'{bad');
+ assert.deepEqual(require('./baseos').lerConfig(tmp),{});
+ assert.throws(()=>require('./baseos').lerConfig(tmp,{strict:true}),/config/);
+});
+test('projetos valida profile, comando vazio e ambiente explícito', () => {
+ const parse=p=>require('./baseos').projetos({projects:[{id:'a',root:'.',type:'software',...p}]});
+ assert.ok(parse({validation:{profile:'fake'}}).erros.length);
+ assert.ok(parse({commands:{test:['']}}).erros.length);
+ assert.ok(parse({execution:{env:['BAD=VALUE']}}).erros.length);
+ assert.deepEqual(parse({validation:{profile:'frontend'},execution:{env:['BASEOS_BROWSER']}}).itens[0].execution.env,['BASEOS_BROWSER']);
+});
+
+test('config strict rejeita tipos de campos e manifesto v2 incompleto', () => {
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'baseos-strict-'));
+ for(const config of [{schemaVersion:'2'},{role:'wrong'},{schemaVersion:2,projects:[]},{capabilities:null}]){
+  fs.writeFileSync(path.join(tmp,'baseos.config.json'),JSON.stringify(config));
+  assert.throws(()=>require('./baseos').lerConfig(tmp,{strict:true}),/config/);
+ }
+});
+
+test('manifesto v3 aceita natureza livre e tipo operacional aberto', () => {
+  const result = projetos({ projects: [{
+    id: 'jogo-cooperativo',
+    type: 'game',
+    kind: 'Jogo cooperativo 3D para PC e consoles',
+    root: 'projects/jogo-cooperativo',
+    commands: { test: ['dotnet', 'test'] },
+    validation: { profile: 'custom', requiredGates: ['test'] },
+  }] });
+  assert.equal(result.erros.length, 0, result.erros.join('\n'));
+  assert.equal(result.itens[0].type, 'game');
+  assert.equal(result.itens[0].kind, 'Jogo cooperativo 3D para PC e consoles');
+});
+
+test('manifesto v3 exige slug no tipo e texto real na natureza quando informada', () => {
+  assert.match(projetos({ projects: [{ id: 'a', type: 'Jogo 3D', root: '.' }] }).erros.join(' '), /tipo/);
+  assert.match(projetos({ projects: [{ id: 'a', type: 'game', kind: '   ', root: '.' }] }).erros.join(' '), /natureza/);
+});
+
+test('migração v3 preserva V2 e acrescenta contrato universal', () => {
+  const { migrarConfigV3 } = require('./baseos');
+  const migrated = migrarConfigV3({
+    schemaVersion: 2,
+    role: 'client',
+    capabilities: ['engineering'],
+    projects: [{ id: 'crm', type: 'software', root: 'apps/crm', commands: {} }],
+  });
+  assert.equal(migrated.schemaVersion, 3);
+  assert.equal(migrated.projects[0].kind, 'software');
+});

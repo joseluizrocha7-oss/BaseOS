@@ -20,6 +20,19 @@ Esta skill implementa o hábito de **"Planejar Antes de Executar"**. Evita despe
    - Ler a arquitetura atual das pastas envolvidas (`sites/`, `ads/`, `scripts/`, etc.).
    - Tratando-se de aplicação: ler `_memoria/stack.md` e `adrs/` antes de propor qualquer
      coisa. Plano que contraria decisão de arquitetura já registrada nasce morto.
+   - **Fechar as decisões em aberto** (padrão de `mattpocock/skills`, MIT). Separar fato de
+     decisão: fato — o que o código faz, o que está instalado, o que a memória registra —
+     se busca no arquivo, no comando ou num subagente, nunca se pergunta ao usuário.
+     Decisão — escopo, prioridade, custo contra prazo, gosto — é dele.
+
+     As decisões vão em **rodadas**. Cada rodada traz a **fronteira**: todas as decisões
+     cujas premissas já estão resolvidas; a que depende de outra ainda aberta espera a
+     rodada seguinte. Cada pergunta é numerada, tem título curto e a **resposta
+     recomendada**, redigida de modo que "sim" aceite a recomendação. Depois de cada
+     rodada, refazer a fronteira: resposta fecha um ramo e destrava outros.
+
+     Pronto quando não sobra decisão aberta nem premissa assumida em silêncio. Pedido sem
+     decisão em aberto vai direto para o passo 2.
 
 2. **Gerar Especificação / Plano de Implementação:**
 

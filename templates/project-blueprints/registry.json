@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "base": "base.md",
+  "default": {
+    "label": "Projeto livre",
+    "description": "Qualquer entrega descrita em linguagem natural, sem stack ou domínio presumidos.",
+    "projectType": "project",
+    "root": "projects",
+    "template": "generic.md"
+  },
   "blueprints": {
     "site": {
       "label": "Site institucional",

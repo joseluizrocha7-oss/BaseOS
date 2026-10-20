@@ -12,8 +12,10 @@ Recebe contexto desorganizado e devolve um email que pode ser enviado sem ediç�
 
 ## Lê antes
 
-`_memoria/empresa.md` (quem assina, o que a empresa faz) e `_memoria/preferencias.md`
-(como essa marca escreve).
+`_memoria/empresa.md` (quem assina, o que a empresa faz), `_memoria/preferencias.md`
+(como essa marca escreve) e `_memoria/alegacoes.md` (o que pode ser afirmado no email: só o
+que está em *Comprovadas*; algo de *A comprovar* ou fora do arquivo, pedir a prova ao usuário
+em vez de parafrasear ou suavizar).
 
 ---
 

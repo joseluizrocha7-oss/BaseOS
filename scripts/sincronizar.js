@@ -15,7 +15,8 @@
  *
  * Sincroniza: .claude/skills/, .claude/agents/, o núcleo listado em NUCLEO,
  *             o AGENTS.md (mesclado, nunca sobrescrito), a lista de skills dentro
- *             dos marcadores do CLAUDE.md, baseos.config.json e arquivos aditivos
+ *             dos marcadores do CLAUDE.md, baseos.config.json, os hooks de
+ *             enforcement que faltam no .claude/settings.json e arquivos aditivos
  *             de governança que ainda não existem.
  * Preserva:   skills que só existem no cliente, arquivos extras dentro das skills
  *             padrão e as linhas de skill própria nos índices.
@@ -34,8 +35,9 @@ const {
   checarDirecaoSync,
   normalizarEOL,
   mesmoConteudo,
-  migrarConfigV2,
+  migrarConfigV3,
 } = require('./lib/baseos');
+const { mesclarHooks } = require('./lib/hooks');
 
 // Arquivos do BaseOS que vivem fora de .claude/ e podem ser atualizados por
 // sobrescrita simples. scripts/ é declarado território do cliente no CLAUDE.md
@@ -47,12 +49,12 @@ const {
 // arquivo e não estrutura — e cliente instalado antes de uma pasta existir nunca
 // a receberia. Sem specs/ e adrs/, as skills novas gravariam em pasta inexistente.
 // Só cria o que falta; pasta com conteúdo nunca é tocada.
-const PASTAS = ['specs', 'adrs', 'releases', 'apps'];
+const PASTAS = ['specs', 'adrs', 'releases', 'apps', 'projects'];
 
 // Exceção estritamente aditiva à proteção de _memoria/: clientes antigos precisam
 // receber a quarentena, mas uma fila existente pertence ao cliente e nunca é
 // comparada, sobrescrita nem recebe .baseos-novo.
-const ADITIVOS = ['_memoria/pendentes.md'];
+const ADITIVOS = ['_memoria/pendentes.md', '_memoria/projeto.md', '_memoria/alegacoes.md'];
 
 const NUCLEO = [
   'package.json',
@@ -73,12 +75,17 @@ const NUCLEO = [
   'scripts/lib/governance.test.js',
   'scripts/lib/engineering.js',
   'scripts/lib/engineering.test.js',
+  'scripts/lib/hooks.js',
+  'scripts/lib/hooks.test.js',
+  'scripts/hooks/proteger-quarentena.js',
+  'scripts/hooks/checkpoint-publicacao.js',
   'scripts/engenharia.js',
   'scripts/engenharia.test.js',
   'baseos.schema.json',
   'baseos.registry.json',
   'templates/project-blueprints/registry.json',
   'templates/project-blueprints/base.md',
+  'templates/project-blueprints/generic.md',
   'templates/project-blueprints/site.md',
   'templates/project-blueprints/landing-page.md',
   'templates/project-blueprints/saas.md',
@@ -280,7 +287,27 @@ function planoClaude() {
   };
 }
 
+// .claude/settings.json é do cliente (permissões liberadas ou travadas por ele).
+// Exceção estreita, como a do CLAUDE.md: só entram as entradas de hook do produto
+// que faltam (ADR 0006). JSON inválido no cliente fica intocado e vira aviso.
+function planoSettings() {
+  const origem = path.join(template, '.claude', 'settings.json');
+  const destino = path.join(alvo, '.claude', 'settings.json');
+  if (!fs.existsSync(origem)) return { acao: 'nada' };
+  let doTemplate;
+  let doCliente = {};
+  try { doTemplate = JSON.parse(fs.readFileSync(origem, 'utf8')); } catch (e) { return { acao: 'nada' }; }
+  if (fs.existsSync(destino)) {
+    try { doCliente = JSON.parse(fs.readFileSync(destino, 'utf8')); } catch (e) { return { acao: 'invalido' }; }
+  }
+  const { settings, adicionados, conflito } = mesclarHooks(doTemplate, doCliente);
+  if (conflito) return { acao: 'conflito' };
+  if (!adicionados.length) return { acao: 'nada' };
+  return { acao: 'mesclar', conteudo: JSON.stringify(settings, null, 2) + '\n', adicionados };
+}
+
 const planoDoAgents = planoAgents();
+const planoDoSettings = planoSettings();
 const planoDoClaude = planoClaude();
 
 let versaoTemplate = '';
@@ -352,6 +379,18 @@ if (planoDoClaude.acao === 'nada') {
   console.log('  ~ atualizar só a lista de skills (o resto do arquivo é do cliente)');
 }
 
+console.log('\n.claude/settings.json');
+if (planoDoSettings.acao === 'mesclar') {
+  console.log('  + acrescentar ' + planoDoSettings.adicionados.length + ' hook(s) de enforcement — permissões do cliente intocadas');
+} else if (planoDoSettings.acao === 'invalido') {
+  console.log('  ! JSON inválido no cliente — intocado; hooks de enforcement não instalados');
+} else if (planoDoSettings.acao === 'conflito') {
+  console.log('  ! bloco "hooks" fora do formato esperado — intocado; acrescente os hooks do');
+  console.log('    template à mão (.claude/settings.json do template, ADR 0006)');
+} else {
+  console.log('  = hooks de enforcement já presentes');
+}
+
 console.log('\nConfig');
 console.log(configExiste
   ? '  = baseos.config.json existe — conteúdo mantido' + (aplicar && versaoTemplate ? ', versaoBaseOS vira ' + versaoTemplate : '')
@@ -359,7 +398,7 @@ console.log(configExiste
 
 console.log('\nFora do escopo (nunca tocados): conteúdo existente em _memoria/, identidade/, conteudo/, ads/, seo/,');
 console.log('sites/, relatorios/, reunioes/, saidas/, dados/, tarefas.md, o CLAUDE.md fora');
-console.log('da lista de skills, .claude/settings.json e os scripts que não são do BaseOS.');
+console.log('da lista de skills, .claude/settings.json fora do bloco de hooks e os scripts que não são do BaseOS.');
 
 const editados = [
   ...updSkills.map((s) => 'skill ' + s),
@@ -391,7 +430,8 @@ if (sujo) {
 const nadaAFazer =
   !skills.novos.length && !skills.alterados.length &&
   !agents.novos.length && !agents.alterados.length &&
-  !nucleo.length && !aditivos.length && ['nada', 'manual'].includes(planoDoAgents.acao) && configExiste;
+  !nucleo.length && !aditivos.length && ['nada', 'manual'].includes(planoDoAgents.acao) && configExiste &&
+  planoDoSettings.acao !== 'mesclar';
 
 if (nadaAFazer) {
   console.log('\nWorkspace já está em dia com o template. Nada a fazer.\n');
@@ -427,6 +467,7 @@ function guardar(rel) {
 nucleo.forEach(a => guardar(a.rel));
 if (['mesclar', 'criar'].includes(planoDoAgents.acao)) guardar('AGENTS.md');
 if (planoDoClaude.acao === 'mesclar') guardar('CLAUDE.md');
+if (planoDoSettings.acao === 'mesclar') guardar('.claude/settings.json');
 guardar('baseos.config.json');
 console.log('\nBackup criado: ' + backup);
 
@@ -501,6 +542,12 @@ if (planoDoClaude.acao === 'mesclar') {
   console.log('CLAUDE.md: lista de skills atualizada — o resto do arquivo ficou como estava.');
 }
 
+if (planoDoSettings.acao === 'mesclar') {
+  // Sem .baseos-novo: a mescla só acrescenta, e o que o cliente tinha sai intacto.
+  escrever(path.join(alvo, '.claude', 'settings.json'), planoDoSettings.conteudo, false);
+  console.log('.claude/settings.json: hooks de enforcement acrescentados — permissões do cliente intocadas.');
+}
+
 if (!configExiste) {
   const cfg = JSON.parse(fs.readFileSync(path.join(template, 'baseos.config.json'), 'utf8'));
   cfg.role = 'client';
@@ -509,7 +556,7 @@ if (!configExiste) {
 } else {
   try {
     let cfg = JSON.parse(fs.readFileSync(configAlvo, 'utf8'));
-    cfg = migrarConfigV2(cfg);
+    cfg = migrarConfigV3(cfg);
     if (versaoTemplate) cfg.versaoBaseOS = versaoTemplate;
     // Workspace criado antes do manifesto não tem "role", e o pre-commit novo
     // trata a ausência como template — ou seja, passaria a bloquear os commits

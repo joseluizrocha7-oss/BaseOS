@@ -14,7 +14,8 @@ function valor(flag, args) {
 function uso() {
   console.log('Uso:');
   console.log('  npm run projeto -- listar');
-  console.log('  npm run projeto -- criar --tipo <tipo> --nome <slug> --objetivo "<resultado>"');
+  console.log('  npm run projeto -- criar --nome <slug> --natureza "<descrição>" --objetivo "<resultado>"');
+  console.log('  npm run projeto -- criar --tipo <blueprint> --nome <slug> --objetivo "<resultado>"');
 }
 
 function main() {
@@ -42,6 +43,7 @@ function main() {
     catalogo,
     blueprint: valor('--tipo', args),
     nome: valor('--nome', args),
+    natureza: valor('--natureza', args),
     objetivo: valor('--objetivo', args),
   });
   console.log(`${plano.project.root} criado`);

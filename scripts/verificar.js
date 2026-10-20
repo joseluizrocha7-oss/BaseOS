@@ -31,6 +31,7 @@ const {
   contarPendentes,
 } = require('./lib/governance');
 const { lerCatalogo, validarCatalogo } = require('./lib/blueprints');
+const { syntaxCheck } = require('./lib/engineering');
 
 const rootDir = path.resolve(__dirname, '..');
 const estrito = process.argv.includes('--estrito');
@@ -58,6 +59,10 @@ function registrar(nivel, msg, comoResolver) {
 
 function ok(msg) {
   console.log(`  [OK] ${msg}`);
+}
+
+function info(msg) {
+  console.log(`  [INFO] ${msg}`);
 }
 
 function ler(relPath) {
@@ -98,6 +103,12 @@ function checarGovernanca() {
     }
   }
 
+  // ADR 0006: ausência e desligamento já saem acima como achado do scanner; aqui só
+  // se confirma o estado bom, para a linha não sumir do relatório quando está tudo certo.
+  if (!security.findings.some(finding => /^SEG_HOOK/.test(finding.id)) && ler('.claude/settings.json') !== null) {
+    ok('hooks de enforcement ativos: quarentena de memória e checkpoint de publicação.');
+  }
+
   const context = analisarContexto(rootDir);
   for (const [name, budget] of Object.entries(context.harnesses)) {
     if (budget.status === 'OK') {
@@ -110,6 +121,18 @@ function checarGovernanca() {
   }
   console.log(`  [INFO] Sob demanda: ${context.onDemand.skills} skill(s), ` +
     `${context.onDemand.agents} agente(s), ${context.onDemand.mcpServers} MCP(s); não somados ao contexto base.`);
+}
+
+// Sensor de sintaxe do núcleo (V6.0): script do BaseOS com erro de sintaxe só
+// aparece quando alguém roda aquele comando — às vezes semanas depois do sync.
+function checarSintaxe() {
+  if (!fs.existsSync(path.join(rootDir, 'scripts'))) return;
+  const { checked, failures } = syntaxCheck(path.join(rootDir, 'scripts'));
+  for (const failure of failures) {
+    registrar('ALERTA', `erro de sintaxe em scripts/${failure.file.replace(/\\/g, '/')}: ${failure.message}`,
+      'o comando que usa esse script vai quebrar ao rodar. Corrija o arquivo ou recupere-o do template com /atualizar-baseos.');
+  }
+  if (!failures.length) ok(`sintaxe válida nos ${checked} arquivo(s) JavaScript de scripts/.`);
 }
 
 function checarBlueprints() {
@@ -281,9 +304,9 @@ function checarManifestoV2() {
   }
 }
 
-// O superpowers traz o método de desenvolvimento (TDD, depuração sistemática,
-// revisão) e o init:cliente o instala. Ausente, nada quebra — as skills próprias
-// cobrem o essencial — então isto nunca é ALERTA. Lê o settings.json do usuário
+// O superpowers pode complementar o método de desenvolvimento (TDD, depuração
+// sistemática, revisão), mas é opcional e não é instalado pelo bootstrap. Ausente,
+// nada quebra — as skills próprias cobrem o essencial. Lê o settings.json do usuário
 // em vez de chamar o CLI: o verificar roda o tempo todo e não pode ficar lento.
 function checarMetodo() {
   const os = require('os');
@@ -295,10 +318,7 @@ function checarMetodo() {
   if (pluginAtivo(cfg.enabledPlugins, 'superpowers')) {
     ok('método de desenvolvimento ativo no assistente (superpowers).');
   } else {
-    registrar('PENDENTE', 'método de desenvolvimento não está ativo no assistente.',
-      'rode: claude plugin install superpowers@claude-plugins-official — ele faz o ' +
-      'assistente testar antes de codar e investigar antes de consertar. O BaseOS ' +
-      'funciona sem ele, mas com ele o resultado é melhor.');
+    info('extensão opcional superpowers não detectada; as skills nativas do BaseOS permanecem ativas.');
   }
 }
 
@@ -385,12 +405,14 @@ console.log(`Workspace: ${ROLE} · capabilities: ${CAPS.ativas.join(', ') || 'in
 console.log('======================================================\n');
 
 console.log('1. Memória do cliente (_memoria/) e identidade:');
-checkFile('_memoria/empresa.md', 'Empresa & Negócio');
-checkFile('_memoria/mercado.md', 'Mercado & Concorrência');
+checkFile('_memoria/projeto.md', 'Projeto & Resultado');
+checkFile('_memoria/empresa.md', 'Empresa & Negócio', CAPS.ativas.includes('marketing') ? 'PENDENTE' : 'INFO');
+checkFile('_memoria/mercado.md', 'Mercado & Concorrência', CAPS.ativas.includes('marketing') ? 'PENDENTE' : 'INFO');
 checkFile('_memoria/preferencias.md', 'Preferências & Tom de Voz');
 checkFile('_memoria/estrategia.md', 'Estratégia & Foco Atual');
 checkFile('_memoria/decisoes.md', 'Decisões Registradas', 'INFO');
 checkFile('_memoria/stack.md', 'Stack & Ferramentas');
+checkFile('_memoria/alegacoes.md', 'Alegações Comprovadas', CAPS.ativas.includes('marketing') ? 'PENDENTE' : 'INFO');
 checkFile('identidade/design-guide.md', 'Guia Visual');
 checarMemoriaPendente();
 
@@ -421,6 +443,7 @@ checarHigiene();
 
 console.log('\n7. Governança do harness:');
 checarGovernanca();
+checarSintaxe();
 
 // Um workspace pode ser marketing e produto digital ao mesmo tempo — a agência que
 // cuida da campanha do cliente e também constrói a aplicação dele. Por isso a checagem
@@ -465,7 +488,7 @@ checarGovernanca();
   const releases = conta('releases');
 
   if (ehTemplate) {
-    console.log(`  [INFO] Template com ${specs} spec(s) e ${adrs} ADR(s) internas; init:cliente remove esses documentos.`);
+    console.log(`  [INFO] Template com ${specs} spec(s) e ${adrs} ADR(s) internas; o bootstrap da cópia remove esses documentos.`);
   } else if (PROJECTS.itens.length === 0 && specs === 0 && adrs === 0 && releases === 0) {
     console.log('  [INFO] Nenhuma frente de produto digital neste workspace.');
   } else {

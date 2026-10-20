@@ -1,106 +1,61 @@
 ---
 name: salvar
 description: >
-  Guarda o estado atual do trabalho no histórico do cliente — e envia pra nuvem, se
-  esse cliente estiver configurado pra isso. Dispare com "/salvar", "faz um commit",
-  "guarda o que a gente fez", "backup", "sobe pro github".
+  Guarda alterações revisadas no histórico local e publica somente no destino
+  autorizado. Dispare com "/salvar", "faz um commit", "guarda o que a gente fez",
+  "backup" ou "sobe pro github".
 ---
 
-# /salvar — Guardar o trabalho
+# /salvar — Guardar trabalho e publicar com destino verificado
 
-Guardar é gravar no histórico local. É o que faz o "desfazer" existir, funciona sem
-conta em lugar nenhum e sem internet. Enviar pra nuvem é opcional e vem depois.
+## Procedimento
 
-O `npm run init:cliente` já cria o histórico na instalação, então o caminho normal é o
-Caminho 1. Os outros dois são exceção.
+1. Consulte o contexto de `_memoria/`, `baseos.config.json` e o estado Git. Use
+   `git status --short`, `git diff` e `git diff --cached` para distinguir alterações
+   desta entrega das alterações prévias do usuário. Não retire arquivos do staging
+   sem autorização e não inclua alterações fora do escopo.
+2. Se não houver repositório local, valide Git e a configuração antes de criar um
+   com `git init`. Configure `git config --local core.hooksPath .githooks` também
+   quando o histórico já existir. Não apague `.git`, não recrie histórico existente
+   e não altere remotos para conseguir salvar.
+3. Execute `/verificar` para o escopo da entrega e `npm run seguranca`. Examine os
+   arquivos candidatos, incluindo arquivos novos, para não gravar credenciais ou
+   dados privados indevidos. Falha de controle bloqueia o commit; não ignore hooks.
+4. Adicione somente caminhos revisados: `git add -- <arquivo1> <arquivo2>`. Não use
+   `git add -A` ou staging indiscriminado. Revise `git diff --cached --stat` e
+   `git diff --cached`; o conjunto staged deve corresponder à entrega autorizada.
+5. Faça commit com mensagem concreta. Se faltar identidade Git, use a identidade
+   fornecida pelo usuário/configurada no ambiente; não invente autoria. Verifique
+   o commit com `git show --stat --oneline HEAD`. Guardar localmente não exige URL
+   de publicação.
+6. Publique somente se o pedido ou a autorização anterior desta conversa cobrir o
+   envio e seu destino. A mera existência de `origin` não autoriza push. Antes de
+   enviar, execute o controle somente leitura, passando a URL autorizada:
 
-## Workflow
+   ```bash
+   node scripts/publicacao.js --remote origin --expected-url <URL-autorizada>
+   ```
 
-```bash
-git rev-parse --is-inside-work-tree
-```
+   O preflight compara todos os destinos de push expandidos pelo Git; bloqueia um
+   cliente apontando para o template mesmo com grafias HTTPS/SSH equivalentes.
+   A cópia principal do template pode publicar no seu origin autorizado.
+   Só após saída zero envie a branch/ref explícita para esse mesmo remoto. Não
+   substitua o remoto, a URL ou a configuração Git entre o controle e o push.
+7. Confirme o resultado remoto e informe separadamente commit local e publicação.
+   Falha de rede não desfaz o commit e não permite afirmar que houve publicação.
 
----
+## Novo remoto e restauração
 
-### Caminho 1 — Guardar (o normal)
-
-1. `git status`. Sem alterações, encerrar em uma linha: *"Nada mudou desde a última vez."*
-
-2. Havendo alterações, resumir em linguagem de negócio o que mudou — *"o diagnóstico de
-   julho e duas legendas novas"*, não uma lista de caminhos de arquivo.
-
-3. Antes de gravar, conferir se algum arquivo que vai entrar carrega senha, chave de API
-   ou token. Carregando, **parar** e avisar qual arquivo é.
-
-4. Gravar: `git add -A` e commit com uma mensagem que descreva o que mudou de fato.
-   Não perguntar qual mensagem usar — redigir a partir dos arquivos alterados. Bom:
-   *"Adiciona diagnóstico de julho"*. Ruim: *"Atualizações"*.
-
-5. Havendo `origin` configurado, dar `git push` na sequência e informar o destino.
-   Não havendo, fechar assim — e só oferecer a nuvem se ainda não tiver oferecido nesta
-   conversa:
-
-   > "Guardado. Isso fica no seu computador; se quiser uma cópia na nuvem, dá pra
-   > configurar uma vez e nunca mais pensar nisso."
-
-   Recusado, não insistir nas próximas vezes.
-
----
-
-### Caminho 2 — A pasta não tem histórico
-
-Só acontece se o `init:cliente` não rodou ou o Git não estava instalado. Não entrevistar
-o usuário sobre isso: criar o histórico e avisar o que foi feito.
-
-```bash
-git init -q && git branch -M main
-git config core.hooksPath .githooks
-git add -A
-git commit -m "Ponto de partida do BaseOS"
-```
-
-Falhando por identidade não configurada, definir só nesta pasta e seguir:
-
-```bash
-git config user.name "BaseOS" && git config user.email "baseos@local"
-```
-
-Git é pré-requisito da V4; ausente, parar e apontar a instalação antes de qualquer coisa.
-
----
-
-### Caminho 3 — Configurar a cópia na nuvem
-
-Só quando o usuário pedir. Explicar em uma frase o que muda: o trabalho passa a existir
-em outro lugar além do computador dele.
-
-Com o `gh` disponível (`gh --version`), é um comando e nenhuma pergunta técnica:
-
-```bash
-gh repo create <nome-do-cliente> --private --source=. --push
-```
-
-Sem o `gh`, guiar por passos concretos — abrir `github.com/new`, marcar **Private**, criar
-sem adicionar nenhum arquivo, copiar a URL — e retomar com ela:
-
-```bash
-git remote add origin <URL>
-git push -u origin main
-```
-
-> Repositório de cliente nasce **privado**. Nunca criar público sem o usuário pedir.
-
-Nesse momento vale trocar a identidade genérica pela real, se ainda estiver
-`BaseOS <baseos@local>`: perguntar nome e email e configurar nesta pasta.
-
----
-
-## Regras
-
-- Guardar nunca depende de internet, conta ou configuração — falhar em gravar localmente
-  é falha de verdade; não conseguir enviar pra nuvem é aviso
-- Reescrita de histórico (`--force`, `--amend` em commit já enviado) só com pedido explícito
-- Nada de `reset --hard`, `clean -fd` ou equivalente dentro dessa skill
-- Push rejeitado por divergência → explicar em uma frase o que o remoto tem a mais,
-  propor `git pull --rebase` (ou merge, se houver conflito real) e só então reenviar
-- Oferta de nuvem recusada é decisão registrada: não reaparece a cada `/salvar`
+- Criar repositório externo exige pedido específico. Para cliente, o padrão é privado.
+  Crie primeiro sem `--push`, configure a URL confirmada, execute o preflight e então
+  envie. Não presuma nome, conta ou organização nem crie substituto para remoto inacessível.
+- `upstream` é referência do template, com push desabilitado. Não o habilite nem use
+  outro nome de remoto para contornar a proteção. Cliente existente mantém seu origin.
+- Na conversão inicial de uma cópia-modelo, `/instalar` executa o bootstrap que remove
+  documentos internos, remotos e histórico herdados. Em workspace já convertido, o
+  histórico do projeto é preservado. O primeiro commit acontece aqui, após revisão.
+- Recuperação usa `git show <commit>:<caminho>` para examinar conteúdo e salvar cópia
+  separada antes de mesclar. Nunca sobrescreva documentos atuais para restaurar um exemplo.
+- Não use `reset --hard`, `clean -fd`, remoção de `.git` ou reescrita de histórico.
+  Push divergente exige inspecionar diferenças e integrar sem perder trabalho; não
+  force envio. Autorização já dada continua válida, sem nova confirmação automática.

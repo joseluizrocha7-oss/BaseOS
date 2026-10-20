@@ -267,3 +267,63 @@ test('segredo plantado em _memoria é achado pelo scanner sem ser repetido', () 
   assert.equal(finding.severity, 'ALERTA');
   assert.equal(JSON.stringify(finding).includes(secret), false, 'relatório não pode repetir o segredo');
 });
+
+test('scanner cobre agentes, codex, fontes, artefatos e instruções aninhadas',()=>{
+ const root=fixture();const secret='ghp_'+'z'.repeat(32);
+ for(const file of ['.claude/agents/a.md','.codex/skills/a/SKILL.md','apps/a/src/main.js','apps/a/dist/main.js','apps/a/AGENTS.md'])write(root,file,secret);
+ const out=governance().analisarSeguranca(root);assert.equal(out.findings.filter(f=>f.id==='SEG_LITERAL_SECRET').length,5);
+});
+test('scanner não atravessa node_modules nem links simbólicos',()=>{const root=fixture();write(root,'apps/a/node_modules/a/file.js','ghp_'+'z'.repeat(32));assert.equal(governance().analisarSeguranca(root).alertas,0);});
+test('scanner bloqueia npx sem pin e ferramenta MCP sem aprovação',()=>{const root=fixture();write(root,'.mcp.json',JSON.stringify({mcpServers:{x:{command:'npx',args:['-y','package']}}}));const out=governance().analisarSeguranca(root);assert.ok(out.findings.some(f=>f.id==='SEG_TOOL_UNPINNED'));assert.ok(out.findings.some(f=>f.id==='SEG_TOOL_UNAPPROVED'));});
+test('scanner bloqueia policy inválida',()=>{const root=fixture();write(root,'baseos.policy.json','{}');assert.ok(governance().analisarSeguranca(root).findings.some(f=>f.id==='SEG_INVALID_POLICY'));});
+test('histórico encontra segredo removido sem expor valor',()=>{const {spawnSync}=require('node:child_process');const root=fixture();const git=args=>{const out=spawnSync('git',args,{cwd:root,encoding:'utf8'});assert.equal(out.status,0,out.stderr);};git(['init']);git(['config','user.email','test@example.invalid']);git(['config','user.name','Test']);const secret='ghp_'+'h'.repeat(32);write(root,'old.txt',secret);git(['add','.']);git(['commit','-m','fixture']);fs.unlinkSync(path.join(root,'old.txt'));git(['add','.']);git(['commit','-m','remove']);const out=governance().analisarSeguranca(root,{history:true});assert.ok(out.findings.some(f=>f.id==='SEG_HISTORY_SECRET'));assert.equal(JSON.stringify(out).includes(secret),false);});
+test('scanner bloqueia projeto declarado fora da superfície',()=>{const root=fixture();write(root,'baseos.config.json',JSON.stringify({projects:[{id:'a',root:'../externo'}]}));assert.ok(governance().analisarSeguranca(root).findings.some(f=>f.id==='SEG_PROJECT_UNSCANNED'));});
+test('scanner não aprova configuração MCP TOML sem adaptador',()=>{const root=fixture();write(root,'.codex/config.toml','[mcp_servers.demo]\ncommand = "npx"\nargs = ["demo"]');assert.ok(governance().analisarSeguranca(root).findings.some(f=>f.id==='SEG_UNSUPPORTED_TOOL_CONFIG'));});
+test('scanner detecta npx sem pin em hook',()=>{const root=fixture();write(root,'.claude/settings.json',JSON.stringify({hooks:{PreToolUse:[{hooks:[{type:'command',command:'npx demo'}]}]}}));assert.ok(governance().analisarSeguranca(root).findings.some(f=>f.id==='SEG_TOOL_UNPINNED'));});
+
+// ADR 0006: hooks de enforcement esperados. Ausência ou desligamento é AVISO nomeado,
+// nunca ALERTA — quem desligou de propósito não fica travado, mas fica sabendo.
+const HOOKS_PRODUTO = {
+  PreToolUse: [
+    { matcher: 'Edit|Write|MultiEdit', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/hooks/proteger-quarentena.js"', timeout: 10 }] },
+    { matcher: 'Bash', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/hooks/checkpoint-publicacao.js"', timeout: 10 }] },
+  ],
+};
+const avisosHook = out => out.findings.filter(f => /^SEG_HOOK/.test(f.id));
+
+test('hooks de enforcement presentes não geram achado', () => {
+  const root = fixture();
+  write(root, '.claude/settings.json', JSON.stringify({ hooks: HOOKS_PRODUTO }));
+  const out = governance().analisarSeguranca(root);
+  assert.deepEqual(avisosHook(out), []);
+  assert.equal(out.alertas, 0);
+});
+
+test('hook de enforcement ausente ou apontando para outro comando vira AVISO nomeado', () => {
+  const root = fixture();
+  const semPublicacao = { PreToolUse: [HOOKS_PRODUTO.PreToolUse[0], { matcher: 'Bash', hooks: [{ type: 'command', command: 'node outro.js' }] }] };
+  write(root, '.claude/settings.json', JSON.stringify({ hooks: semPublicacao }));
+  const out = governance().analisarSeguranca(root);
+  const achados = avisosHook(out);
+  assert.equal(achados.length, 1);
+  assert.equal(achados[0].id, 'SEG_HOOK_ENFORCEMENT_AUSENTE');
+  assert.equal(achados[0].severity, 'AVISO');
+  assert.match(achados[0].message, /checkpoint-publicacao/);
+  assert.equal(out.alertas, 0);
+
+  const vazio = fixture();
+  write(vazio, '.claude/settings.json', JSON.stringify({ permissions: {} }));
+  assert.equal(avisosHook(governance().analisarSeguranca(vazio)).filter(f => f.id === 'SEG_HOOK_ENFORCEMENT_AUSENTE').length, 2);
+});
+
+test('disableAllHooks no settings local vira AVISO de hooks desligados', () => {
+  const root = fixture();
+  write(root, '.claude/settings.json', JSON.stringify({ hooks: HOOKS_PRODUTO }));
+  write(root, '.claude/settings.local.json', JSON.stringify({ disableAllHooks: true }));
+  const out = governance().analisarSeguranca(root);
+  assert.deepEqual(avisosHook(out).map(f => [f.id, f.severity]), [['SEG_HOOKS_DESLIGADOS', 'AVISO']]);
+});
+
+test('workspace sem .claude/settings.json não é cobrado por hook', () => {
+  assert.deepEqual(avisosHook(governance().analisarSeguranca(fixture())), []);
+});

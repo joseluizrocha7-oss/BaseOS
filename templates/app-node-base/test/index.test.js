@@ -11,3 +11,14 @@ test('health expõe um estado operacional estável', () => {
   });
 });
 
+test('contrato HTTP oferece servidor configurável para a aplicação', () => {
+  const { criarServidor } = require('../src');
+  assert.equal(typeof criarServidor, 'function');
+});
+
+test('servidor recusa iniciar sem credencial de demonstração adequada', () => {
+  const { criarServidor } = require('../src');
+  assert.equal(typeof criarServidor, 'function');
+  assert.throws(() => criarServidor({ token: '' }), /token/i);
+  assert.throws(() => criarServidor({ token: 'curto' }), /token/i);
+});

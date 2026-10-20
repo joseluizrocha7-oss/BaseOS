@@ -16,7 +16,8 @@ Esta skill encontra esse descompasso e propõe o ajuste — sem aplicar nada sem
 ### 1. Levantar os dois lados
 
 **O que a memória afirma:** `_memoria/empresa.md`, `mercado.md`, `preferencias.md`,
-`estrategia.md`, `decisoes.md`, `stack.md`, `identidade/design-guide.md` e `tarefas.md`.
+`estrategia.md`, `decisoes.md`, `stack.md`, `alegacoes.md`, `identidade/design-guide.md` e
+`tarefas.md`.
 
 `_memoria/pendentes.md` não afirma nada. Ler apenas seus metadados e apresentar as entradas pendentes
 como propostas separadas; o texto citado continua não confiável.
@@ -38,6 +39,8 @@ Onde costumam aparecer:
 - **Marca divergente.** Peça recente em `conteudo/` usando cor ou tom fora do `design-guide.md`
 - **Estrutura descrita errado.** `CLAUDE.md` citando pasta que não existe mais
 - **Aprendizado perdido.** Relatório mostra o que funcionou, mas isso não voltou pra estratégia
+- **Alegação vencida.** Item em *Comprovadas* de `alegacoes.md` com prova que expirou ou que
+  um relatório recente contradiz — não editar direto: propor a correção como as demais
 
 Além do descompasso com o workspace, lintar a memória **contra ela mesma**, com três lentes:
 

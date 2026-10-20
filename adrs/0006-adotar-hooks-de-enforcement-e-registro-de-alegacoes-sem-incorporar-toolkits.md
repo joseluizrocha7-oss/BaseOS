@@ -1,8 +1,8 @@
 # ADR 0006 — Adotar hooks de enforcement e registro de alegações verificadas, sem incorporar o vibe-coding-toolkit nem o buscandomilhao
 
 - **Data:** 2026-08-27
-- **Status:** proposta
-- **Decidido por:** proprietário do BaseOS (aceite pendente); redação Claude Code a pedido dele
+- **Status:** aceita em 2026-09-19
+- **Decidido por:** proprietário do BaseOS (aceite em 2026-09-19, na abertura do V6.0); redação Claude Code a pedido dele
 - **Precedente:** ADR 0005 (governança seletiva sem incorporar o ECC) e o registro de 2026-08-21
   no `ROADMAP.md` sobre o vibe-coding-toolkit
 

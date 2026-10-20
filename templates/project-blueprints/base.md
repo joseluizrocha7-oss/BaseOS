@@ -1,6 +1,7 @@
 # Especificação — {{PROJECT_NAME}}
 
 - **Blueprint:** {{BLUEPRINT_LABEL}}
+- **Natureza:** {{PROJECT_KIND}}
 - **Aberto em:** {{DATE}}
 - **Status:** descoberta
 

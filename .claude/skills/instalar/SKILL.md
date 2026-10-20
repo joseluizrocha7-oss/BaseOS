@@ -1,24 +1,19 @@
 ---
 name: instalar
 description: >
-  Configura um workspace recém-copiado para um cliente específico — entrevista de descoberta
-  e preenchimento de toda a memória, identidade e stack. Dispare com "/instalar",
-  "vamos configurar esse cliente", "começar do zero aqui", logo após copiar o BaseOS.
+  Transforma uma cópia limpa do BaseOS em workspace de qualquer projeto — jogo, SaaS,
+  CRM, campanha, site, pesquisa, automação ou combinação inédita. É a entrada única após
+  copiar e renomear a pasta.
 ---
 
-# /instalar — Configuração inicial do cliente
+# /instalar — Intake universal do BaseOS
 
-Primeiro comando de um workspace novo. Conduzir como conversa, não como formulário:
-uma pergunta de cada vez, ouvindo a resposta antes da próxima. O que sair daqui é a base
-de tudo que o sistema vai produzir depois.
+O usuário não precisa conhecer `init:cliente`, manifesto, capability ou blueprint. Conduza uma
+conversa, uma pergunta por vez. Tipo conhecido acelera; descrição livre sempre funciona.
 
----
+## Fase 0 — Preflight do computador
 
-## Fase 0 — Proteções e parâmetros
-
-### 0.1 — Preflight do computador
-
-Antes de ler ou alterar o workspace, conferir as ferramentas uma por vez:
+Confira sem instalar:
 
 ```bash
 node --version
@@ -26,179 +21,138 @@ npm --version
 git --version
 ```
 
-Classificar o resultado sem jargão:
+- **Node.js LTS + npm — obrigatórios para o núcleo.** Executam bootstrap, verificadores e sync;
+  isso não significa que o projeto usará Node. Ausentes, explique como instalar pelo site oficial,
+  peça para reabrir o terminal e retome o próprio `/instalar`.
+- **Git — obrigatório.** Ausente, oriente a instalação e retome o `/instalar`.
+- **Python e pip — condicionais, nunca requisito do BaseOS Core.** .NET, Java, Go, Rust, PHP,
+  engines de jogo e outras ferramentas também são condicionais.
+- **Assistente — fornecedor livre.** Claude Code, Codex, Gemini ou agente compatível.
 
-- **Node.js LTS + npm — obrigatórios para o núcleo.** Sem eles, os scripts `init:cliente`,
-  `verificar`, `sincronizar` e `engenharia` não funcionam. Se estiverem ausentes,
-  interromper e orientar a instalação pelo site oficial `https://nodejs.org`, pedir para reabrir
-  o terminal e então rodar `npm run init:cliente`. Não fingir que o `/instalar` consegue reparar
-  isso: ele próprio acontece depois do bootstrap.
-- **Git — obrigatório.** É o que cria histórico, desfazer, diff, branches e rastreabilidade;
-  na V4 o operador é técnico e o workspace nasce clonado. Ausente, parar e orientar
-  `https://git-scm.com/downloads`.
-- **Python e pip — condicionais, nunca requisito do BaseOS Core.** Só conferir `python --version`
-  (ou `py --version` no Windows) e `python -m pip --version` quando um projeto declarado usar Python,
-  por exemplo com `pyproject.toml`, `requirements.txt` ou arquivos `.py`. Projeto Node não precisa
-  instalar Python ou pip.
-- **Assistente de IA — obrigatório, fornecedor livre.** Confirmar que a pessoa já está operando por
-  Claude Code, Codex, Gemini CLI, Antigravity ou outro agente compatível. Não exigir Claude Code se
-  outro agente já executa o BaseOS.
+Nunca instalar ferramenta global silenciosamente. Detectar, explicar finalidade, versão/origem e
+impacto; executar somente depois de autorização explícita.
 
-Nunca instalar ferramenta global silenciosamente. Pode oferecer o comando apropriado ao sistema
-operacional, mas só executar depois de mostrar o que será instalado e receber autorização explícita.
-Registrar em `_memoria/stack.md` as ferramentas relevantes, versões detectadas e qualquer requisito
-ausente aceito pelo usuário.
+## Fase 1 — Começar pelo projeto
 
-### 0.2 — Estado do workspace
+Primeira pergunta, exatamente:
 
-Conferir se o `npm run init:cliente` já rodou: `baseos.config.json` deve ter
-`"role": "client"`. Ainda estando como `template`, avisar e parar:
+> O que você quer criar ou realizar?
 
-> "Essa pasta ainda é a cópia-modelo. Rode `npm run init:cliente` para prepará-la
-> como workspace de cliente antes da entrevista."
+Aceite resposta livre. ERP, jogo, SaaS, CRM, aplicativo, campanha, conteúdo, pesquisa e automação
+são exemplos, não opções fechadas. Depois pergunte:
 
-Havendo histórico (`git rev-parse --is-inside-work-tree`), confirmar que a proteção
-está ativa; não havendo, parar e corrigir a inicialização antes da entrevista.
+1. Qual nome curto identifica este workspace?
+2. Quem usa ou recebe o resultado?
+3. Que resultado verificável significa que deu certo?
+4. O que já existe e precisa ser preservado ou integrado?
+5. Quais restrições de prazo, orçamento, plataforma, operação ou regulação importam?
+
+Com essas respostas, proponha `marketing`, `engineering` ou ambas e confirme. A capability escolhe
+procedimentos e verificações; não limita o tipo de projeto.
+
+## Fase 2 — Converter a cópia automaticamente
+
+Leia `baseos.config.json`. Se `role` for `template`, explique em uma frase que o bootstrap começa
+um histórico local limpo, remove documentos internos e remotos do modelo e preserva templates,
+scripts e instruções do BaseOS. Confirmada a cópia, execute o bootstrap automaticamente:
 
 ```bash
-git config core.hooksPath .githooks 2>/dev/null
+npm run init:workspace -- --nome "<nome>" --role <client|product> --descricao "<descrição livre>"
 ```
 
-Ler `baseos.config.json`. Se `nomeAgencia` ou `suporteEmail` estiverem vazios, esta é a primeira
-instalação — perguntar os dados da agência e preencher antes de seguir. `repositorioTemplate` é
-opcional e só deve ser preenchido quando o operador tiver um canal Git próprio para atualizações;
-nunca inventar nem presumir uma conta. Esses valores valem para todos os clientes futuros.
+Use `product` quando o resultado principal é um artefato/produto construído; use `client` quando
+o workspace acompanha continuamente um negócio, marca ou operação. Projetos híbridos podem usar
+qualquer role e ambas as capabilities. Nunca obrigue o usuário a rodar outro comando antes de
+continuar a entrevista.
 
-Perguntar quais capabilities estarão ativas: `marketing`, `engineering` ou ambas. Gravar em
-`capabilities`. `profile` é legado e não governa mais o verificador.
+Se `role` já for `client` ou `product`, preserve história, remotos, documentos e memória. Confirme
+`git config core.hooksPath .githooks`.
 
-Havendo engineering, perguntar onde está o código. Para aplicação nova, preferir caminho relativo
-`apps/<nome>` no mesmo workspace; para produto existente, aceitar caminho absoluto ou URL. Registrar
-cada um em `projects` com `id`, `type`, `root` e comandos customizados apenas quando a detecção não bastar.
+## Fase 3 — Descoberta modular
 
----
+Pergunte apenas o que muda a solução. Acrescente módulos conforme a resposta inicial:
 
-## Fase 1 — Verificar o estado
+### Engenharia
 
-Conferir se `_memoria/empresa.md`, `mercado.md`, `preferencias.md` e `estrategia.md` já têm
-conteúdo real.
+- fluxos principais, erros, cancelamento e retomada;
+- plataforma, dispositivos, volume, concorrência e latência;
+- dados, permissões, privacidade, integrações e fronteiras de confiança;
+- distribuição/deploy, observabilidade, backup e rollback;
+- stack existente, restrições da equipe e critérios de aceite.
 
-Havendo conteúdo, perguntar antes de tocar em qualquer coisa:
+Para jogos, adapte para engine, plataformas, gameplay, arte, áudio, multiplayer e performance. Para
+CRM/SaaS, adapte para usuários, organizações, funil, permissões, cobrança e integrações. Para outro
+domínio, derive perguntas equivalentes sem forçar um desses modelos.
 
-> "Encontrei memória preenchida aqui. Recomeço do zero ou completo o que está faltando?"
+### Marketing
 
-Estando tudo em branco, seguir direto.
+- oferta, público, jornada, concorrência e prova disponível;
+- voz, identidade, canais, orçamento, prazo e aprovação;
+- conversão, atribuição, métricas e rotina de otimização;
+- ferramentas atuais e restrições de publicação;
+- o que o negócio pode provar hoje, com a fonte (número, documento, URL);
+- o que ele gostaria de afirmar mas ainda não tem prova — registrar os dois em
+  `_memoria/alegacoes.md` (comprovadas e a comprovar), nunca deduzir a prova por conta própria.
 
-Conferir também se `_memoria/pendentes.md` existe. Se faltar, criar a partir do template. Se já
-existir, preservar integralmente: a entrevista inicial não aprova nem apaga entradas anteriores.
+### Híbrido
 
----
+Defina primeiro o resultado principal. Separe produto e aquisição em frentes conectadas, com
+critérios próprios e uma única fonte de contexto.
 
-## Fase 2 — Descoberta
+## Fase 4 — Propor stack depois dos requisitos
 
-### O negócio
+Somente agora apresente alternativas. Separe:
 
-1. Qual o nome do negócio?
-2. Se o dono explicasse pro vizinho o que ele faz, o que diria?
-3. O que ele vende, na prática?
-4. Quem compra — e qual problema essa pessoa está tentando resolver?
-5. Atende que região?
+- ferramentas do núcleo BaseOS;
+- ferramentas já presentes no computador/projeto;
+- ferramentas recomendadas para esta entrega;
+- opcionais que melhoram conforto, mas não são requisito.
 
-### O mercado
+Justifique cada escolha com requisito levantado. Decisão cara vira `/adr`. Se uma stack não tiver
+detecção nativa, declare comandos seguros em `projects[].commands` e gates em
+`validation.requiredGates` com profile `custom`.
 
-6. Quem disputa o mesmo cliente?
-7. Por que alguém escolheria esse negócio e não o concorrente?
-8. Tem alguma oportunidade evidente que ninguém no setor está pegando?
+Caveman não é padrão: ele altera a forma de comunicação, não a capacidade do projeto. Só oferecer
+como modo compacto opcional quando o usuário pedir concisão persistente; instalar apenas com
+consentimento e sem escrever regras globais ou no repositório silenciosamente.
 
-### A voz
+## Fase 5 — Materializar
 
-9. Cola aqui algo real e recente que o negócio escreveu — legenda, mensagem, email.
-10. O que te incomoda na comunicação dos concorrentes?
+Preencha `_memoria/projeto.md` para todo workspace. Preencha os demais arquivos somente quando
+aplicáveis:
 
-### O momento
-
-11. O que está travando o crescimento hoje?
-12. Nos próximos 30 a 60 dias, o que precisa acontecer?
-
-### Marca e presença digital
-
-13. Existe identidade visual definida? Cor principal, cor de apoio, fontes.
-14. Tem logo? Colocar em `identidade/logo.png` ou `.svg`.
-15. Tem site ou landing page — ou vai precisar? Quantos?
-
-### Ferramentas
-
-16. O que já é usado hoje: anúncios, CRM, disparo de email, automação?
-17. Onde o site está hospedado, ou onde vai ficar?
-
----
-
-## Fase 3 — Preencher
-
-Distribuir o que foi levantado:
-
-| Arquivo | O que entra |
+| Arquivo | Conteúdo |
 |---|---|
-| `_memoria/empresa.md` | Respostas 1 a 5 |
-| `_memoria/mercado.md` | Respostas 6 a 8 |
-| `_memoria/preferencias.md` | Respostas 9 e 10 — a voz sai do exemplo real, não de adjetivo genérico |
-| `_memoria/estrategia.md` | Respostas 11 e 12 |
-| `_memoria/stack.md` | Respostas 16 e 17 |
-| `identidade/design-guide.md` | Respostas 13 e 14 |
+| `_memoria/projeto.md` | natureza, público/usuários, resultado, estado atual, restrições e riscos |
+| `_memoria/empresa.md` | negócio e compradores quando houver organização/cliente |
+| `_memoria/mercado.md` | concorrência e contexto de mercado quando relevantes |
+| `_memoria/preferencias.md` | comunicação, colaboração e restrições de formato |
+| `_memoria/estrategia.md` | objetivo, prazo, prioridade e definição de sucesso |
+| `_memoria/stack.md` | ferramentas detectadas, escolhidas e pendentes |
+| `_memoria/alegacoes.md` | comprovadas (com fonte) e a comprovar, quando houver capability `marketing` |
+| `identidade/design-guide.md` | identidade visual quando a entrega tiver interface ou comunicação |
 
-`_memoria/decisoes.md` nasce vazio de propósito — vai sendo alimentado pelo `/reuniao`
-conforme decisões forem tomadas.
+Crie a frente principal sem blueprint quando nenhum acelerador se encaixar:
 
-`_memoria/pendentes.md` também não recebe respostas da entrevista. É uma quarentena operacional,
-não uma fonte de verdade; só os comandos `memoria aprovar` e `memoria rejeitar` decidem entradas.
+```bash
+npm run projeto -- criar --nome <slug> --natureza "<descrição>" --objetivo "<resultado>"
+```
 
-Sobre a identidade: preencher mesmo quando o cliente não tiver nada definido. Propor um
-padrão sóbrio e registrar que está pendente de validação. Skill visual sem direção produz
-peça que não se aprova.
+Use `--tipo site|landing-page|saas|erp|automation` apenas quando o complemento economizar trabalho.
+Depois complete a spec e registre ADRs antes de instalar stack ou implementar.
 
-Havendo sites a fazer (resposta 15), criar as pastas em `sites/`, copiando
-`templates/site-base/` como ponto de partida de cada uma. Explicar que cada subpasta vira
-um projeto independente no Cloudflare Pages, apontando só para ela.
+## Fase 6 — Conferir e guardar
 
----
+Execute `/verificar`; com engenharia, rode `npm run engenharia:doctor` e os gates disponíveis.
+Corrija alertas antes de salvar. `/salvar` cria o primeiro commit revisado. Cópia na nuvem é opcional
+e nunca presume GitHub, conta, organização ou URL.
 
-## Fase 4 — Conferir
-
-Rodar a skill `/verificar`. Todos os arquivos de memória devem passar. Sobrando alerta,
-resolver antes de seguir — arquivo que ficou pela metade vira resposta ruim daqui a um mês.
-
----
-
-## Fase 5 — Guardar o que foi levantado
-
-O `init:cliente` já criou o histórico local, então basta gravar a entrevista:
-rodar o `/salvar`.
-
-Cópia na nuvem é opcional e **não se configura aqui**. Mencionar uma vez, sem insistir:
-
-> "Isso tudo fica no seu computador. Quando quiser uma cópia na nuvem — útil se o
-> notebook morrer, ou se outra pessoa for mexer no cliente — é só pedir."
-
-Querendo na hora, o `/salvar` conduz. Não querendo, o assunto morre aqui: a memória
-está gravada e o workspace funciona por completo sem isso.
-
----
-
-## Fase 6 — Primeiro passo
-
-Fechar apontando o caminho, não com mensagem de boas-vindas:
-
-> "Pronto. A partir daqui, começa cada sessão com `/abrir` — eu carrego tudo isso antes da
-> primeira resposta. Pelo que você contou, o que mais pesa agora é <prioridade da resposta 12>.
-> Começamos por aí?"
-
----
+Feche com a prioridade concreta extraída da entrevista e uma próxima ação.
 
 ## Regras
 
-- Resposta vaga se registra como veio; inventar detalhe é pior que deixar impreciso
-- A entrevista inteira cabe em 15 minutos — percebendo dispersão, registrar o que houver e seguir
-- Nenhum arquivo termina com texto de instrução dentro ("preencher depois", "a definir pelo /instalar")
-- Requisito ausente nunca vira instalação global automática; detectar, explicar e pedir consentimento
-- Não acrescentar perguntas fora do roteiro sem motivo claro
-- Encerrar sempre com uma próxima ação concreta, nunca com "estou à disposição"
+- Uma pergunta por vez; entrevista completa em até 15 minutos, salvo domínio de alto risco.
+- Não inventar requisito, stack, identidade ou conta.
+- Blueprint nunca é obrigatório.
+- Ferramenta é proposta depois dos requisitos e instalada somente com autorização.
+- Ação externa em nome da marca mantém aprovação específica de conteúdo e canal.

@@ -170,6 +170,57 @@ function encontrarPermissoes(root, settingsFiles) {
   return findings;
 }
 
+// ADR 0006: as duas travas do produto. Só se cobra de workspace que tem
+// .claude/settings.json na raiz; ausência ou desligamento é AVISO, nunca ALERTA,
+// para não travar o empacotamento de quem desligou de propósito.
+const HOOKS_ENFORCEMENT = [
+  { script: 'scripts/hooks/proteger-quarentena.js', ferramenta: 'Write' },
+  { script: 'scripts/hooks/checkpoint-publicacao.js', ferramenta: 'Bash' },
+];
+
+function encontrarHooksEnforcement(root) {
+  const findings = [];
+  const settingsFile = path.join(root, '.claude', 'settings.json');
+  const content = readIfFile(settingsFile);
+  if (content === null) return findings;
+  let settings;
+  try { settings = JSON.parse(content); } catch { return findings; }
+
+  const entradas = Array.isArray(settings?.hooks?.PreToolUse) ? settings.hooks.PreToolUse : [];
+  for (const esperado of HOOKS_ENFORCEMENT) {
+    const presente = entradas.some(entrada =>
+      typeof entrada?.matcher === 'string'
+      && entrada.matcher.split('|').includes(esperado.ferramenta)
+      && Array.isArray(entrada.hooks)
+      && entrada.hooks.some(hook => typeof hook?.command === 'string' && hook.command.includes(esperado.script)));
+    if (presente) continue;
+    findings.push({
+      id: 'SEG_HOOK_ENFORCEMENT_AUSENTE',
+      severity: 'AVISO',
+      file: rel(root, settingsFile),
+      line: 1,
+      message: `Hook de enforcement ausente: ${esperado.script} (PreToolUse, ${esperado.ferramenta}).`,
+      remediation: 'Restaure o bloco hooks do template (ADR 0006) ou registre em _memoria/decisoes.md por que ficou desligado.',
+    });
+  }
+
+  for (const nome of ['settings.json', 'settings.local.json']) {
+    const file = path.join(root, '.claude', nome);
+    let parsed;
+    try { parsed = JSON.parse(readIfFile(file) ?? 'null'); } catch { continue; }
+    if (parsed?.disableAllHooks !== true) continue;
+    findings.push({
+      id: 'SEG_HOOKS_DESLIGADOS',
+      severity: 'AVISO',
+      file: rel(root, file),
+      line: 1,
+      message: 'disableAllHooks está ligado: as travas de quarentena e de publicação não rodam.',
+      remediation: 'Remova disableAllHooks quando o fluxo que exigiu o desligamento terminar.',
+    });
+  }
+  return findings;
+}
+
 function encontrarInjecoes(root, files) {
   const findings = [];
   for (const file of files) {
@@ -234,42 +285,100 @@ function encontrarComandosMcp(root, files) {
   return findings;
 }
 
-function analisarSeguranca(root) {
+
+function analisarSeguranca(root, { history = false } = {}) {
   const absoluteRoot = path.resolve(root);
-  const settingsFiles = [
-    path.join(absoluteRoot, '.claude', 'settings.json'),
-    path.join(absoluteRoot, '.claude', 'settings.local.json'),
-  ].filter(file => fs.existsSync(file));
-  const mcpFiles = [
-    path.join(absoluteRoot, '.mcp.json'),
-    path.join(absoluteRoot, '.claude', 'mcp.json'),
-  ].filter(file => fs.existsSync(file));
-  const instructionFiles = [
-    ...['AGENTS.md', 'CLAUDE.md', 'GEMINI.md']
-      .map(file => path.join(absoluteRoot, file))
-      .filter(file => fs.existsSync(file)),
-    ...walkFiles(absoluteRoot, '.claude/skills', file => /SKILL\.md$/i.test(file)),
-    ...walkFiles(absoluteRoot, '.claude/rules', file => /\.md$/i.test(file)),
-    ...walkFiles(absoluteRoot, '.agents/skills', file => /SKILL\.md$/i.test(file)),
-  ];
-  const auditedFiles = [...new Set([...settingsFiles, ...mcpFiles])];
-  // _memoria/ é versionada; segredo ali viaja no git. Entra só na varredura de
-  // segredos — padrão de injeção em quarentena é o esperado, não um achado.
-  const memoryFiles = walkFiles(absoluteRoot, '_memoria', file => /\.md$/i.test(file));
-  const contentFiles = [...new Set([...auditedFiles, ...instructionFiles, ...memoryFiles])];
-  const findings = [
-    ...encontrarSegredos(absoluteRoot, contentFiles),
-    ...encontrarPermissoes(absoluteRoot, settingsFiles),
-    ...encontrarComandosMcp(absoluteRoot, mcpFiles),
-    ...encontrarInjecoes(absoluteRoot, instructionFiles),
-  ].sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.id.localeCompare(b.id));
-  return {
-    root: absoluteRoot,
-    scannedFiles: contentFiles.length,
-    alertas: findings.filter(item => item.severity === 'ALERTA').length,
-    avisos: findings.filter(item => item.severity === 'AVISO').length,
-    findings,
+  const findings = [];
+  const add = (id, file, message, extra = {}) => findings.push({ id, severity: 'ALERTA', file, line: 1, message, remediation: 'Revise a superfície e execute a verificação novamente.', ...extra });
+  const files = [];
+  const skip = new Set(['.git', 'node_modules']);
+  const visit = current => {
+    try {
+      const stat = fs.lstatSync(current);
+      if (stat.isSymbolicLink()) { add('SEG_SURFACE_SYMLINK', rel(absoluteRoot,current), 'Superfície por link simbólico não auditada.'); return; }
+      if (stat.isDirectory()) {
+        for (const entry of fs.readdirSync(current)) if (!skip.has(entry)) visit(path.join(current,entry));
+      } else if (stat.isFile()) {
+        // Scan all regular files, including build outputs and nested instructions.
+        try { fs.readFileSync(current); files.push(current); } catch { add('SEG_READ_FAILED',rel(absoluteRoot,current),'Arquivo não pôde ser lido.'); }
+      }
+    } catch { add('SEG_READ_FAILED',rel(absoluteRoot,current),'Superfície não pôde ser enumerada.'); }
   };
+  visit(absoluteRoot);
+  const configFile=path.join(absoluteRoot,'baseos.config.json');
+  if(fs.existsSync(configFile)) {
+    try {
+      const config=JSON.parse(fs.readFileSync(configFile,'utf8'));
+      for(const project of config.projects||[]) {
+        const target=typeof project.root==='string'?path.resolve(absoluteRoot,project.root):null;
+        const local=target&&path.relative(absoluteRoot,target);
+        if(!target||/^https?:/.test(project.root)||local==='..'||local.startsWith('..'+path.sep)||path.isAbsolute(local)||!fs.existsSync(target))add('SEG_PROJECT_UNSCANNED','baseos.config.json','Projeto declarado fora da superfície local ou ausente; auditoria incompleta.');
+      }
+    } catch {add('SEG_INVALID_CONFIG','baseos.config.json','Manifesto de projetos não pôde ser auditado.');}
+  }
+  for(const file of files.filter(f=>/\.toml$/i.test(f)))if(/mcp_servers/.test(fs.readFileSync(file,'utf8')))add('SEG_UNSUPPORTED_TOOL_CONFIG',rel(absoluteRoot,file),'Configuração MCP TOML requer adaptador; não foi aprovada pelo scanner JSON.');
+  const settingsFiles = files.filter(f=>/[/\\]\.claude[/\\]settings(?:\.local)?\.json$/.test(f));
+  const mcpFiles = files.filter(f=>/[/\\](?:\.mcp\.json|mcp\.json)$/.test(f));
+  const instructionFiles = files.filter(f=>/(?:AGENTS|CLAUDE|GEMINI|SKILL)\.md$/i.test(f) || /[/\\]\.claude[/\\](?:agents|rules)[/\\]/.test(f));
+  findings.push(...encontrarSegredos(absoluteRoot,files),...encontrarPermissoes(absoluteRoot,settingsFiles),...encontrarComandosMcp(absoluteRoot,mcpFiles),...encontrarInjecoes(absoluteRoot,instructionFiles),...encontrarHooksEnforcement(absoluteRoot));
+  let policy;
+  try { policy=require('./dependencies').readPolicy(absoluteRoot); } catch { add('SEG_INVALID_POLICY','baseos.policy.json','Política de dependências inválida.'); }
+  for (const file of mcpFiles) {
+    let data; try {data=JSON.parse(fs.readFileSync(file,'utf8'));} catch {continue;}
+    for (const [name,server] of Object.entries(data.mcpServers || {})) {
+      if (!server || typeof server!=='object') {add('SEG_INVALID_CONFIG',rel(absoluteRoot,file),'Servidor MCP inválido.');continue;}
+      const args=Array.isArray(server.args)?server.args:[];
+      const command=String(server.command||'');
+      const npmPackage=args.find(a=>typeof a==='string'&&!a.startsWith('-'));
+      const pinned=typeof npmPackage==='string'&&/@\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(npmPackage);
+      if (/^(?:npx|npx.cmd)$/.test(command)&&!pinned) add('SEG_TOOL_UNPINNED',rel(absoluteRoot,file),'Ferramenta npx exige versão exata.');
+      const version=pinned?npmPackage.slice(npmPackage.lastIndexOf('@')+1):server.version;
+      const origin=server.url || server.origin || (pinned?'https://registry.npmjs.org/'+npmPackage.slice(0,npmPackage.lastIndexOf('@')):null);
+      if(!policy?.tools.some(t=>t.name===name&&t.version===version&&t.origin===origin))add('SEG_TOOL_UNAPPROVED',rel(absoluteRoot,file),'Ferramenta MCP exige origem, versão e revisão na política.');
+    }
+  }
+  for(const file of settingsFiles) {
+    let settings;try{settings=JSON.parse(fs.readFileSync(file,'utf8'));}catch{continue;}
+    const visitHook=value=>{
+      if(!value||typeof value!=='object')return;
+      if(typeof value.command==='string')for(const match of value.command.matchAll(/\bnpx(?:\.cmd)?\s+(?:--yes\s+|-y\s+)?([^\s;&|]+)/g)) {
+        const spec=match[1],index=spec.lastIndexOf('@');
+        const pinned=/@\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(spec);
+        if(!pinned)add('SEG_TOOL_UNPINNED',rel(absoluteRoot,file),'Hook npx exige versão exata.');
+        if(!pinned||!policy?.tools.some(t=>t.name===spec.slice(0,index)&&t.version===spec.slice(index+1)&&t.origin==='https://registry.npmjs.org/'+spec.slice(0,index)))add('SEG_TOOL_UNAPPROVED',rel(absoluteRoot,file),'Hook npx exige revisão na política.');
+      }
+      Object.values(value).forEach(visitHook);
+    };
+    visitHook(settings.hooks);
+  }
+  // Executable npm scripts are also an external-tool entry point.
+  for(const file of files.filter(f=>path.basename(f)==='package.json')) {
+    let p;try{p=JSON.parse(fs.readFileSync(file,'utf8'));}catch{add('SEG_INVALID_CONFIG',rel(absoluteRoot,file),'Manifesto JSON inválido.');continue;}
+    for(const command of Object.values(p.scripts||{})) {
+      if(typeof command!=='string')continue;
+      for(const match of command.matchAll(/\bnpx(?:\.cmd)?\s+(?:--yes\s+|-y\s+)?([^\s;&|]+)/g)) {
+        const spec=match[1];const pinned=/@\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(spec);
+        if(!pinned)add('SEG_TOOL_UNPINNED',rel(absoluteRoot,file),'Script npx exige versão exata.');
+        const index=spec.lastIndexOf('@');
+        if(!pinned||!policy?.tools.some(t=>t.name===spec.slice(0,index)&&t.version===spec.slice(index+1)&&t.origin==='https://registry.npmjs.org/'+spec.slice(0,index)))add('SEG_TOOL_UNAPPROVED',rel(absoluteRoot,file),'Script npx exige revisão na política.');
+      }
+    }
+  }
+  if(history) {
+    const {spawnSync}=require('node:child_process');
+    const git=args=>{const r=spawnSync('git',args,{cwd:absoluteRoot,encoding:'utf8',timeout:30000,maxBuffer:32*1024*1024,windowsHide:true});if(r.status!==0||r.error)throw new Error('Git indisponível');return r.stdout;};
+    try {
+      const objects=git(['rev-list','--objects','--all']).trim().split('\n');
+      for(const entry of objects) {
+        const [oid,...parts]=entry.split(' ');if(!parts.length)continue;
+        if(git(['cat-file','-t',oid]).trim()!=='blob')continue;
+        const content=git(['cat-file','blob',oid]);
+        if(SECRET_PATTERNS.some(pattern=>{pattern.lastIndex=0;return pattern.test(content);}))add('SEG_HISTORY_SECRET',parts.join(' '),'Possível segredo em snapshot Git; examine em ambiente privado.',{object:oid});
+      }
+    }catch{add('SEG_HISTORY_INCOMPLETE','.git','Histórico não pôde ser auditado integralmente.');}
+  }
+  findings.sort((a,b)=>a.file.localeCompare(b.file)||a.line-b.line||a.id.localeCompare(b.id));
+  return { root:absoluteRoot, scannedFiles:files.length, history, alertas:findings.filter(i=>i.severity==='ALERTA').length, avisos:findings.filter(i=>i.severity==='AVISO').length, findings };
 }
 
 function countSkillFiles(root) {
