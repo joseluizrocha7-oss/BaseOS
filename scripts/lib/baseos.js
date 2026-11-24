@@ -84,6 +84,40 @@ function capacidades(config) {
   return { ativas, erros, origem: 'capabilities' };
 }
 
+// Bloco `verificacao` de um projeto (verificação pelo risco, 6.0.0): `rapida`, `frente` e
+// `completa` são comandos por gate, no mesmo formato de `commands` (vetor de argumentos, sem shell);
+// `caminhosDeRisco` são globs que somam aos padrões. `audit` não se declara aqui: é automático.
+function validarVerificacao(verificacao, id) {
+  const erros = [];
+  if (!verificacao || typeof verificacao !== 'object' || Array.isArray(verificacao)) {
+    return [`verificacao inválido: ${id}`];
+  }
+  for (const chave of Object.keys(verificacao)) {
+    if (!['rapida', 'frente', 'completa', 'caminhosDeRisco'].includes(chave)) erros.push(`verificacao.${chave} desconhecido: ${id}`);
+  }
+  for (const trilha of ['rapida', 'frente', 'completa']) {
+    const comandos = verificacao[trilha];
+    if (comandos === undefined) continue;
+    if (!comandos || typeof comandos !== 'object' || Array.isArray(comandos)) {
+      erros.push(`verificacao.${trilha} precisa ser objeto de comandos: ${id}`);
+      continue;
+    }
+    if (trilha !== 'completa' && !Object.keys(comandos).length) erros.push(`verificacao.${trilha} vazio: ${id}`);
+    for (const [gate, comando] of Object.entries(comandos)) {
+      if (!/^[a-z][a-z0-9:-]*$/.test(gate)) erros.push(`verificacao.${trilha}: nome de gate inválido (${gate}): ${id}`);
+      else if (gate === 'audit') erros.push(`verificacao.${trilha}: audit é automático e não pode ser declarado: ${id}`);
+      if (!Array.isArray(comando) || comando.length === 0 || comando.some(a => typeof a !== 'string' || a.includes('\0')) || !comando[0].trim()) {
+        erros.push(`verificacao.${trilha}.${gate} precisa ser array de strings: ${id}`);
+      }
+    }
+  }
+  const globs = verificacao.caminhosDeRisco;
+  if (globs !== undefined && (!Array.isArray(globs) || globs.some(g => typeof g !== 'string' || !g.trim() || g.includes('\0')))) {
+    erros.push(`verificacao.caminhosDeRisco precisa ser lista de globs: ${id}`);
+  }
+  return erros;
+}
+
 // Normaliza projetos de qualquer domínio. `type` é um slug operacional aberto;
 // `kind` guarda a descrição humana. Blueprint é só um acelerador opcional.
 // Comando é vetor de argumentos de propósito: evita shell e preserva espaços.
@@ -138,7 +172,9 @@ function projetos(config) {
       for (const [key, max] of [['timeoutMs',3600000],['maxOutputBytes',16777216]]) if (execution?.[key] !== undefined && (!Number.isInteger(execution[key]) || execution[key] < 1 || execution[key] > max)) erros.push(`${key} inválido: ${id}`);
       if (execution?.env !== undefined && (!Array.isArray(execution.env) || execution.env.some(n => typeof n !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)))) erros.push(`execution.env inválido: ${id}`);
     }
-    itens.push({ id, type, ...(kind ? { kind } : {}), root, ...(blueprint ? { blueprint } : {}), commands, ...(validation !== undefined ? {validation} : {}), ...(execution !== undefined ? {execution} : {}) });
+    const verificacao = bruto.verificacao;
+    if (verificacao !== undefined) erros.push(...validarVerificacao(verificacao, id));
+    itens.push({ id, type, ...(kind ? { kind } : {}), root, ...(blueprint ? { blueprint } : {}), commands, ...(validation !== undefined ? {validation} : {}), ...(execution !== undefined ? {execution} : {}), ...(verificacao !== undefined ? {verificacao} : {}) });
   }
   return { itens, erros, origem: 'projects' };
 }

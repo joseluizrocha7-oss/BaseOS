@@ -45,6 +45,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/portao-frente.js\"",
+            "timeout": 900
+          }
+        ]
+      }
     ]
   }
 }

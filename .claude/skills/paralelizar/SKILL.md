@@ -73,6 +73,10 @@ Falhando qualquer uma, a tarefa vai para uma onda posterior.
 Tarefa sem par válido vira **onda de uma só** — isso está certo, não é falha do
 agrupamento.
 
+**No máximo 3 frentes em paralelo** na mesma máquina. Mais que isso divide processador e memória e
+gera conflito na junção. Onda com mais de 3 tarefas vira lotes de até 3, um lote depois do outro; a
+onda só fecha quando o último lote termina.
+
 Apresentar como tabela: número da onda, IDs, responsável de cada uma.
 
 ---
@@ -81,21 +85,39 @@ Apresentar como tabela: número da onda, IDs, responsável de cada uma.
 
 Para cada onda, em ordem:
 
-1. **Disparar todos os executores da onda numa única mensagem.** É só isso que torna a
-   execução paralela em vez de uma fila de turnos — disparar um por mensagem é execução em
-   série com passos a mais.
-2. **Executor não commita.** Ele produz, confere o próprio trabalho e **reporta quais
-   arquivos mudou**. Para por aí.
-3. **Quem orquestra commita**, uma tarefa por vez, em **ordem fixa** — não "quem terminar
+1. **Disparar os executores da onda (no máximo 3 por vez) numa única mensagem.** É só isso que
+   torna a execução paralela em vez de uma fila de turnos — disparar um por mensagem é execução em
+   série com passos a mais. Frente que roda teste com banco recebe, no briefing, o **banco de teste
+   próprio** (nome ou porta distintos). Nunca um banco de teste dividido entre frentes: a migração de
+   uma quebra os testes da outra.
+2. **Executor não commita.** Ele produz, confere o próprio trabalho **só na área dele** e **reporta
+   quais arquivos mudou**. Para por aí. Conferir a área é rodar os testes ligados aos arquivos que
+   mudou, lint, typecheck e build (`npm run engenharia:verify -- --trilha frente`). Executor **não
+   roda a bateria inteira**: a frente testa só a área dela. Sessão principal no Claude Code passa
+   pelo hook `Stop` do template, que roda `verificacao.frente` quando ela tenta encerrar; subagente
+   não passa por ele (o evento é `SubagentStop`), então roda o comando à mão.
+3. **Revisão independente antes do commit de cada frente.** Quem orquestra dispara, num único lote,
+   um `revisor` por frente com a lente *Aderência à spec*. O revisor **não escreveu o código** e lê a
+   mudança pela árvore de trabalho (`git diff` e arquivos novos, só nos `Arquivos:` da frente), contra
+   a spec que originou a tarefa. Ele confere se **cada caso de borda da spec tem teste** e **ignora
+   estilo**: a lente Qualidade fica para o painel da onda. Achado CRÍTICO ou ALTO volta para o
+   executor antes do commit. O `/code-review` (existe no Claude Code desde a 2.1.147) serve de segunda
+   leitura: ele procura bug e violação do `CLAUDE.md`, não confere a spec, então não substitui o
+   revisor.
+4. **Quem orquestra commita**, uma tarefa por vez, em **ordem fixa** — não "quem terminar
    primeiro". Imediatamente antes de cada commit, capturar o HEAD atual na hora; nunca
    reaproveitar um HEAD capturado antes, nunca supor `HEAD~1`. No BaseOS o commit é o
    `/salvar`.
-4. **Revisores da onda rodam juntos, depois que todos os commits existem** — também num
+5. **A bateria inteira roda uma vez por onda**, na junção, por quem orquestra, depois que todos
+   os commits existem. Use `npm run engenharia:verify -- --trilha auto`: a trilha sai dos arquivos
+   que a onda mudou, e caminho de risco leva à completa. Se falhar, a correção volta para o
+   executor dono do arquivo, ou para quem orquestra quando o defeito vem da junção.
+6. **Revisores da onda rodam juntos, depois que todos os commits existem** — também num
    único lote. Revisão é leitura, então paralelizar aqui não tem risco nenhum.
-5. **Uma única escrita no `tarefas.md` por onda**, feita por quem orquestra depois que a
+7. **Uma única escrita no `tarefas.md` por onda**, feita por quem orquestra depois que a
    onda fecha. Escrita concorrente no mesmo arquivo é a corrida que esta skill existe para
    evitar — inclusive a do próprio registro.
-6. Só com toda a onda commitada e revisada, começar a próxima.
+8. Só com toda a onda revisada, commitada e verificada, começar a próxima.
 
 ---
 
@@ -172,6 +194,9 @@ regra 5 da Etapa 3 existe — o registro é escrito uma vez, por quem orquestra.
 ## Regras
 
 - Disparo em lote ou não é paralelo. Uma mensagem por executor é série disfarçada
+- No máximo 3 frentes em paralelo na mesma máquina, cada uma com banco de teste próprio
+- A frente testa só a área dela; a bateria inteira roda uma vez por onda, na junção, por quem orquestra
+- Antes do commit de cada frente, um revisor que não escreveu o código confere a mudança contra a spec: cada caso de borda tem teste? Estilo fica fora
 - Executor que commita sozinho quebra a garantia inteira — é a única regra sem exceção
   fora do worktree
 - `Arquivos:` incerto vira `Depende de: tudo que já foi listado`. Sempre

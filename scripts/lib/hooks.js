@@ -144,7 +144,7 @@ function executar(decidir) {
   process.stdin.on('end', () => { process.stdout.write(saida(decidir(lerEvento(entrada)))); });
 }
 
-// Sync: o settings.json do cliente só ganha as entradas PreToolUse do produto
+// Sync: o settings.json do cliente só ganha as entradas do produto (PreToolUse e Stop)
 // cujo comando ele ainda não tem. Permissões, outros eventos e hooks próprios
 // ficam intocados — o cliente pode ter liberado ou travado coisas de propósito.
 // Hook do produto que o cliente removeu volta; quem quer desligar usa
@@ -156,27 +156,31 @@ function scriptDoHook(comando) {
   return match ? match[0].toLowerCase() : String(comando || '');
 }
 
+const EVENTOS_DO_PRODUTO = ['PreToolUse', 'Stop'];
+
 function mesclarHooks(template, cliente) {
   const settings = structuredClone(cliente || {});
   const adicionados = [];
   const ehObjeto = valor => valor && typeof valor === 'object' && !Array.isArray(valor);
   // Estrutura fora do padrão não se reescreve: o sync reporta e deixa para um humano.
   if ((settings.hooks !== undefined && !ehObjeto(settings.hooks))
-    || (ehObjeto(settings.hooks) && settings.hooks.PreToolUse !== undefined && !Array.isArray(settings.hooks.PreToolUse))) {
+    || (ehObjeto(settings.hooks) && EVENTOS_DO_PRODUTO.some(evento => settings.hooks[evento] !== undefined && !Array.isArray(settings.hooks[evento])))) {
     return { settings, adicionados, conflito: true };
   }
-  const doProduto = Array.isArray(template?.hooks?.PreToolUse) ? template.hooks.PreToolUse : [];
   const existentes = new Set(
-    (settings.hooks?.PreToolUse || [])
+    EVENTOS_DO_PRODUTO.flatMap(evento => settings.hooks?.[evento] || [])
       .flatMap(entrada => (Array.isArray(entrada?.hooks) ? entrada.hooks : []).map(hook => scriptDoHook(hook?.command)))
   );
-  for (const entrada of doProduto) {
-    const faltantes = (entrada.hooks || []).filter(hook => !existentes.has(scriptDoHook(hook.command)));
-    if (!faltantes.length) continue;
-    settings.hooks = settings.hooks || {};
-    settings.hooks.PreToolUse = settings.hooks.PreToolUse || [];
-    settings.hooks.PreToolUse.push(structuredClone({ ...entrada, hooks: faltantes }));
-    faltantes.forEach(hook => { existentes.add(scriptDoHook(hook.command)); adicionados.push(hook.command); });
+  for (const evento of EVENTOS_DO_PRODUTO) {
+    const doProduto = Array.isArray(template?.hooks?.[evento]) ? template.hooks[evento] : [];
+    for (const entrada of doProduto) {
+      const faltantes = (entrada.hooks || []).filter(hook => !existentes.has(scriptDoHook(hook.command)));
+      if (!faltantes.length) continue;
+      settings.hooks = settings.hooks || {};
+      settings.hooks[evento] = settings.hooks[evento] || [];
+      settings.hooks[evento].push(structuredClone({ ...entrada, hooks: faltantes }));
+      faltantes.forEach(hook => { existentes.add(scriptDoHook(hook.command)); adicionados.push(hook.command); });
+    }
   }
   return { settings, adicionados };
 }

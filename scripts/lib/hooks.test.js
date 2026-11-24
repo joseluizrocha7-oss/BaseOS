@@ -246,3 +246,29 @@ test('mesclarHooks reconhece hook equivalente e recusa estrutura fora do padrão
     assert.deepEqual(r.adicionados, []);
   }
 });
+
+test('mesclarHooks leva também o Stop do produto, sem mexer no Stop do cliente', () => {
+  const { mesclarHooks } = require('./hooks');
+  const stopDoProduto = { hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/hooks/portao-frente.js"', timeout: 900 }] };
+  const template = {
+    hooks: {
+      PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/hooks/checkpoint-publicacao.js"' }] }],
+      Stop: [stopDoProduto],
+    },
+  };
+  const semNada = mesclarHooks(template, {});
+  assert.equal(semNada.conflito, undefined);
+  assert.equal(semNada.adicionados.length, 2);
+  assert.deepEqual(semNada.settings.hooks.Stop, [stopDoProduto]);
+  assert.deepEqual(mesclarHooks(template, semNada.settings).adicionados, [], 'segunda passada não muda nada');
+
+  const cliente = { hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo meu-stop' }] }] } };
+  const r = mesclarHooks(template, cliente);
+  assert.equal(r.settings.hooks.Stop.length, 2);
+  assert.equal(r.settings.hooks.Stop[0].hooks[0].command, 'echo meu-stop', 'hook do cliente fica onde está');
+  assert.equal(cliente.hooks.Stop.length, 1, 'entrada do cliente não é mutada');
+
+  const equivalente = { hooks: { Stop: [{ hooks: [{ type: 'command', command: 'node scripts/hooks/portao-frente.js' }] }] } };
+  assert.deepEqual(mesclarHooks({ hooks: { Stop: [stopDoProduto] } }, equivalente).adicionados, []);
+  assert.equal(mesclarHooks(template, { hooks: { Stop: { x: 1 } } }).conflito, true);
+});

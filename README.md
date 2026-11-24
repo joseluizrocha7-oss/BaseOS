@@ -43,6 +43,104 @@ npm run engenharia:verify
 `doctor` só inspeciona. `verify` executa os gates e grava a evidência local em
 `saidas/evidencias/`.
 
+### Verificação pelo risco: trilha rápida ou completa
+
+A bateria inteira em toda mudança atrasa a entrega. O `verify` aceita a trilha:
+
+```bash
+npm run engenharia:verify                         # completa: o comportamento de sempre
+npm run engenharia:verify -- --trilha completa    # completa, por pedido
+npm run engenharia:verify -- --trilha rapida      # só o que o projeto declara em verificacao.rapida
+npm run engenharia:verify -- --trilha frente      # só a área de uma frente: verificacao.frente
+npm run engenharia:verify -- --trilha auto        # olha os arquivos mudados e escolhe
+npm run engenharia:verify -- --trilha auto --base origin/main
+```
+
+- **Rápida** (~15 min): tela, texto, layout e ajuste que não mexe em banco, autenticação, pagamento,
+  integração externa (ERP, API), IA nem mensagem a terceiros. Roda antes de publicar na homologação.
+  A bateria inteira roda depois de publicar, sem segurar.
+- **Completa**: todo o resto, antes de publicar. **Produção é sempre a completa.**
+- **Frente**: quem executa uma frente do `/paralelizar` testa só a área dela. A bateria inteira roda
+  uma vez por rodada, na junção, por quem orquestra. No máximo 3 frentes em paralelo por máquina, cada
+  uma com banco de teste próprio.
+- **Auto**: junta os arquivos mudados (commits desde a base, árvore de trabalho e arquivos novos). Se
+  algum casar com um caminho de risco, roda a completa; senão, a rápida. A saída diz a trilha e o
+  arquivo que decidiu. A base é o upstream da branch, ou `origin/main`, ou `main`; `--base` troca.
+- **Na dúvida, completa**: sem `verificacao.rapida` no projeto, sem Git, sem base ou sem arquivo
+  mudado, o `auto` usa a completa. Sem `--trilha`, nada muda para quem já usa o BaseOS.
+- A evidência grava a trilha de cada projeto. `--check-evidence` recusa a da rápida e a da frente:
+  elas não provam release.
+
+Cada projeto declara as trilhas no `baseos.config.json`. Comando é vetor de argumentos, sem shell; o
+`npm` é resolvido no Windows, mas `npx` não: use `node` com o script (exemplo):
+
+```json
+{
+  "id": "app", "type": "software", "root": "apps/app",
+  "validation": { "profile": "frontend" },
+  "verificacao": {
+    "rapida": {
+      "lint": ["npm", "run", "lint"],
+      "typecheck": ["npm", "run", "typecheck"],
+      "test:relacionados": ["node", "node_modules/vitest/vitest.mjs", "run", "--changed", "origin/main"],
+      "build": ["npm", "run", "build"],
+      "e2e": ["npm", "run", "e2e", "--", "--grep", "@principal"]
+    },
+    "frente": {
+      "lint": ["npm", "run", "lint"],
+      "typecheck": ["npm", "run", "typecheck"],
+      "test:relacionados": ["node", "node_modules/vitest/vitest.mjs", "run", "--changed", "origin/main"],
+      "build": ["npm", "run", "build"]
+    },
+    "completa": { "e2e": ["npm", "run", "e2e"] },
+    "caminhosDeRisco": ["src/pedidos/**"]
+  }
+}
+```
+
+- `rapida` e `frente` rodam **só** o que declaram, todos obrigatórios. `completa` troca ou acrescenta
+  comandos sobre os portões de hoje (detectados mais `commands`); sem ela, vale o que já valia.
+- `audit` é automático e não se declara aqui.
+- `caminhosDeRisco` soma aos padrões (globs `*`, `**`, `?`, `{a,b}`; sem barra, vale em qualquer
+  profundidade). Padrões: migrações, `schema.prisma` e SQL; `auth` e pagamento; `api`, `erp`,
+  integrações e webhooks; IA, WhatsApp e e-mail; `.env.example`; `package.json` e lockfiles;
+  `wrangler.toml`, `vercel.json`, workers, Dockerfile e workflows. A lista está em
+  `CAMINHOS_DE_RISCO_PADRAO` (`scripts/lib/engineering.js`).
+- O `--doctor` valida o bloco e lista as trilhas declaradas.
+
+### Portão automático da frente (hook `Stop`)
+
+No Claude Code, o template liga um hook `Stop` em `.claude/settings.json`. Quando o agente principal
+tenta encerrar, o hook roda a trilha `frente` do projeto (`verificacao.frente`: typecheck, testes
+ligados aos arquivos mudados, lint e build, do jeito que o projeto declarar). Se algum gate falhar, o
+hook sai com **código 2** e devolve o gate, o comando e o fim da saída: o agente continua e corrige.
+
+- **Sem `verificacao.frente` no `baseos.config.json`, o hook não faz nada.** Também não roda sem
+  arquivo mudado no projeto, sem a capability `engineering`, sem Git ou com evento ilegível. É hook
+  de conveniência e falha aberta (ADR 0006): só falha real de gate bloqueia.
+- Mantenha `verificacao.frente` leve. Ela roda a cada tentativa de encerrar em que o código mudou.
+- O hook guarda, por sessão, o estado do código mudado. Código igual ao da última rodada verde não
+  roda de novo. Falha repetida com código igual, depois de o agente já ter continuado uma vez, libera
+  o encerramento com um aviso: sem laço.
+- **Limites do Claude Code** (hooks reference, versão 2.1.325): depois de 8 bloqueios seguidos o
+  Claude Code encerra o turno sozinho (a conta zera a cada chamada de ferramenta;
+  `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` muda o limite). O `Stop` não roda quando o usuário interrompe,
+  e erro de API dispara `StopFailure`. Subagente dispara `SubagentStop`, que **não** está ligado:
+  subagentes de uma onda dividem a árvore de trabalho, e o portão de um barraria pelo código ainda
+  não pronto do outro. Subagente roda `--trilha frente` à mão.
+- O `timeout` do hook é 900 s; o de cada gate vem de `execution.timeoutMs` do projeto.
+
+**Como desligar** (do mais estreito ao mais largo):
+
+1. Uma sessão: `BASEOS_PORTAO_FRENTE=0 claude` (valem `0`, `off`, `false`, `nao`).
+2. Uma máquina ou um clone, sem mexer em arquivo versionado: `.claude/settings.local.json` com
+   `{"env": {"BASEOS_PORTAO_FRENTE": "0"}}`.
+3. Um projeto: apague `verificacao.frente` do `baseos.config.json`.
+4. Todos os hooks: `{"disableAllHooks": true}` em `.claude/settings.local.json`. Isso desliga também
+   as travas de quarentena e de publicação, e o `npm run seguranca` avisa enquanto estiver assim.
+
+Não apague a entrada `Stop` do `.claude/settings.json`: o `sincronizar` recoloca o hook do produto.
+
 ### Comece pelo problema, não pelo tipo nem pela stack
 
 O BaseOS aceita descrição livre e traz blueprints opcionais para site, landing page, SaaS, ERP e

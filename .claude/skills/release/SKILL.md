@@ -64,6 +64,8 @@ Criar `releases/<versao>-<YYYY-MM-DD>.md`:
 ## Antes de subir
 
 - [ ] Testes passando localmente
+- [ ] `npm run engenharia:verify -- --trilha completa` verde — produção é sempre a trilha
+      completa, depois da conferência na homologação. Evidência da rápida ou da frente não vale
 - [ ] Checklist de segurança percorrido (`templates/referencias/seguranca-app.md`) —
       item que não se aplica, ~~riscado~~ com o motivo
 - [ ] Variáveis de ambiente novas configuradas no destino
@@ -104,6 +106,8 @@ Pendente: preencher "Subiu em" depois do deploy
 
 ## Regras
 
+- Produção sempre na trilha completa (`npm run engenharia:verify -- --trilha completa`). A rápida
+  serve para publicar na homologação; evidência dela ou da frente não libera release
 - Checklist com item não marcado **bloqueia o deploy**. Item que não se aplica vira
   `~~riscado~~` com o motivo, nunca marcado por conveniência
 - "Como voltar atrás" vazio reprova a release. Não existe deploy sem volta — existe

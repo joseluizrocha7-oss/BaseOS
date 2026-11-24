@@ -542,3 +542,35 @@ test('migração v3 preserva V2 e acrescenta contrato universal', () => {
   assert.equal(migrated.schemaVersion, 3);
   assert.equal(migrated.projects[0].kind, 'software');
 });
+
+test('projetos valida o bloco verificacao: formato, audit e chaves desconhecidas', () => {
+  const parse = verificacao => projetos({ projects: [{ id: 'a', root: '.', type: 'software', verificacao }] });
+  const ok = parse({
+    rapida: { lint: ['npm', 'run', 'lint'], 'test:relacionados': ['npm', 'run', 'test:rel'] },
+    frente: { lint: ['npm', 'run', 'lint'], build: ['npm', 'run', 'build'] },
+    completa: { e2e: ['npm', 'run', 'e2e'] },
+    caminhosDeRisco: ['src/pedidos/**'],
+  });
+  assert.equal(ok.erros.length, 0, ok.erros.join('\n'));
+  assert.deepEqual(ok.itens[0].verificacao.rapida.lint, ['npm', 'run', 'lint']);
+  assert.equal(projetos({ projects: [{ id: 'a', root: '.', type: 'software' }] }).itens[0].verificacao, undefined);
+  for (const ruim of [
+    'texto', [], { rapida: [] }, { rapida: {} }, { frente: {} }, { rapida: { lint: 'npm run lint' } },
+    { rapida: { lint: [] } }, { rapida: { Lint: ['x'] } }, { rapida: { audit: ['npm', 'audit'] } },
+    { frente: { audit: ['npm', 'audit'] } }, { completa: { audit: ['npm', 'audit'] } },
+    { caminhosDeRisco: 'src/**' }, { caminhosDeRisco: [''] }, { caminhosDeRisco: [1] }, { atalho: {} },
+  ]) {
+    assert.ok(parse(ruim).erros.length, `deveria recusar ${JSON.stringify(ruim)}`);
+  }
+});
+
+test('schema declara o bloco verificacao com as mesmas chaves que o validador aceita', () => {
+  const schema = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', 'baseos.schema.json'), 'utf8'));
+  const bloco = schema.properties.projects.items.properties.verificacao;
+  assert.equal(bloco.additionalProperties, false);
+  assert.deepEqual(Object.keys(bloco.properties).sort(), ['caminhosDeRisco', 'completa', 'frente', 'rapida']);
+  assert.equal(bloco.properties.rapida.minProperties, 1);
+  assert.equal(bloco.properties.frente.minProperties, 1);
+  assert.equal(new RegExp(bloco.properties.rapida.propertyNames.pattern).test('audit'), false);
+  assert.equal(new RegExp(bloco.properties.rapida.propertyNames.pattern).test('test:relacionados'), true);
+});

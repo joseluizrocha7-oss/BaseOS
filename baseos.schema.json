@@ -122,6 +122,61 @@
             ],
             "type": "object"
           },
+          "verificacao": {
+            "description": "Verificação pelo risco (6.0.0). rapida, frente e completa: comandos por gate, em vetor de argumentos. caminhosDeRisco: globs que somam aos padrões. Sem o bloco, vale a trilha completa.",
+            "additionalProperties": false,
+            "properties": {
+              "rapida": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "pattern": "^(?!audit$)[a-z][a-z0-9:-]*$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "frente": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "pattern": "^(?!audit$)[a-z][a-z0-9:-]*$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "completa": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^(?!audit$)[a-z][a-z0-9:-]*$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "caminhosDeRisco": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "type": "object"
+          },
           "execution": {
             "additionalProperties": false,
             "properties": {

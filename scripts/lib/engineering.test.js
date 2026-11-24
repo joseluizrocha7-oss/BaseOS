@@ -232,3 +232,219 @@ test('gate syntax só entra onde não há build nem é projeto de outra stack', 
  for(const p of ['.next','out','coverage','.turbo','.cache','.nuxt','.output','.svelte-kit']){fs.mkdirSync(path.join(gerado,p));fs.writeFileSync(path.join(gerado,p,'x.js'),'const = ;');}
  assert.deepEqual(syntaxCheck(gerado),{checked:0,failures:[]});
 });
+
+// ---------- verificação pelo risco: escolha da trilha ----------
+
+const { spawnSync } = require('node:child_process');
+const eng = require('./engineering');
+const RAPIDA = { lint: ['node', '-e', '0'], build: ['node', '-e', '0'] };
+const FRENTE = { lint: ['node', '-e', '0'], 'test:relacionados': ['node', '-e', '0'] };
+const projetoComRapida = (extra = {}) => ({ id: 'app', type: 'software', root: '.', verificacao: { rapida: RAPIDA, ...extra } });
+const listaFixa = (...arquivos) => () => ({ ok: true, base: 'origin/main', arquivos: arquivos.map(arquivo => ({ arquivo, dentro: true })) });
+const naoDeveListar = () => { throw new Error('não devia listar arquivos'); };
+
+test('trilha: caminho de risco → completa, e diz qual arquivo decidiu', () => {
+  for (const arquivo of [
+    'db/migrations/0042_pedido.sql', 'prisma/schema.prisma', 'src/lib/auth/sessao.ts',
+    'src/payments/cobranca.ts', 'src/app/api/pedidos/route.ts', 'src/integrations/protheus.ts',
+    'src/lib/ai/prompt.ts', 'src/whatsapp/envio.ts', 'src/email/modelo.tsx', '.env.example',
+    'package.json', 'pnpm-lock.yaml', 'wrangler.toml', 'vercel.json', 'workers/fila.ts',
+  ]) {
+    const d = eng.decidirTrilha(projetoComRapida(), { trilha: 'auto', cwd: '.', listar: listaFixa('src/components/Botao.tsx', arquivo) });
+    assert.equal(d.trilha, 'completa', arquivo);
+    assert.equal(d.arquivoDecisivo, arquivo);
+    assert.match(d.motivo, new RegExp('arquivo de risco mudado: ' + arquivo.replace(/[.\\]/g, '\\$&')));
+  }
+});
+
+test('trilha: só tela, texto e layout → rápida', () => {
+  const d = eng.decidirTrilha(projetoComRapida(), {
+    trilha: 'auto', cwd: '.',
+    listar: listaFixa('src/components/Botao.tsx', 'src/styles/tema.css', 'src/app/page.tsx', 'README.md'),
+  });
+  assert.equal(d.trilha, 'rapida');
+  assert.equal(d.arquivoDecisivo, undefined);
+  assert.match(d.motivo, /4 arquivos mudados contra origin\/main.*nenhum em caminho de risco/);
+});
+
+test('trilha: sem config → completa, em qualquer opção', () => {
+  const semConfig = { id: 'app', type: 'software', root: '.' };
+  for (const trilha of [undefined, 'auto', 'rapida', 'frente', 'completa']) {
+    const d = eng.decidirTrilha(semConfig, { trilha, cwd: '.', listar: naoDeveListar });
+    assert.equal(d.trilha, 'completa', String(trilha));
+  }
+  assert.match(eng.decidirTrilha(semConfig, { trilha: 'auto', cwd: '.', listar: naoDeveListar }).motivo, /não declara verificacao\.rapida/);
+  // bloco só com completa: ainda não há rápida a rodar
+  const soCompleta = { ...semConfig, verificacao: { completa: { e2e: ['x'] } } };
+  assert.equal(eng.decidirTrilha(soCompleta, { trilha: 'auto', cwd: '.', listar: naoDeveListar }).trilha, 'completa');
+});
+
+test('trilha: sem a opção vale a completa, sem olhar o Git', () => {
+  const d = eng.decidirTrilha(projetoComRapida(), { cwd: '.', listar: naoDeveListar });
+  assert.equal(d.trilha, 'completa');
+  assert.match(d.motivo, /padrão/);
+});
+
+test('trilha: opção explícita vence o auto', () => {
+  const soTela = listaFixa('src/styles/tema.css');
+  const comRisco = listaFixa('db/migrations/001.sql');
+  assert.equal(eng.decidirTrilha(projetoComRapida(), { trilha: 'completa', cwd: '.', listar: naoDeveListar }).trilha, 'completa');
+  assert.equal(eng.decidirTrilha(projetoComRapida(), { trilha: 'rapida', cwd: '.', listar: soTela }).trilha, 'rapida');
+  const forcada = eng.decidirTrilha(projetoComRapida(), { trilha: 'rapida', cwd: '.', listar: comRisco });
+  assert.equal(forcada.trilha, 'rapida');
+  assert.match(forcada.aviso, /arquivo de risco mudado: db\/migrations\/001\.sql/);
+  assert.throws(() => eng.decidirTrilha(projetoComRapida(), { trilha: 'turbo' }), /trilha inválida/);
+});
+
+test('trilha frente: só por opção explícita; sem verificacao.frente usa a rápida, sem as duas a completa', () => {
+  const comFrente = projetoComRapida({ frente: FRENTE });
+  const soTela = listaFixa('src/styles/tema.css');
+  const d = eng.decidirTrilha(comFrente, { trilha: 'frente', cwd: '.', listar: soTela });
+  assert.equal(d.trilha, 'frente');
+  assert.match(d.motivo, /pedida com --trilha frente/);
+  // o auto nunca escolhe a frente
+  assert.equal(eng.decidirTrilha(comFrente, { trilha: 'auto', cwd: '.', listar: soTela }).trilha, 'rapida');
+  // sem verificacao.frente: usa a rápida
+  const semFrente = eng.decidirTrilha(projetoComRapida(), { trilha: 'frente', cwd: '.', listar: soTela });
+  assert.equal(semFrente.trilha, 'rapida');
+  assert.match(semFrente.motivo, /sem verificacao\.frente, usa a rápida/);
+  // só com frente declarada, ela roda; o auto cai na completa por falta de rápida
+  const soFrente = { id: 'app', type: 'software', root: '.', verificacao: { frente: FRENTE } };
+  assert.equal(eng.decidirTrilha(soFrente, { trilha: 'frente', cwd: '.', listar: soTela }).trilha, 'frente');
+  assert.equal(eng.decidirTrilha(soFrente, { trilha: 'auto', cwd: '.', listar: naoDeveListar }).trilha, 'completa');
+  // arquivo de risco avisa, mas a frente roda (a completa roda na junção)
+  const comRisco = eng.decidirTrilha(comFrente, { trilha: 'frente', cwd: '.', listar: listaFixa('src/payments/x.ts') });
+  assert.equal(comRisco.trilha, 'frente');
+  assert.match(comRisco.aviso, /src\/payments\/x\.ts/);
+});
+
+test('trilha: na dúvida, completa (Git falhou, nada mudou ou arquivo sem classe conhecida)', () => {
+  const falha = () => ({ ok: false, motivo: 'sem base para comparar' });
+  const nada = () => ({ ok: true, base: 'origin/main', arquivos: [] });
+  assert.match(eng.decidirTrilha(projetoComRapida(), { trilha: 'auto', cwd: '.', listar: falha }).motivo, /não deu para listar.*sem base/);
+  assert.match(eng.decidirTrilha(projetoComRapida(), { trilha: 'auto', cwd: '.', listar: nada }).motivo, /nenhum arquivo mudado/);
+  assert.equal(eng.decidirTrilha(projetoComRapida(), { trilha: 'auto', cwd: '.', listar: falha }).trilha, 'completa');
+  assert.equal(eng.decidirTrilha(projetoComRapida(), { trilha: 'auto', cwd: '.', listar: nada }).trilha, 'completa');
+  assert.equal(eng.arquivosMudados(null).ok, false);
+  assert.equal(eng.arquivosMudados('.', { base: '--output=x' }).ok, false);
+});
+
+test('trilha: caminhosDeRisco do projeto somam aos padrão; fora da pasta só valem os padrão', () => {
+  const p = projetoComRapida({ caminhosDeRisco: ['src/pedidos/**'] });
+  assert.equal(eng.decidirTrilha(p, { trilha: 'auto', cwd: '.', listar: listaFixa('src/pedidos/lista.tsx') }).trilha, 'completa');
+  assert.equal(eng.decidirTrilha(p, { trilha: 'auto', cwd: '.', listar: listaFixa('src/pagina.tsx') }).trilha, 'rapida');
+  const fora = arquivo => () => ({ ok: true, base: 'main', arquivos: [{ arquivo, dentro: false }] });
+  assert.equal(eng.decidirTrilha(p, { trilha: 'auto', cwd: '.', listar: fora('src/pedidos/x.tsx') }).trilha, 'rapida');
+  assert.equal(eng.decidirTrilha(p, { trilha: 'auto', cwd: '.', listar: fora('supabase/migrations/1.sql') }).trilha, 'completa');
+  assert.equal(eng.decidirTrilha(p, { trilha: 'auto', cwd: '.', listar: fora('saidas/analise.sql') }).trilha, 'rapida');
+});
+
+test('glob: *, **, ?, chaves, qualquer profundidade e maiúscula', () => {
+  assert.equal(eng.casaGlob('**/migrations/**', 'a/b/migrations/1.sql'), true);
+  assert.equal(eng.casaGlob('src/payments/**', 'outro/src/payments/a.ts'), false);
+  assert.equal(eng.casaGlob('wrangler.toml', 'apps/x/wrangler.toml'), true);
+  assert.equal(eng.casaGlob('/wrangler.toml', 'apps/x/wrangler.toml'), false);
+  assert.equal(eng.casaGlob('**/auth.*', 'src/author.ts'), false);
+  assert.equal(eng.casaGlob('src/{a,b}/*.ts', 'src/b/x.ts'), true);
+  assert.equal(eng.casaGlob('src/?.ts', 'src/ab.ts'), false);
+  assert.equal(eng.casaGlob('**/*.sql', 'db\\SEED.SQL'), true);
+  assert.equal(eng.casaGlob('migrations/', 'x/migrations/1.sql'), true);
+});
+
+function plano(extra = {}) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-trilha-'));
+  fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ scripts: { lint: 'x', test: 'x', build: 'x' } }));
+  const projeto = { id: 'app', type: 'software', root: '.', ...extra };
+  return { projeto, plano: montarPlanoProjeto(tmp, projeto, 'linux') };
+}
+
+test('plano da trilha rápida e da frente roda só o declarado e herda os erros de estrutura', () => {
+  const { projeto, plano: base } = plano({ verificacao: { rapida: RAPIDA, frente: FRENTE } });
+  const rapido = eng.aplicarTrilha(base, projeto, { trilha: 'rapida', motivo: 'm' });
+  assert.deepEqual(Object.keys(rapido.gates), ['lint', 'build']);
+  assert.deepEqual(rapido.requiredGates, ['lint', 'build']);
+  assert.equal(rapido.executable, true);
+  assert.equal(rapido.error, undefined);
+  assert.equal(rapido.trilha, 'rapida');
+  const frente = eng.aplicarTrilha(base, projeto, { trilha: 'frente', motivo: 'm' });
+  assert.deepEqual(Object.keys(frente.gates), ['lint', 'test:relacionados']);
+  assert.equal(frente.trilha, 'frente');
+  // a completa continua com os portões de hoje
+  const completo = eng.aplicarTrilha(base, projeto, { trilha: 'completa', motivo: 'm' });
+  assert.deepEqual(Object.keys(completo.gates), ['lint', 'test', 'build']);
+  // erro de estrutura reprova também a rápida
+  const quebrado = eng.aplicarTrilha({ ...base, errosBase: ['package.json inválido'] }, projeto, { trilha: 'rapida', motivo: 'm' });
+  assert.equal(quebrado.executable, false);
+  assert.match(quebrado.error, /package\.json inválido/);
+  // root inexistente (sem errosBase) não vira executável por causa da rápida
+  const semRoot = eng.aplicarTrilha({ id: 'x', gates: {}, error: 'root não encontrado' }, projeto, { trilha: 'rapida', motivo: 'm' });
+  assert.equal(semRoot.error, 'root não encontrado');
+});
+
+test('verificacao.completa troca comandos sobre os portões de hoje; sem o bloco nada muda', () => {
+  const { plano: padrao } = plano();
+  assert.deepEqual(padrao.gates.test, ['npm', 'run', 'test']);
+  const { plano: comBloco } = plano({ verificacao: { completa: { test: ['node', 'bateria.js'], e2e: ['node', 'e2e.js'] } } });
+  assert.deepEqual(comBloco.gates.test, ['node', 'bateria.js']);
+  assert.deepEqual(comBloco.gates.e2e, ['node', 'e2e.js']);
+  assert.deepEqual(comBloco.gates.lint, ['npm', 'run', 'lint']);
+});
+
+test('evidência registra a trilha e rápida ou frente não valem como prova de release', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-eng-'));
+  fs.writeFileSync(path.join(tmp, 'baseos.config.json'), '{}');
+  const verde = trilha => ({
+    ok: true, status: 'passed', trilha, requiredGates: ['lint'],
+    gates: [{ name: 'lint', status: 'passed', exitCode: 0 }],
+  });
+  const completa = eng.createEvidence(tmp, [], [verde('completa')]);
+  assert.equal(completa.trilha, 'completa');
+  assert.equal(eng.checkEvidence(tmp, completa).ok, true);
+  const rapida = eng.createEvidence(tmp, [], [verde('rapida')]);
+  assert.equal(rapida.trilha, 'rapida');
+  const conferencia = eng.checkEvidence(tmp, rapida);
+  assert.equal(conferencia.ok, false);
+  assert.match(conferencia.errors.join(' '), /trilha rápida não vale como prova de release/);
+  const frente = eng.createEvidence(tmp, [], [verde('frente')]);
+  assert.equal(frente.trilha, 'frente');
+  assert.match(eng.checkEvidence(tmp, frente).errors.join(' '), /trilha frente não vale como prova de release/);
+  assert.equal(eng.createEvidence(tmp, [], [verde('rapida'), verde('completa')]).trilha, 'mista');
+  assert.equal(eng.createEvidence(tmp, [], []).trilha, 'completa');
+});
+
+test('arquivosMudados junta commits da branch, árvore de trabalho e arquivos novos', () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-git-'));
+  const git = (...args) => {
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.t', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const grava = (rel, texto = 'x') => { fs.mkdirSync(path.dirname(path.join(repo, rel)), { recursive: true }); fs.writeFileSync(path.join(repo, rel), texto); };
+  git('init', '-q', '-b', 'main');
+  grava('app/src/a.ts'); grava('app/src/b.ts'); grava('docs/leia.md');
+  git('add', '.'); git('commit', '-q', '-m', 'base');
+  git('checkout', '-q', '-b', 'feature');
+  grava('app/db/migrations/001.sql'); git('add', '.'); git('commit', '-q', '-m', 'migração');
+  grava('app/src/a.ts', 'mudou');
+  fs.rmSync(path.join(repo, 'app/src/b.ts'));
+  grava('app/src/novo.ts'); grava('docs/outro.md');
+  const r = eng.arquivosMudados(path.join(repo, 'app'));
+  assert.equal(r.ok, true, r.motivo);
+  assert.equal(r.base, 'main');
+  const dentro = r.arquivos.filter(a => a.dentro).map(a => a.arquivo);
+  assert.deepEqual(dentro, ['db/migrations/001.sql', 'src/a.ts', 'src/b.ts', 'src/novo.ts']);
+  assert.deepEqual(r.arquivos.filter(a => !a.dentro).map(a => a.arquivo), ['docs/outro.md']);
+  assert.equal(eng.arquivosMudados(path.join(repo, 'app'), { base: 'nao-existe' }).ok, false);
+  assert.equal(eng.arquivosMudados(fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-semgit-'))).ok, false);
+});
+
+test('comandos de verificacao com npm viram node + npm-cli.js no Windows e ficam como estão no resto', () => {
+  assert.deepEqual(eng.comandoPortatil(['npm', 'run', 'lint'], 'linux'), ['npm', 'run', 'lint']);
+  const win = eng.comandoPortatil(['npm', 'run', 'lint'], 'win32');
+  assert.equal(win[0], process.execPath);
+  assert.match(win[1], /npm-cli\.js$/);
+  assert.deepEqual(win.slice(2), ['run', 'lint']);
+  assert.deepEqual(eng.comandoPortatil(['node', 'x.js'], 'win32'), ['node', 'x.js']);
+  const { projeto, plano: base } = plano({ verificacao: { frente: { lint: ['npm', 'run', 'lint'] } } });
+  assert.deepEqual(eng.aplicarTrilha(base, projeto, { trilha: 'frente', motivo: 'm' }, 'linux').gates.lint, ['npm', 'run', 'lint']);
+  assert.equal(eng.aplicarTrilha(base, projeto, { trilha: 'frente', motivo: 'm' }, 'win32').gates.lint[0], process.execPath);
+});

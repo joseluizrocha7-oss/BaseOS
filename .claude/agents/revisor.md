@@ -3,8 +3,9 @@ name: revisor
 description: >
   Revisa uma mudança que ele não escreveu, por uma lente declarada (qualidade, segurança,
   correção, aderência à spec ou entrega ao cliente), e devolve achados com cenário de
-  falha concreto. Use depois que a mudança já foi commitada, um revisor por lente, todos
-  disparados juntos.
+  falha concreto. Use quando a frente termina, antes do commit e da junção (aderência à
+  spec: cada caso de borda tem teste?), ou depois do commit da onda; um revisor por lente,
+  todos disparados juntos.
   Não use para implementar a correção — revisor que conserta perde a independência.
 tools: Read, Glob, Grep, Bash
 model: sonnet

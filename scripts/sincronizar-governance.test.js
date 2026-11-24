@@ -59,6 +59,11 @@ test('sync propaga hooks e alegações sem tocar permissões nem o arquivo do cl
     const comandos = settings.hooks.PreToolUse.flatMap(entry => entry.hooks.map(hook => hook.command)).join('\n');
     assert.match(comandos, /proteger-quarentena\.js/);
     assert.match(comandos, /checkpoint-publicacao\.js/);
+    const comandosStop = settings.hooks.Stop.flatMap(entry => entry.hooks.map(hook => hook.command)).join('\n');
+    assert.match(comandosStop, /portao-frente\.js/, 'o sync leva o hook Stop do portão da frente');
+    for (const arquivo of ['scripts/hooks/portao-frente.js', 'scripts/lib/portao-frente.js', 'scripts/lib/portao-frente.test.js']) {
+      assert.equal(fs.existsSync(path.join(root, arquivo)), true, arquivo);
+    }
     assert.equal(fs.existsSync(path.join(root, 'scripts', 'hooks', 'proteger-quarentena.js')), true);
     assert.equal(fs.existsSync(path.join(root, 'scripts', 'lib', 'hooks.js')), true);
     assert.equal(fs.existsSync(alegacoes), true, 'cliente antigo recebe o registro de alegações');

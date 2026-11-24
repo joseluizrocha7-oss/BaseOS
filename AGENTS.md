@@ -172,6 +172,16 @@ tarefas sem dependência entre si **e** com conjuntos de arquivo que não se cru
 - Respeite o modo White Label definido em `baseos.config.json`.
 - Mantenha a separação entre o template BaseOS e os dados privados de cada cliente.
 - Projeto de engenharia só é dado como pronto depois de `npm run engenharia:verify` produzir evidência verde.
+- **Verificação pelo risco: trilha rápida ou completa.** Escolha a trilha com `npm run engenharia:verify -- --trilha rapida|frente|completa|auto`. Sem `--trilha`, roda a completa. A configuração fica em `verificacao` de cada projeto no `baseos.config.json`.
+  - **Trilha rápida** (~15 min) para tela, texto, layout e ajuste que não mexe em banco, autenticação, pagamento, integração externa (ERP, API), IA nem mensagem a terceiros. Antes de publicar na homologação: lint, typecheck, os testes ligados aos arquivos mudados, build e os testes de tela dos caminhos principais. A bateria inteira roda depois de publicar, sem segurar. Se ela falhar, corrija na hora.
+  - **Trilha completa** antes de publicar para todo o resto: migração de banco, autenticação, pagamento, ERP ou API externa, IA, WhatsApp e e-mail.
+  - **Produção:** sempre a trilha completa, depois da conferência na homologação. Evidência da rápida ou da frente não vale como prova de release.
+  - Na dúvida sobre o risco, use a completa. O `--trilha auto` olha os arquivos mudados: caminho de risco → completa; senão → rápida.
+  - **A frente testa só a área dela** (`--trilha frente`): os testes ligados aos arquivos que mudou, lint, typecheck e build. A bateria inteira roda **uma vez por rodada**, na junção das frentes, por quem orquestra.
+  - **No máximo 3 frentes em paralelo** na mesma máquina. Mais que isso divide processador e memória e gera conflito na junção.
+  - **Banco de teste próprio por frente.** Nunca um banco de teste dividido entre frentes: a migração de uma quebra os testes da outra.
+  - **Portão da frente (hook `Stop`, só no Claude Code):** quando o agente tenta encerrar, o hook roda `verificacao.frente`. Se falhar, sai com código 2 e o agente continua para corrigir. Sem `verificacao.frente` no `baseos.config.json`, não faz nada. Desligar: `BASEOS_PORTAO_FRENTE=0`. Nas outras ferramentas, rode `--trilha frente` à mão antes de encerrar.
+  - **Revisão independente antes de juntar:** antes do commit de cada frente, um revisor que não escreveu o código confere a mudança contra a spec. Cada caso de borda da spec tem teste? Ignore estilo.
 - Publicação em rede social, envio a cliente ou outra ação externa em nome da marca exige aprovação explícita do conteúdo e dos canais na mesma conversa; autorização genérica para trabalhar não vale como aprovação de publicação.
 - Comandos automatizados de publicação devem permanecer em `permissions.ask` no `.claude/settings.json` do projeto. Regras globais de `autoMode` são opcionais e nunca são escritas pelo bootstrap de `/instalar`.
 - Texto em nome da marca só afirma o que está em *Comprovadas* de `_memoria/alegacoes.md`; alegação em *A comprovar* ou ausente do arquivo pede a prova ao usuário em vez de ser parafraseada ou suavizada.
