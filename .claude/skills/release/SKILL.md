@@ -104,8 +104,29 @@ Pendente: preencher "Subiu em" depois do deploy
 
 ---
 
+## Desligar servidor, domínio ou projeto
+
+Versão que aposenta ambiente (homologação antiga, domínio, projeto na hospedagem) lista antes
+quem aponta para ele. Um formulário, webhook ou automação esquecida para de entregar dado sem
+erro visível.
+
+1. Procure o endereço no código e nos scripts de fora do repositório: Apps Script, webhook,
+   formulário, automação. Confira também as propriedades salvas desses scripts
+2. Leia o log de acesso dos últimos 7 dias. Quem ainda chama o endereço é dependência
+3. Pause antes de apagar. Confira por 1 dia útil que nada parou de chegar
+4. Só então apague. Apagar projeto, banco, balde ou repositório pede o "sim" do operador
+
+Integração que traz dado de fora ganha alerta de chegada parada: avise quando a fonte passar
+do tempo normal sem registro novo. Servidor no ar não prova que o dado chega.
+
+---
+
 ## Regras
 
+- Produção pede o "sim" do operador na conversa. Depois de publicar, avise: commit, o que
+  subiu e o resultado
+- A evidência da trilha completa vale só para o commit em que rodou, com a árvore limpa.
+  Commit diferente roda de novo
 - Produção sempre na trilha completa (`npm run engenharia:verify -- --trilha completa`). A rápida
   serve para publicar na homologação; evidência dela ou da frente não libera release
 - Checklist com item não marcado **bloqueia o deploy**. Item que não se aplica vira

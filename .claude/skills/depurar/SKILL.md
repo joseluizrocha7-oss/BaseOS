@@ -169,6 +169,11 @@ gente está mantendo por inércia? Vale refatorar em vez de seguir remendando?
 Isso se conversa com o dono da decisão antes da quarta tentativa, e o que sair vira `/adr`
 — porque é decisão de arquitetura, não conserto.
 
+**Antes disso, um limite mais curto:** defeito alto que o `revisor` apontou em 2 revisões no
+mesmo ponto já pede desenho novo. Não remende pela terceira vez. Chame o agente
+`investigador` (só leitura) com o resultado esperado, o sintoma e as evidências. Escreva o
+desenho novo e o motivo antes de codar.
+
 ---
 
 ## Bandeiras vermelhas — parar e voltar à Fase 1

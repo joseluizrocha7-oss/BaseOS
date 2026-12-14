@@ -287,6 +287,7 @@ const HOOKS_PRODUTO = {
   PreToolUse: [
     { matcher: 'Edit|Write|MultiEdit', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/hooks/proteger-quarentena.js"', timeout: 10 }] },
     { matcher: 'Bash', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/hooks/checkpoint-publicacao.js"', timeout: 10 }] },
+    { matcher: 'Bash|PowerShell', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/hooks/proteger-apagar.js"', timeout: 10 }] },
   ],
 };
 const avisosHook = out => out.findings.filter(f => /^SEG_HOOK/.test(f.id));
@@ -301,7 +302,7 @@ test('hooks de enforcement presentes não geram achado', () => {
 
 test('hook de enforcement ausente ou apontando para outro comando vira AVISO nomeado', () => {
   const root = fixture();
-  const semPublicacao = { PreToolUse: [HOOKS_PRODUTO.PreToolUse[0], { matcher: 'Bash', hooks: [{ type: 'command', command: 'node outro.js' }] }] };
+  const semPublicacao = { PreToolUse: [HOOKS_PRODUTO.PreToolUse[0], { matcher: 'Bash', hooks: [{ type: 'command', command: 'node outro.js' }] }, HOOKS_PRODUTO.PreToolUse[2]] };
   write(root, '.claude/settings.json', JSON.stringify({ hooks: semPublicacao }));
   const out = governance().analisarSeguranca(root);
   const achados = avisosHook(out);
@@ -313,7 +314,32 @@ test('hook de enforcement ausente ou apontando para outro comando vira AVISO nom
 
   const vazio = fixture();
   write(vazio, '.claude/settings.json', JSON.stringify({ permissions: {} }));
-  assert.equal(avisosHook(governance().analisarSeguranca(vazio)).filter(f => f.id === 'SEG_HOOK_ENFORCEMENT_AUSENTE').length, 2);
+  assert.equal(avisosHook(governance().analisarSeguranca(vazio)).filter(f => f.id === 'SEG_HOOK_ENFORCEMENT_AUSENTE').length, 4);
+
+  // Sem o hook do apagar: um aviso por ferramenta (Bash e PowerShell).
+  const semApagar = fixture();
+  write(semApagar, '.claude/settings.json', JSON.stringify({ hooks: { PreToolUse: HOOKS_PRODUTO.PreToolUse.slice(0, 2) } }));
+  const faltando = avisosHook(governance().analisarSeguranca(semApagar));
+  assert.equal(faltando.length, 2);
+  assert.ok(faltando.every(f => /proteger-apagar/.test(f.message) && f.severity === 'AVISO'));
+  assert.deepEqual(faltando.map(f => /\((?:PreToolUse), (\w+)\)/.exec(f.message)[1]).sort(), ['Bash', 'PowerShell']);
+});
+
+test('proteger-apagar só no matcher Bash deixa o PowerShell sem trava e vira AVISO', () => {
+  const root = fixture();
+  const soBash = [
+    HOOKS_PRODUTO.PreToolUse[0],
+    HOOKS_PRODUTO.PreToolUse[1],
+    { matcher: 'Bash', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/scripts/hooks/proteger-apagar.js"', timeout: 10 }] },
+  ];
+  write(root, '.claude/settings.json', JSON.stringify({ hooks: { PreToolUse: soBash } }));
+  const out = governance().analisarSeguranca(root);
+  const achados = avisosHook(out);
+  assert.equal(achados.length, 1);
+  assert.equal(achados[0].id, 'SEG_HOOK_ENFORCEMENT_AUSENTE');
+  assert.equal(achados[0].severity, 'AVISO');
+  assert.match(achados[0].message, /proteger-apagar.*PowerShell/);
+  assert.equal(out.alertas, 0);
 });
 
 test('disableAllHooks no settings local vira AVISO de hooks desligados', () => {

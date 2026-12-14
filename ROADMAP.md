@@ -8,7 +8,22 @@
 
 ## Decisões tomadas
 
+### 2026-12-14 — 7.0.0: regras globais portáteis, mods opcionais e modelo por papel
+- **Decisão:** aceita a ADR 0011. Entram no produto as regras globais que não dependem da
+  máquina de desenvolvimento, o hook `proteger-apagar` no lugar do `deny` de `rm -rf`, 6 mods
+  num marketplace opcional e os agentes `auxiliar` (Haiku) e `investigador` (Fable), com o
+  `revisor` no Opus.
+- **Mods que ficaram de fora:** `savvy-progress`, `claude-skins`, `file-tree`, `cache-tax` e
+  `replay-theater` (cosméticos) e `jev-sombra` (eval pessoal de modelo).
+- **Regras que ficaram de fora:** RTK, graphify, máscara e conferência de segredo
+  (`mascarar.mjs`, `chaves.mjs`), GPU, transcrição, gasto medido por `uso-tokens.py`, hook de
+  contexto grande e a exceção de produção pela prova `hlg-validado`. Todas dependem de
+  ferramenta instalada só na máquina de desenvolvimento.
+- **Status:** ativa
+
 ### 2026-10-20 — Modelo por tarefa: não adotado; ruflo avaliado e não instalado
+- **Revogada em 2026-12-14 (ADR 0011):** os agentes passam a ter modelo por papel. O ruflo
+  continua fora pelos mesmos motivos.
 - **Decisão do dono, contra recomendação:** o `/paralelizar` não escolhe modelo por tarefa. Fica
   como está: a conversa principal no modelo mais capaz, os quatro agentes com o modelo fixo no
   cabeçalho (`model: sonnet`).
@@ -534,6 +549,16 @@ Depende de `scripts/` estar visível para o agente (feito) e, para vídeo, do `y
   **Ainda não removido, e a remoção não é de uma linha:** a checagem 6 do `verificar.js` exige que os
   dois arquivos sejam idênticos, então apagar um quebra o verificador. O que de fato protege leitura
   hoje é o `deny` do `.claude/settings.json` (`.env`, `*.pem`, `*.key`, `credentials.json`, `secrets.json`).
+
+### Candidatos da 7.x
+
+- **Exceção de produção pela prova de homologação.** Portar `hlg-validado` e a leitura da prova
+  para um hook do produto. Só então a regra "produção sem sim quando o mesmo commit passou na
+  homologação" pode entrar no `CLAUDE.md`. O `faixa-producao` já lê a prova.
+- **Máscara de segredo no produto.** Um `npm run mascarar -- <comando>` que troca valor de segredo
+  por `[*** NOME]` e mantém o código de saída, e um vigia `PostToolUse` que alerta segredo na saída.
+- **Skills `site-estatico` e `engenharia-ia`.** Versão nos arquivos citados no HTML (`style.css?v=2`)
+  e eval antes e depois de mudar prompt ou modelo. Hoje vivem só na máquina de desenvolvimento.
 
 ### Próximas frentes acordadas
 

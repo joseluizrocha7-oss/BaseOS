@@ -1,10 +1,11 @@
 ---
 name: seo
 description: >
-  Trabalho completo de busca em oito etapas — demanda, concorrência, perfil no Google,
-  ajustes no site, pauta de conteúdo, mídia paga, rotina de acompanhamento e presença nas
-  respostas de IA. Dispare com "/seo", "quero aparecer no google", "pesquisa de palavra-chave",
-  "análise de concorrência", "google meu negócio", "aparecer no chatgpt".
+  Trabalho completo de busca em nove etapas — demanda, concorrência, perfil no Google,
+  ajustes no site, pauta de conteúdo, mídia paga, rotina de acompanhamento, presença nas
+  respostas de IA e experiência da página. Dispare com "/seo", "quero aparecer no google",
+  "pesquisa de palavra-chave", "análise de concorrência", "google meu negócio",
+  "aparecer no chatgpt", "core web vitals".
 ---
 
 # /seo — Presença em buscadores e em IAs
@@ -20,6 +21,20 @@ Pesquisa é feita com WebSearch e WebFetch — nada aqui sai de estimativa de ca
 **`templates/referencias/seo-tecnico.md`** guarda os números e as tags: tamanho de título e
 descrição, regras de canonical, tipos de dado estruturado, configuração de Search Console e
 Bing, rastreadores de IA e marcação de campanha. Consultar de lá em vez de repetir aqui.
+
+**`templates/referencias/seo/`** guarda o que a documentação oficial afirma, com a URL de cada
+regra (`fundamentos-google.md`), o que cada ferramenta prova (`ferramentas.md`) e as afirmações
+de mercado já conferidas (`alegacoes-seo.md`).
+
+Ordem de precedência quando as fontes discordarem:
+
+1. Documentação oficial do Google.
+2. Medição no próprio projeto (Search Console, PageSpeed).
+3. Estimativa de ferramenta de terceiro.
+4. Curso, vídeo ou post — hipótese, nunca regra.
+
+Afirmação que o cliente trouxer de vídeo ou curso entra em `alegacoes-seo.md` antes de virar
+tarefa. Sem fonte primária, trate como hipótese e diga isso a ele.
 
 ## Delegação
 
@@ -149,13 +164,24 @@ A cada trimestre: refazer a leitura de concorrência e revisar a pauta.
 
 ## Etapa 8 · Presença nas IAs
 
-Quem pergunta ao ChatGPT, ao Gemini, ao Perplexity ou ao Copilot não vê página de resultado.
-Aparecer nessas respostas exige outro preparo.
+São duas superfícies diferentes. Separe as duas no relatório, porque a medição muda.
 
-Testar os dez termos principais nas ferramentas e registrar se o negócio é citado, e em que
+**A. IA dentro da Busca do Google** (AI Overviews e AI Mode). O Google afirma que não existe
+técnica dedicada: nada de `llms.txt`, de reescrever para modelo, de "chunking" nem de schema
+próprio para IA. Vale o mesmo trabalho das etapas 4 e 5. Medição: Search Console, onde o
+clique vindo dessas superfícies entra no relatório de Desempenho, sem recorte próprio. A fonte
+está na seção 2.9 de `templates/referencias/seo/fundamentos-google.md`.
+
+**B. Assistentes fora do Google** (ChatGPT, Perplexity, Copilot). Não há painel. A medição é
+teste manual, repetido.
+
+Testar os dez termos principais nas duas superfícies e registrar se o negócio é citado, e em que
 contexto. Ajustar o conteúdo para responder de forma direta nas primeiras linhas de cada seção
-— modelo extrai trecho curto, não parágrafo de aquecimento. Usar cabeçalho em forma de pergunta,
-dado concreto com número e data, e FAQ marcada em JSON-LD.
+— modelo extrai trecho curto, não parágrafo de aquecimento. Usar cabeçalho em forma de pergunta
+e dado concreto com número e data.
+
+Não marque `FAQPage` nem `HowTo` para isso. Os dois foram descontinuados como resultado
+aprimorado — datas e fonte em `templates/referencias/seo/alegacoes-seo.md`.
 
 Decidir com o cliente o acesso dos rastreadores de IA no `robots.txt`: liberar aumenta a chance
 de citação, bloquear preserva o conteúdo. Quem quer aparecer, libera. A lista de agentes
@@ -170,6 +196,40 @@ Repetir o teste a cada 30 dias, já que não existe painel de medição.
 > previsível — e não vender `llms.txt` como garantia: é padrão emergente, sem adoção confirmada.
 
 → `seo/08-geo-otimizacao-ia.md`
+
+## Etapa 9 · Experiência e conversão
+
+Posição sem conversão não paga a conta. Esta etapa mede a página e o caminho até a ação.
+
+**Medir o desempenho de campo.** Use o PageSpeed Insights e o relatório de Core Web Vitals do
+Search Console. Dado de campo decide onde agir. Dado de laboratório serve para depurar antes de
+publicar. Limiares oficiais, no percentil 75, separados entre celular e computador:
+
+| Métrica | Bom até | Ruim acima de |
+|---|---|---|
+| LCP (carregamento) | 2,5 s | 4,0 s |
+| INP (resposta ao toque) | 200 ms | 500 ms |
+| CLS (estabilidade visual) | 0,1 | 0,25 |
+
+Fonte de cada número na seção 3 de `templates/referencias/seo/fundamentos-google.md`.
+
+Dois avisos que evitam promessa errada ao cliente:
+
+1. Nota alta não garante primeira posição. A documentação não informa o peso frente à relevância.
+2. O Lighthouse não mede INP. Ele usa outra métrica de laboratório. Compare sempre com o campo.
+
+**Revisar o caminho de conversão do tráfego orgânico.** Defina o que conta como conversão antes
+de medir: envio de formulário, clique no WhatsApp, ligação, compra. Confira, em celular:
+
+1. A ação principal aparece sem rolagem, e o texto dela diz o que acontece depois.
+2. O formulário pede o mínimo. Cada campo a mais derruba envio.
+3. O telefone e o WhatsApp abrem com um toque.
+4. A página carrega o conteúdo principal antes de qualquer banner ou aviso.
+5. A conversão registra de verdade — teste ponta a ponta, não suposição.
+
+Em negócio local, compare com o perfil no Google: ligação e rota saem de lá, não do site.
+
+→ `seo/09-experiencia-conversao.md`
 
 ---
 

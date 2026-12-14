@@ -1,0 +1,9 @@
+{
+  "name": "frentes",
+  "version": "0.2.1",
+  "description": "Várias abas do claude na mesma pasta: avisa da outra frente, manda a sessão para um worktree próprio, prepara o worktree (.env, dependências, porta), limita a 3 frentes, junta a frente na pasta principal (/frentes juntar) e fecha o worktree (/frentes fechar).",
+  "author": {
+    "name": "BaseOS"
+  },
+  "types": "./types/index.d.ts"
+}

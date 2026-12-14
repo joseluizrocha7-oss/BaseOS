@@ -64,10 +64,14 @@ Sempre em JSON-LD dentro de `<script type="application/ld+json">`. Os tipos que 
 |---|---|
 | `LocalBusiness` | Negócio com endereço físico e área de atendimento |
 | `Organization` | Marca sem ponto de venda ao público |
-| `FAQPage` | Bloco de perguntas frequentes reais da página |
 | `Article` | Conteúdo de blog |
 | `BreadcrumbList` | Navegação hierárquica |
 | `Service` / `Product` | Oferta com preço ou faixa de preço |
+
+**Não use `FAQPage` nem `HowTo`.** O FAQ deixou de aparecer na Pesquisa em 07/05/2026 e a
+documentação saiu em 15/06/2026. O HowTo saiu em 14/09/2023. Os dois continuam válidos como
+marcação, mas não geram mais resultado aprimorado — marcar não entrega nada ao cliente. Fonte e
+data em `seo/alegacoes-seo.md`.
 
 O conteúdo marcado precisa **estar visível na página**. Marcar o que o visitante não vê é
 motivo de penalização manual.
@@ -242,6 +246,10 @@ negócio.
 - Referência de volume: 5 a 10 links locais de qualidade por mês para negócio pequeno
 
 ### Por que isso mudou de importância
+
+> **Números de fonte secundária — tratar como referência de mercado, não como regra.** Nenhum
+> deles vem de documentação do Google. Use para dimensionar a conversa, nunca como promessa ao
+> cliente. Antes de citar, confira se o estudo ainda está publicado e qual era a amostra.
 
 45% das pessoas já usam IA para recomendação local, contra 6% pouco tempo atrás
 (BrightLocal 2026). E a conversão de quem chega por indicação do ChatGPT é de 15,9%, contra

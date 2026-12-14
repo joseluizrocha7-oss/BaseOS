@@ -1,0 +1,8 @@
+{
+  "name": "guarda-acento",
+  "version": "0.1.0",
+  "description": "Nega gravar texto acentuado por heredoc, printf, echo >, tee ou sed -i no Git Bash, e Set-Content sem -Encoding utf8 no PowerShell.",
+  "author": {
+    "name": "BaseOS"
+  }
+}

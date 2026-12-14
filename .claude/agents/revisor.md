@@ -8,7 +8,7 @@ description: >
   todos disparados juntos.
   Não use para implementar a correção — revisor que conserta perde a independência.
 tools: Read, Glob, Grep, Bash
-model: sonnet
+model: opus
 ---
 
 # Revisor

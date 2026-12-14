@@ -3,9 +3,12 @@
 /**
  * Regras puras dos hooks de enforcement do Claude Code (ADR 0006).
  *
- * Os dois hooks do produto são trava de segurança e falham FECHADO: evento que
- * não dá para avaliar vira recusa (quarentena) ou pergunta (publicação), nunca
- * liberação. Hook futuro de conveniência nasce fail-open e documenta isso.
+ * Os hooks de quarentena e de publicação são trava de segurança e falham
+ * FECHADO: evento que não dá para avaliar vira recusa (quarentena) ou pergunta
+ * (publicação), nunca liberação. O proteger-apagar (scripts/lib/apagar.js,
+ * 7.0.0) falha ABERTO de propósito: travar a limpeza por erro do hook é o mal
+ * que ele substitui (o deny de rm -rf). Hook de conveniência nasce fail-open e
+ * documenta isso.
  *
  * Contrato conferido em saidas/evidencias/hooks-claude-code-2026-09-19.md: no
  * Windows o file_path chega absoluto e com barra invertida, e o desligamento

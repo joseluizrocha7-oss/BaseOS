@@ -28,7 +28,7 @@ test('superfícies distribuíveis não carregam identidade pessoal nem staging f
 test('versão final é consistente nas fontes principais', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const config = JSON.parse(fs.readFileSync(path.join(root, 'baseos.config.json'), 'utf8'));
-  assert.equal(pkg.version, '6.0.0');
-  assert.equal(config.versaoBaseOS, '6.0.0');
+  assert.equal(pkg.version, '7.0.0');
+  assert.equal(config.versaoBaseOS, '7.0.0');
   assert.equal(config.schemaVersion, 3);
 });

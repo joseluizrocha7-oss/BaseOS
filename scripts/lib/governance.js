@@ -176,6 +176,9 @@ function encontrarPermissoes(root, settingsFiles) {
 const HOOKS_ENFORCEMENT = [
   { script: 'scripts/hooks/proteger-quarentena.js', ferramenta: 'Write' },
   { script: 'scripts/hooks/checkpoint-publicacao.js', ferramenta: 'Bash' },
+  // Um matcher só com Bash deixa o apagar recursivo do PowerShell sem trava.
+  { script: 'scripts/hooks/proteger-apagar.js', ferramenta: 'Bash' },
+  { script: 'scripts/hooks/proteger-apagar.js', ferramenta: 'PowerShell' },
 ];
 
 function encontrarHooksEnforcement(root) {
@@ -214,7 +217,7 @@ function encontrarHooksEnforcement(root) {
       severity: 'AVISO',
       file: rel(root, file),
       line: 1,
-      message: 'disableAllHooks está ligado: as travas de quarentena e de publicação não rodam.',
+      message: 'disableAllHooks está ligado: as travas de quarentena, de publicação e de apagar recursivo não rodam.',
       remediation: 'Remova disableAllHooks quando o fluxo que exigiu o desligamento terminar.',
     });
   }

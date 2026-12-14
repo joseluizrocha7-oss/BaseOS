@@ -1,0 +1,9 @@
+{
+  "name": "faixa-producao",
+  "version": "0.1.1",
+  "description": "Faixa vermelha quando um comando atinge produção (deploy, migração, push para main com deploy automático), com a situação da prova de homologação do commit. Não bloqueia nada.",
+  "author": {
+    "name": "BaseOS"
+  },
+  "types": "./types/index.d.ts"
+}

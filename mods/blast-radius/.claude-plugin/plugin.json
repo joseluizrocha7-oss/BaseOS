@@ -1,0 +1,8 @@
+{
+  "name": "blast-radius",
+  "version": "0.1.1",
+  "description": "Confirmação antes de comando destrutivo (SQL, git, deploy) no Bash e no PowerShell, com lista dos alvos. Apagar arquivo não pergunta: no BaseOS, o hook proteger-apagar nega o que não tem volta.",
+  "author": {
+    "name": "BaseOS"
+  }
+}

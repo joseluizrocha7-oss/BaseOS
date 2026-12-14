@@ -59,6 +59,12 @@ test('sync propaga hooks e alegações sem tocar permissões nem o arquivo do cl
     const comandos = settings.hooks.PreToolUse.flatMap(entry => entry.hooks.map(hook => hook.command)).join('\n');
     assert.match(comandos, /proteger-quarentena\.js/);
     assert.match(comandos, /checkpoint-publicacao\.js/);
+    assert.match(comandos, /proteger-apagar\.js/);
+    const matcherApagar = settings.hooks.PreToolUse.find(entry => entry.hooks.some(hook => /proteger-apagar\.js/.test(hook.command))).matcher;
+    assert.equal(matcherApagar, 'Bash|PowerShell', 'o sync leva o matcher do apagar com o PowerShell');
+    for (const arquivo of ['scripts/hooks/proteger-apagar.js', 'scripts/lib/apagar.js', 'scripts/lib/apagar.test.js']) {
+      assert.equal(fs.existsSync(path.join(root, arquivo)), true, arquivo);
+    }
     const comandosStop = settings.hooks.Stop.flatMap(entry => entry.hooks.map(hook => hook.command)).join('\n');
     assert.match(comandosStop, /portao-frente\.js/, 'o sync leva o hook Stop do portão da frente');
     for (const arquivo of ['scripts/hooks/portao-frente.js', 'scripts/lib/portao-frente.js', 'scripts/lib/portao-frente.test.js']) {
@@ -77,6 +83,43 @@ test('sync propaga hooks e alegações sem tocar permissões nem o arquivo do cl
     assert.equal(fs.readFileSync(alegacoes, 'utf8'), proprio);
     assert.equal(fs.existsSync(`${alegacoes}.baseos-novo`), false);
     assert.equal(fs.readFileSync(settingsFile, 'utf8'), antes, 'segunda passada não reescreve o settings');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+const ARQUIVOS_SEO = [
+  'templates/referencias/seo-tecnico.md',
+  'templates/referencias/seo/LEIA-ME.md',
+  'templates/referencias/seo/alegacoes-seo.md',
+  'templates/referencias/seo/ferramentas.md',
+  'templates/referencias/seo/fundamentos-google.md',
+];
+
+test('sync leva os arquivos de SEO citados pelo /seo e não sobrescreve o que o cliente mudou', () => {
+  const template = path.resolve(__dirname, '..');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'baseos-sync-seo-'));
+  fs.mkdirSync(path.join(root, '_memoria'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'baseos.config.json'), JSON.stringify({ role: 'client', versaoBaseOS: '5.0.0' }, null, 2));
+  const run = () => spawnSync(process.execPath, [path.resolve(__dirname, 'sincronizar.js'), root, '--aplicar'],
+    { encoding: 'utf8', windowsHide: true });
+  try {
+    const first = run();
+    assert.equal(first.status, 0, first.stderr || first.stdout);
+    for (const rel of ARQUIVOS_SEO) {
+      assert.equal(fs.existsSync(path.join(root, rel)), true, `cliente novo recebe ${rel}`);
+      assert.equal(fs.readFileSync(path.join(root, rel), 'utf8'), fs.readFileSync(path.join(template, rel), 'utf8'), rel);
+    }
+
+    // Cliente que editou um deles: o sync não sobrescreve e grava a versão nova ao lado.
+    const relEditado = 'templates/referencias/seo/ferramentas.md';
+    const editado = path.join(root, relEditado);
+    const proprio = '# Ferramentas do cliente\n\nconteúdo que o sync não pode substituir\n';
+    fs.writeFileSync(editado, proprio, 'utf8');
+    const second = run();
+    assert.equal(second.status, 0, second.stderr || second.stdout);
+    assert.equal(fs.readFileSync(editado, 'utf8'), proprio);
+    assert.equal(fs.readFileSync(`${editado}.baseos-novo`, 'utf8'), fs.readFileSync(path.join(template, relEditado), 'utf8'));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

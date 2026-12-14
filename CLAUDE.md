@@ -146,9 +146,16 @@ o que não estava escrito. Rodar no modelo mais capaz disponível.
   síntese: palavra-chave, concorrência, presença em IA
 - `implementador` — tarefa de código com escopo fechado, arquivos declarados e critério de
   aceite escrito. **Não commita** — quem orquestra commita depois
-- `revisor` — revisa o que não escreveu, por uma lente declarada, e devolve achado com
+- `revisor` (Opus) — revisa o que não escreveu, por uma lente declarada, e devolve achado com
   cenário de falha. Não corrige o que encontra: corrigir a própria descoberta destrói a
   independência que é o valor dele
+- `auxiliar` (Haiku) — tarefa mecânica e só de leitura: rodar teste, build e lint, ler log,
+  contar, listar e resumir. Não edita, não decide e não diagnostica
+- `investigador` (Fable, só leitura) — só por escalada: defeito que voltou depois de 2
+  revisões no mesmo ponto, incidente em produção sem causa conhecida, arquitetura grande ou
+  pedido do operador. Sem acesso ao Fable no plano, troque o `model:` dele para `opus`
+
+Chame o agente pelo nome, sem `model` na chamada: o `model` da chamada vence o do arquivo.
 
 Os papéis são por **formato de saída e por independência**, não por cargo. "PM" e "dev
 sênior" como persona não acrescentam capacidade nenhuma — o que acrescenta é um revisor
@@ -197,6 +204,101 @@ As skills que geram volume bruto (`/seo`, `/publicar-tema`, `/anuncio-google`,
 - Antes de entregar o harness, `npm run seguranca` precisa terminar sem ALERTA
 - `npm run contexto` mede aproximadamente a carga base por assistente; skills, agentes e MCPs são
   informados à parte porque entram sob demanda
+- **Mods do Claude Code (opcional):** `mods/` traz 6 mods (`guarda-lgpd`, `guarda-acento`,
+  `blast-radius`, `frentes`, `faixa-producao`, `reflect`), listados em
+  `.claude-plugin/marketplace.json`. Instalação no README, "Mods do Claude Code"
+
+---
+
+## 🧰 Engenharia e operação
+
+"Produção pede confirmação" e "Segredo não aparece" são piso. Regra local pode apertar as duas,
+nunca afrouxar.
+
+- **Defeito alto em 2 revisões no mesmo ponto: troque o desenho.** Não remende outra vez. Escreva
+  o desenho novo e o motivo antes de codar. A escalada é do agente `investigador`
+- **API na versão instalada.** Confira a versão no `package.json` (ou equivalente). Leia a
+  documentação dessa versão antes de usar: o modelo tem data de corte e erra API nova
+- **Dependência nova só com motivo.** Diga por que entra e fixe a versão
+- **Integração que traz dado de fora tem alerta de chegada parada.** Servidor no ar não prova que
+  o dado chega. Avise quando a fonte passar do tempo normal sem registro novo
+- **Antes de desligar servidor, domínio ou projeto, liste quem aponta para ele.** Passo a passo
+  no `/release`, "Desligar servidor, domínio ou projeto"
+- **A prova da trilha completa vale só para o commit em que rodou, com a árvore limpa.** Commit
+  diferente roda de novo
+- **Produção pede confirmação.** Deploy, migração, segredo, variável de ambiente e SQL avulso de
+  produção esperam o "sim" do operador na conversa. A homologação vem antes. A cada publicação em
+  produção, avise: commit, o que subiu e o resultado
+- **Dev e homologação seguem sem pergunta:** deploy, banco, segredo, migração, DROP TABLE e
+  TRUNCATE. Ponha a marca do ambiente no comando (`hlg`, `staging`, `dev`, `preview`)
+- **O que apaga tudo pede o "sim" em qualquer ambiente:** DROP DATABASE, DROP SCHEMA, reset de
+  banco e apagar Worker, D1, balde, KV, projeto ou repositório
+- **Homologação igual à produção, e separada.** Mesma plataforma, mesmo tipo de banco e de
+  armazenamento. Projeto, banco, balde e segredos próprios
+- `git push --force-with-lease` segue. O `--force` puro fica bloqueado: apaga o histórico remoto
+- **Segredo não aparece.** Nunca no código, no log, no chat ou no commit. Cite a variável pelo
+  nome, sem ler o `.env`. Não despeje o ambiente (`env`, `printenv`, `Get-ChildItem env:`). Não
+  use filtro de `sed` para esconder valor: ele deixa passar o que não prevê
+  - Não escreva valor literal de segredo em comando, código ou teste. Teste usa valor inventado
+  - Não leia arquivo de credencial: `.env*`, `~/.npmrc`, `~/.netrc`, `~/.git-credentials`,
+    `*.pem`, `*.key`, `credentials.json`
+  - Comandos que imprimem credencial: `gh auth status` (use `gh api user --jq .login`),
+    `git remote -v`, erro de `psql`/`prisma`/migração (traz a URL do banco com a senha),
+    `supabase status`, `docker inspect`, `curl -v` com `Authorization`, `console.log` de
+    `process.env` ou de erro de cliente HTTP. Evite; sem alternativa, não repasse a saída crua
+  - Se um segredo aparecer: pare, não repita o valor, avise o operador na hora com o comando e o
+    tipo, e diga se é valor de verdade ou falso positivo (nome de variável, valor já mascarado).
+    Recomende trocar a chave só no 1º caso
+- **Apagar recursivo:** o hook `proteger-apagar` nega só o que não tem volta (raiz do disco, pasta
+  pessoal e as de 1º nível dela, raiz de repositório e `.git`). Limpar `node_modules`, `dist` ou
+  pasta temporária passa sem pergunta
+- **Teste longo em segundo plano:** bateria, build e teste de tela. Espere o aviso de fim, sem
+  olhar o log no meio. Mostre só as falhas (reporter `line` ou `dot`). Leia o trecho, não o arquivo
+
+---
+
+## 🇧🇷 Língua, dados pessoais e escrita
+
+- **Texto entregue em pt-BR, com acentuação correta.** Sem acento só em identificador, slug, URL
+  e nome de arquivo. Texto montado com número trata singular e plural ("1 crédito", "2 créditos")
+- **Não grave texto com acento por heredoc, `printf`, `echo >` nem `sed -i` no Git Bash:** o UTF-8
+  sai estragado. Use a ferramenta de escrever arquivo. No PowerShell 5.1, passe `-Encoding utf8`
+  ao `Set-Content`. CSV para o Excel: UTF-8 com BOM
+- **Busca com acento:** o `grep` do Git Bash erra classe com acento (`cr[eé]dito`). Busque as 2
+  grafias ou use o `rg`. No código, normalize (`NFD`, sem diacrítico, minúsculas). E-mail não
+  perde acento: compare só com `trim()` e minúsculas
+- **Dado pessoal (LGPD).** Nome, CPF, telefone, e-mail e dado de beneficiário são dado pessoal.
+  Dado de saúde é sensível
+  - Teste, seed e exemplo usam dado inventado. Não copie registro real
+  - Tela, vídeo, artifact e relatório para terceiro não mostram dado real. Mascare
+    (`***.456.789-**`) ou invente
+  - Log e mensagem de erro gravam o ID do registro, não o dado pessoal
+  - Dado real não vai para serviço externo (outra IA, site de colar texto) sem pedido do operador
+  - Exportação com dado real fica fora do git e de pasta publicada (`public/`, `sites/`)
+- **Texto para agir** (resposta, spec, procedimento, commit, regra de skill): frase curta, uma ação
+  por frase, imperativo, condição antes da ação, um termo para cada coisa, número no lugar de
+  quantidade vaga, sem ressalva vazia. Texto de venda e voz de marca seguem `_memoria/preferencias.md`
+- **Arquivo e endereço citados viram link** em markdown: caminho relativo à raiz (espaço vira
+  `%20`), trecho com a linha (`script.js#L42`), site com `https://`
+
+---
+
+## 🔖 Retomada e fim de tarefa
+
+- **Ponto de retomada:** seção "Onde paramos" do `tarefas.md`. Atualize a cada etapa publicada e a
+  cada marco, sem pedir licença
+- Guarde: o pedido em andamento, com as palavras do operador; as decisões e o motivo; arquivos
+  mudados, commits e o que está publicado; o que falta e o que está bloqueado; os números que
+  sustentam decisão; a falha em aberto (comando, código de saída, 1ª linha do erro); o teste ou
+  subagente que ainda roda e onde sai o resultado
+- Não guarde dado pessoal nem segredo. Não guarde saída de teste nem log: só caminho, linha e
+  conclusão. De tentativa que falhou, só o motivo
+- Não pare a tarefa por contexto grande. Acima de ~150 mil tokens, mande código e leitura longa
+  para subagente. Passagem para sessão nova só a pedido do operador ou quando chega assunto novo
+  que abre trabalho longo
+- **Fim de tarefa ou etapa:** termine com uma linha `Próximo passo:` e uma recomendação só:
+  `/clear` (etapa publicada), `/compact` (a mesma frente continua) ou sessão nova (sessão longa).
+  Só o operador digita esses comandos
 
 ---
 

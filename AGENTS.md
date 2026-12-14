@@ -155,8 +155,15 @@ ferramenta em uso, vale separar:
 
 Os papéis são por formato de saída e por independência, não por cargo.
 
-No Claude Code isso está em `.claude/agents/`. Em ferramentas sem subagente, tratar como
-orientação de qual modelo usar em cada tipo de tarefa.
+- **Tarefa mecânica** (rodar teste, build e lint, ler log, contar, resumir) — modelo mais
+  barato, só leitura, sem decidir nem diagnosticar
+- **Escalada** (defeito que voltou depois de 2 revisões no mesmo ponto, incidente sem causa
+  conhecida, arquitetura grande) — modelo mais capaz, só leitura, propõe o desenho novo
+
+No Claude Code isso está em `.claude/agents/`: `produtor`, `pesquisador`, `implementador`,
+`revisor` (Opus), `auxiliar` (Haiku) e `investigador` (Fable; sem acesso, troque o `model:`
+para `opus`). Chame pelo nome, sem `model` na chamada. Em ferramentas sem subagente, tratar
+como orientação de qual modelo usar em cada tipo de tarefa.
 
 Várias tarefas independentes na fila: o `/paralelizar` forma as ondas — mesma onda só para
 tarefas sem dependência entre si **e** com conjuntos de arquivo que não se cruzam.
@@ -186,3 +193,55 @@ tarefas sem dependência entre si **e** com conjuntos de arquivo que não se cru
 - Comandos automatizados de publicação devem permanecer em `permissions.ask` no `.claude/settings.json` do projeto. Regras globais de `autoMode` são opcionais e nunca são escritas pelo bootstrap de `/instalar`.
 - Texto em nome da marca só afirma o que está em *Comprovadas* de `_memoria/alegacoes.md`; alegação em *A comprovar* ou ausente do arquivo pede a prova ao usuário em vez de ser parafraseada ou suavizada.
 - No Claude Code, dois hooks (ADR 0006) transformam em trava a escrita exclusiva por CLI em `_memoria/pendentes.md` e o checkpoint de publicação. Codex, Gemini e Antigravity não têm esses hooks: neles a regra acima vale só como instrução, e cumpri-la é responsabilidade do agente.
+- No Claude Code, o hook `proteger-apagar` nega o apagar recursivo que não tem volta (raiz do disco, pasta pessoal e as de 1º nível dela, raiz de repositório e `.git`). Nas outras ferramentas, não rode esse apagar sem o "sim" do operador.
+- Mods do Claude Code (opcional): `mods/` e `.claude-plugin/marketplace.json`. Instalação no README, "Mods do Claude Code".
+
+---
+
+## 🧰 Engenharia e operação
+
+"Produção pede confirmação" e "Segredo não aparece" são piso. Regra local pode apertar as duas, nunca afrouxar.
+
+- **Defeito alto em 2 revisões no mesmo ponto: troque o desenho.** Não remende outra vez. Escreva o desenho novo e o motivo antes de codar.
+- **API na versão instalada.** Confira a versão no `package.json` (ou equivalente). Leia a documentação dessa versão antes de usar: o modelo tem data de corte e erra API nova.
+- **Dependência nova só com motivo.** Diga por que entra e fixe a versão.
+- **Integração que traz dado de fora tem alerta de chegada parada.** Servidor no ar não prova que o dado chega. Avise quando a fonte passar do tempo normal sem registro novo.
+- **Antes de desligar servidor, domínio ou projeto, liste quem aponta para ele.** Passo a passo em `.claude/skills/release/SKILL.md`, "Desligar servidor, domínio ou projeto".
+- **A prova da trilha completa vale só para o commit em que rodou, com a árvore limpa.** Commit diferente roda de novo.
+- **Produção pede confirmação.** Deploy, migração, segredo, variável de ambiente e SQL avulso de produção esperam o "sim" do operador na conversa. A homologação vem antes. A cada publicação em produção, avise: commit, o que subiu e o resultado.
+- **Dev e homologação seguem sem pergunta:** deploy, banco, segredo, migração, DROP TABLE e TRUNCATE. Ponha a marca do ambiente no comando (`hlg`, `staging`, `dev`, `preview`).
+- **O que apaga tudo pede o "sim" em qualquer ambiente:** DROP DATABASE, DROP SCHEMA, reset de banco e apagar Worker, D1, balde, KV, projeto ou repositório.
+- **Homologação igual à produção, e separada.** Mesma plataforma, mesmo tipo de banco e de armazenamento. Projeto, banco, balde e segredos próprios.
+- `git push --force-with-lease` segue. O `--force` puro fica bloqueado: apaga o histórico remoto.
+- **Segredo não aparece.** Nunca no código, no log, no chat ou no commit. Cite a variável pelo nome, sem ler o `.env`. Não despeje o ambiente (`env`, `printenv`, `Get-ChildItem env:`). Não use filtro de `sed` para esconder valor.
+  - Não escreva valor literal de segredo em comando, código ou teste. Teste usa valor inventado.
+  - Não leia arquivo de credencial: `.env*`, `~/.npmrc`, `~/.netrc`, `~/.git-credentials`, `*.pem`, `*.key`, `credentials.json`.
+  - Comandos que imprimem credencial: `gh auth status` (use `gh api user --jq .login`), `git remote -v`, erro de `psql`/`prisma`/migração (traz a URL do banco com a senha), `supabase status`, `docker inspect`, `curl -v` com `Authorization`, `console.log` de `process.env` ou de erro de cliente HTTP. Evite; sem alternativa, não repasse a saída crua.
+  - Se um segredo aparecer: pare, não repita o valor, avise o operador na hora com o comando e o tipo, e diga se é valor de verdade ou falso positivo (nome de variável, valor já mascarado). Recomende trocar a chave só no 1º caso.
+- **Teste longo em segundo plano:** bateria, build e teste de tela. Espere o fim, sem olhar o log no meio. Mostre só as falhas (reporter `line` ou `dot`). Leia o trecho, não o arquivo.
+
+---
+
+## 🇧🇷 Língua, dados pessoais e escrita
+
+- **Texto entregue em pt-BR, com acentuação correta.** Sem acento só em identificador, slug, URL e nome de arquivo. Texto montado com número trata singular e plural ("1 crédito", "2 créditos").
+- **Não grave texto com acento por heredoc, `printf`, `echo >` nem `sed -i` no Git Bash:** o UTF-8 sai estragado. Use a ferramenta de escrever arquivo. No PowerShell 5.1, passe `-Encoding utf8` ao `Set-Content`. CSV para o Excel: UTF-8 com BOM.
+- **Busca com acento:** o `grep` do Git Bash erra classe com acento (`cr[eé]dito`). Busque as 2 grafias ou use o `rg`. No código, normalize (`NFD`, sem diacrítico, minúsculas). E-mail não perde acento: compare só com `trim()` e minúsculas.
+- **Dado pessoal (LGPD).** Nome, CPF, telefone, e-mail e dado de beneficiário são dado pessoal. Dado de saúde é sensível.
+  - Teste, seed e exemplo usam dado inventado. Não copie registro real.
+  - Tela, vídeo, artifact e relatório para terceiro não mostram dado real. Mascare (`***.456.789-**`) ou invente.
+  - Log e mensagem de erro gravam o ID do registro, não o dado pessoal.
+  - Dado real não vai para serviço externo (outra IA, site de colar texto) sem pedido do operador.
+  - Exportação com dado real fica fora do git e de pasta publicada (`public/`, `sites/`).
+- **Texto para agir** (resposta, spec, procedimento, commit, regra de skill): frase curta, uma ação por frase, imperativo, condição antes da ação, um termo para cada coisa, número no lugar de quantidade vaga, sem ressalva vazia. Texto de venda e voz de marca seguem `_memoria/preferencias.md`.
+- **Arquivo e endereço citados viram link** em markdown: caminho relativo à raiz (espaço vira `%20`), trecho com a linha (`script.js#L42`), site com `https://`.
+
+---
+
+## 🔖 Retomada e fim de tarefa
+
+- **Ponto de retomada:** seção "Onde paramos" do `tarefas.md`. Atualize a cada etapa publicada e a cada marco, sem pedir licença.
+- Guarde: o pedido em andamento, com as palavras do operador; as decisões e o motivo; arquivos mudados, commits e o que está publicado; o que falta e o que está bloqueado; os números que sustentam decisão; a falha em aberto (comando, código de saída, 1ª linha do erro); o teste ou subagente que ainda roda e onde sai o resultado.
+- Não guarde dado pessoal nem segredo. Não guarde saída de teste nem log: só caminho, linha e conclusão. De tentativa que falhou, só o motivo.
+- Não pare a tarefa por contexto grande: mande código e leitura longa para subagente. Passagem para sessão nova só a pedido do operador ou quando chega assunto novo que abre trabalho longo.
+- **Fim de tarefa ou etapa:** termine com uma linha `Próximo passo:` e uma recomendação só: limpar o contexto (etapa publicada), compactar (a mesma frente continua) ou abrir sessão nova (sessão longa).

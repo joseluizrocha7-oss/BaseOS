@@ -194,6 +194,40 @@ os projetos da máquina, não apenas o cliente atual. As ações externas usam d
 aprovação explícita do conteúdo e dos canais na conversa e `permissions.ask` para o comando de
 publicação. Regras pessoais ou corporativas de `autoMode` são uma configuração opcional do operador.
 
+O `rm -rf` saiu do `deny` na 7.0.0: o `deny` vence o modo sem confirmação e travava limpeza
+legítima (`node_modules`, `dist`, pasta temporária) em sessão sem ninguém no teclado. No lugar,
+o hook `proteger-apagar` (`PreToolUse`, Bash e PowerShell) nega só o apagar recursivo que não tem
+volta: raiz do disco, pasta pessoal e as de 1º nível dela, raiz de repositório e `.git`.
+
+### Mods do Claude Code
+
+A pasta `mods/` traz 6 mods (plugins de hooks do Claude Code), listados no marketplace
+`.claude-plugin/marketplace.json`. São opcionais e não entram sozinhos: cada operador instala os
+que quiser, uma vez por máquina.
+
+| Mod | O que faz |
+|---|---|
+| `guarda-lgpd` | Nega, sem pergunta, gravar CPF válido, celular ou e-mail real em teste, seed, exemplo, pasta publicada ou exportação |
+| `guarda-acento` | Nega texto com acento por heredoc, `printf`, `echo >`, `tee` ou `sed -i` no Git Bash, e `Set-Content` sem `-Encoding utf8` |
+| `blast-radius` | Pede confirmação antes de comando destrutivo (SQL, git, deploy), com a lista dos alvos. Não pergunta antes de apagar arquivo: fora do BaseOS, sem o `proteger-apagar`, nada segura apagar. Para ter a pergunta, ligue `ASK_FILE_REMOVAL` em `mods/blast-radius/hooks/detect.ts` |
+| `frentes` | Várias sessões na mesma pasta: a que chega depois entra num worktree com `.env`, dependências e porta próprios. Limita a 3 frentes. `/frentes juntar` e `/frentes fechar` |
+| `faixa-producao` | Faixa vermelha quando um comando atinge produção, com a situação da prova de homologação do commit. Não bloqueia |
+| `reflect` | Detecta correção do operador e oferece transformar em regra de `_memoria/`, gravada só depois da confirmação |
+
+Instalação, na pasta do template:
+
+```
+claude plugin marketplace add .
+claude plugin install guarda-lgpd@baseos-mods
+claude plugin install guarda-acento@baseos-mods
+```
+
+Repita o `install` para cada mod. Com acesso ao repositório do template no GitHub, troque o `.`
+por `<dono>/<repositório>`. Depois de atualizar o template, rode `claude plugin update`.
+
+Se a máquina já tem um mod de mesmo nome por outro marketplace, instale só um dos dois: os hooks
+rodariam 2 vezes. Testes de cada mod: `claude plugin test mods/<mod>`.
+
 ---
 
 ## 💻 Instalação & Setup

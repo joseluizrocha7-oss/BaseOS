@@ -1,0 +1,9 @@
+{
+  "name": "reflect",
+  "version": "0.2.0",
+  "description": "Detecta correção do usuário e oferece transformar em regra de _memoria/, gravada só depois da confirmação do texto e do destino.",
+  "author": {
+    "name": "BaseOS"
+  },
+  "types": "./types/index.d.ts"
+}

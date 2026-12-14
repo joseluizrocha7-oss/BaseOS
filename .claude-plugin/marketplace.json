@@ -1,0 +1,13 @@
+{
+  "name": "baseos-mods",
+  "owner": { "name": "BaseOS" },
+  "description": "Mods do Claude Code que acompanham o BaseOS: LGPD, acento, comando destrutivo, frentes em worktree, faixa de produção e correção que vira regra",
+  "plugins": [
+    { "name": "guarda-lgpd", "source": "./mods/guarda-lgpd", "description": "Nega gravar CPF válido, celular ou e-mail real em teste, seed, exemplo, pasta publicada ou exportação" },
+    { "name": "guarda-acento", "source": "./mods/guarda-acento", "description": "Nega texto acentuado por heredoc, printf, echo >, tee ou sed -i no Git Bash, e Set-Content sem -Encoding utf8" },
+    { "name": "blast-radius", "source": "./mods/blast-radius", "description": "Confirmação antes de comando destrutivo (SQL, git, deploy), com a lista dos alvos" },
+    { "name": "frentes", "source": "./mods/frentes", "description": "Várias sessões na mesma pasta: a que chega depois entra num worktree com .env, dependências e porta próprios" },
+    { "name": "faixa-producao", "source": "./mods/faixa-producao", "description": "Faixa vermelha quando um comando atinge produção, com a situação da prova de homologação do commit" },
+    { "name": "reflect", "source": "./mods/reflect", "description": "Oferece transformar correção do usuário em regra de _memoria/, com confirmação" }
+  ]
+}

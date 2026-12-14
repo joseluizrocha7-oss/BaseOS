@@ -171,6 +171,33 @@ ordem:
 O worktree custa disco e tempo de preparo por agente. É último recurso para a colisão rara
 e inevitável, **não** o jeito padrão de paralelizar.
 
+**Exceção: várias sessões abertas na mesma pasta.** Frente que edita tem worktree próprio
+quando outra sessão trabalha na mesma pasta. Frente que só lê fica na pasta normal.
+
+- No Claude Code, use `EnterWorktree` ou `claude -w <frente>`. O mod `frentes` faz o preparo
+  sozinho (README, "Mods do Claude Code")
+- No Codex, crie com `git worktree add -b <frente> <pasta>` e abra com `codex --cd <pasta>`
+- No worktree, copie o `.env` sem abrir o arquivo, instale as dependências e use uma porta
+  própria no servidor de desenvolvimento
+
+**Meça o disco antes de abrir frente e antes da bateria.** Cada worktree ocupa cerca de 1 GB.
+
+- Abaixo de 15 GB livres, limpe sem perguntar o que se regenera: cache do npm e do Go,
+  `.next`, `test-results` e `playwright-report` de worktree parado há 2 h, e worktree já
+  juntado na main, limpo e parado há 2 h
+- Abaixo de 5 GB, não rode teste nem build: banco local (PostgreSQL) entra em pânico sem espaço
+- Banco de teste e worktree com trabalho fora da main pedem o "sim" do operador
+
+**Worktree juntado na main sai na hora.** Depois do merge da frente:
+
+1. Aponte para a main o script que usava a pasta (eval, bateria)
+2. Confira que o commit está na main: `git merge-base --is-ancestor <commit> main`
+3. Confira que não há mudança sem commit: `git -C <worktree> status --porcelain`
+4. Apague com `git worktree remove <pasta>`, sem `--force`, e a branch com `git branch -d <branch>`
+5. Se a remoção falhar por processo preso na pasta (banco de teste, servidor), mostre o
+   processo ao operador antes de encerrar
+6. Worktree fora da main ou com mudança sem commit fica. Avise o operador
+
 ---
 
 ## No BaseOS, isto não é só para código

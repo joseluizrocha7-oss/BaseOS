@@ -1,0 +1,8 @@
+{
+  "name": "guarda-lgpd",
+  "version": "0.2.0",
+  "description": "Nega, sem pergunta, a gravação de CPF válido, celular e e-mail real em arquivo de teste, seed, exemplo, pasta publicada ou exportação (LGPD), com instrução para regravar com dado inventado.",
+  "author": {
+    "name": "BaseOS"
+  }
+}
